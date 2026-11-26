@@ -58,19 +58,25 @@ export async function PATCH(request: Request): Promise<NextResponse> {
     ? (body.role as PortalRole)
     : undefined;
 
-  const dateValue = (value: unknown): string | null | undefined => {
-    if (value === null) return null;
+  /*
+   * Three outcomes, not two: "not sent" must stay distinct from "sent but
+   * malformed". Treating both as undefined meant the panel's Approve button —
+   * which sends only a status — was rejected for a date it never mentioned.
+   */
+  const INVALID_DATE = Symbol('invalid-date');
+
+  const dateValue = (value: unknown): string | null | undefined | typeof INVALID_DATE => {
     if (value === undefined) return undefined;
+    if (value === null) return null;
     const text = String(value).trim();
     if (!text) return null;
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return undefined;
-    return text;
+    return /^\d{4}-\d{2}-\d{2}$/.test(text) ? text : INVALID_DATE;
   };
 
   const accessStart = dateValue(body.accessStart);
   const accessEnd = dateValue(body.accessEnd);
 
-  if (accessStart === undefined || accessEnd === undefined) {
+  if (accessStart === INVALID_DATE || accessEnd === INVALID_DATE) {
     return NextResponse.json(
       { ok: false, error: 'Dates must use the YYYY-MM-DD format.' },
       { status: 400 },
