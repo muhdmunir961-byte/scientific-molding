@@ -3,20 +3,55 @@
 /**
  * Sign-in form.
  *
- * Two paths, one screen: Google when credentials exist, and a one-time code
- * that always works. The code path is what makes the portal usable while the
- * Google Cloud project is being approved, and it is the fallback for members
- * whose organisation blocks third-party sign-in.
+ * Three paths, one screen: Google when credentials exist, a one-time code that
+ * always works, and (during setup only) the admin password through the
+demo endpoint.
  */
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
-export default function LoginForm({ googleEnabled }: { googleEnabled: boolean }) {
+export default function LoginForm({
+  googleEnabled,
+  demoEnabled,
+}: {
+  googleEnabled: boolean;
+  demoEnabled: boolean;
+}) {
   const router = useRouter();
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [demoPassword, setDemoPassword] = useState('');
+  const [demoBusy, setDemoBusy] = useState(false);
+  const [demoError, setDemoError] = useState('');
+
+  async function demoSignIn(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setDemoBusy(true);
+    setDemoError('');
+
+    try {
+      const response = await fetch('/api/portal/auth/demo', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: demoPassword }),
+      });
+      const body = (await response.json()) as { ok?: boolean; error?: string; redirect?: string };
+
+      if (!response.ok || !body.ok) {
+        setDemoError(body.error ?? 'Sign-in failed.');
+        setDemoBusy(false);
+        return;
+      }
+
+      router.replace(body.redirect ?? '/portal');
+      router.refresh();
+    } catch {
+      setDemoError('Could not reach the server.');
+      setDemoBusy(false);
+    }
+  }
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -87,6 +122,46 @@ export default function LoginForm({ googleEnabled }: { googleEnabled: boolean })
           {busy ? 'Signing in…' : 'Sign in with code'}
         </button>
       </form>
+
+      {demoEnabled && (
+        <>
+          <div className="portal-divider" style={{ margin: '22px 0 18px' }}>demo</div>
+
+          {/*
+           * Setup path: the admin password opens a demo member account so the
+           * whole portal can be exercised without issuing a code each time.
+           * Rendered only when PORTAL_DEMO_LOGIN is on.
+           */}
+          <form className="portal-form" onSubmit={demoSignIn}>
+            <div className="portal-field">
+              <label htmlFor="demo-password">Admin password</label>
+              <input
+                id="demo-password"
+                type="password"
+                value={demoPassword}
+                onChange={(event) => setDemoPassword(event.target.value)}
+                autoComplete="current-password"
+                required
+              />
+            </div>
+
+            {demoError && <div className="portal-notice" data-tone="error" role="alert">{demoError}</div>}
+
+            <button
+              className="portal-button portal-button-secondary"
+              type="submit"
+              disabled={demoBusy || demoPassword.length === 0}
+            >
+              {demoBusy ? 'Signing in…' : 'Sign in as demo member'}
+            </button>
+
+            <p className="portal-small portal-muted" style={{ margin: 0 }}>
+              Uses the same password as the admin panel. Remove
+              <code> PORTAL_DEMO_LOGIN </code> when setup is finished.
+            </p>
+          </form>
+        </>
+      )}
 
       <p className="portal-small portal-muted" style={{ marginTop: 20 }}>
         No access yet? Request a place through{' '}

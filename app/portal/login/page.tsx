@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
-import { isGoogleConfigured, isPortalDbConfigured } from '@/lib/portal/config';
+import { isDemoLoginEnabled, isGoogleConfigured, isPortalDbConfigured } from '@/lib/portal/config';
 import { currentAccess } from '@/lib/portal/guard';
 
 import LoginForm from './LoginForm';
@@ -59,7 +59,7 @@ export default async function LoginPage({
           </div>
         )}
 
-        <LoginForm googleEnabled={isGoogleConfigured()} />
+        <LoginForm googleEnabled={isGoogleConfigured()} demoEnabled={isDemoLoginEnabled()} />
       </div>
     </div>
   );

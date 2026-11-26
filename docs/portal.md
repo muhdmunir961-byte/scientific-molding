@@ -63,6 +63,15 @@ code is eight characters from an unambiguous alphabet, valid once, expires in
 fourteen days, and is invalidated when a new one is issued. Send it over
 WhatsApp or email; never post it publicly.
 
+## Demo sign-in
+
+During setup, `PORTAL_DEMO_LOGIN=1` shows a third form on `/portal/login`
+that accepts the **admin panel password**. It signs into a normal member row
+(`demo@scientificmoldings.com`), so the session shows exactly what a member sees.
+
+Turn it off by removing the variable once setup is finished: a password that
+opens both surfaces is a larger blast radius than one that opens only the panel.
+
 ## Datastore
 
 Cloudflare D1 (SQLite). Tables are created on first use by
