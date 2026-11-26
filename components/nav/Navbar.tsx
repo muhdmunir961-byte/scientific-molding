@@ -305,6 +305,21 @@ export default function Navbar({ onOpenMobileNav, mobileNavId }: NavbarProps) {
 
         {/* -------- Right cluster: CTA (desktop) + hamburger (≤1024px) -------- */}
         <div className="flex shrink-0 items-center gap-3">
+          {/*
+            * The member portal.
+            *
+            * A quiet secondary control beside the primary CTA: it matters to a
+            * returning participant, not to a first-time visitor, so it must be
+            * findable without competing with "Request a Proposal".
+            */}
+          <a
+            href="/portal"
+            className="nav-portal hidden items-center justify-center gap-1.5 px-4 py-2 text-caption font-semibold lg:inline-flex"
+          >
+            Member portal
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+
           <a
             href={NAV_CTA.href}
             className="nav-cta hidden items-center justify-center px-5 py-2 text-caption font-bold lg:inline-flex"

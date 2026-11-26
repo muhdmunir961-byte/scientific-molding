@@ -271,6 +271,16 @@ export default function MobileNav({ id, isOpen, onClose }: MobileNavProps) {
               >
                 {NAV_CTA.label}
               </a>
+
+              {/* ---- Member portal ---- */}
+              <a
+                href="/portal"
+                onClick={onNavigate}
+                className="nav-portal mt-3 flex w-full items-center justify-center gap-2 px-6 py-3 text-body-sm font-bold"
+              >
+                Member portal
+                <span aria-hidden="true">&rarr;</span>
+              </a>
             </nav>
 
             {/* ---- Quick contact actions ---- */}

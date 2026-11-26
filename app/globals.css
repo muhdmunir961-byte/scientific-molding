@@ -2409,6 +2409,28 @@ h6 {
   box-shadow: var(--ds-shadow-lg);
 }
 
+.nav-portal {
+  color: var(--ds-neutral-800);
+  background-color: var(--ds-neutral-0);
+  border: 1px solid var(--ds-neutral-200);
+  border-radius: var(--ds-radius-full);
+  transition:
+    color var(--ds-duration-fast) var(--ds-ease-out),
+    border-color var(--ds-duration-fast) var(--ds-ease-out),
+    background-color var(--ds-duration-fast) var(--ds-ease-out);
+}
+
+.nav-portal:hover {
+  color: var(--ds-orange-600);
+  border-color: var(--ds-orange-500);
+  background-color: var(--ds-orange-50, #fff7ef);
+}
+
+.nav-portal:focus-visible {
+  outline: 3px solid var(--ds-orange-500);
+  outline-offset: 4px;
+}
+
 .nav-cta:active {
   background-color: var(--ds-orange-700);
   transform: translateY(0);
