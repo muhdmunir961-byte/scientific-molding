@@ -1,0 +1,227 @@
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+
+import {
+  bestAttempt,
+  listDocuments,
+  listPostsForModule,
+  listQuizzes,
+  listSubmissionsForUser,
+} from '@/lib/portal/content';
+import { formatDay, formatDateTime, fileLabel } from '@/lib/portal/format';
+import { currentAccess } from '@/lib/portal/guard';
+import { findPortalModule } from '@/lib/portal/modules';
+
+import SubmissionForm from './SubmissionForm';
+
+export const dynamic = 'force-dynamic';
+
+/**
+ * One module: what it is for, what is in it, and what the member owes.
+ *
+ * Documents are grouped by kind rather than listed flat, because "scope" and
+ * "job sheet" are used at different moments in a course and a mixed list makes
+ * the member read every title to find the right one.
+ */
+export default async function ModulePage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const module = findPortalModule(slug);
+  if (!module) notFound();
+
+  const access = await currentAccess();
+  if (!access) return null;
+
+  const [documents, quizzes, submissions, threads] = await Promise.all([
+    listDocuments({ moduleSlug: slug }),
+    listQuizzes(),
+    listSubmissionsForUser(access.user.id),
+    listPostsForModule(slug, 5),
+  ]);
+
+  const quiz = quizzes.find((entry) => entry.module_slug === slug);
+  const attempt = quiz ? await bestAttempt(access.user.id, quiz.id) : null;
+  const moduleSubmissions = submissions.filter((entry) => entry.module_slug === slug);
+
+  const groups = ['material', 'scope', 'sop', 'jobsheet', 'format'] as const;
+
+  return (
+    <>
+      <Link className="portal-back" href="/portal/modules">
+        ← All modules
+      </Link>
+
+      <p className="portal-eyebrow">
+        {module.level} · {module.days} days
+      </p>
+      <h1 className="portal-title">{module.title}</h1>
+      <p className="portal-lead">{module.summary}</p>
+
+      <div className="portal-grid portal-grid-2">
+        <section className="portal-card">
+          <h2 style={{ fontFamily: 'var(--font-poppins)', fontSize: 15, margin: '0 0 12px' }}>
+            What you will be able to do
+          </h2>
+          <ul style={{ margin: 0, paddingLeft: 18, display: 'grid', gap: 8 }}>
+            {module.outcomes.map((outcome) => (
+              <li key={outcome} className="portal-small" style={{ lineHeight: 1.55 }}>
+                {outcome}
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="portal-card">
+          <h2 style={{ fontFamily: 'var(--font-poppins)', fontSize: 15, margin: '0 0 12px' }}>
+            Topics covered
+          </h2>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+            {module.topics.map((topic) => (
+              <span key={topic} className="portal-badge">{topic}</span>
+            ))}
+          </div>
+        </section>
+      </div>
+
+      <section className="portal-section">
+        <div className="portal-section-head">
+          <h2>Documents</h2>
+          <Link href="/portal/library">Full library →</Link>
+        </div>
+
+        {documents.length === 0 ? (
+          <p className="portal-empty">
+            Material for this module has not been published yet. Check the library for
+            shared documents.
+          </p>
+        ) : (
+          <div className="portal-rows">
+            {documents.map((doc) => (
+              <a
+                key={doc.id}
+                className="portal-row"
+                href={doc.file_url || '#'}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ textDecoration: 'none', color: 'inherit' }}
+              >
+                <div className="portal-row-main">
+                  <span className="portal-doc-kind">
+                    {doc.kind} · {fileLabel(doc.file_type)} · v{doc.version}
+                  </span>
+                  <strong>{doc.title}</strong>
+                  <p>{doc.description || 'Open the file to view the content.'}</p>
+                </div>
+                <span className="portal-row-side">{formatDay(doc.created_at)}</span>
+              </a>
+            ))}
+          </div>
+        )}
+
+        {groups.some((kind) => documents.some((doc) => doc.kind === kind)) && (
+          <p className="portal-small portal-muted" style={{ marginTop: 10 }}>
+            Scope, SOP and format documents are published by the trainer and always
+            reflect the version used in the current intake.
+          </p>
+        )}
+      </section>
+
+      <div className="portal-grid portal-grid-2 portal-section">
+        <section>
+          <div className="portal-section-head">
+            <h2>Knowledge check</h2>
+          </div>
+
+          <div className="portal-card">
+            {quiz ? (
+              <>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
+                  <strong style={{ fontSize: 14.5 }}>{quiz.title}</strong>
+                  {attempt && (
+                    <span className="portal-badge" data-tone={attempt.passed ? 'green' : 'orange'}>
+                      Best {attempt.score}%
+                    </span>
+                  )}
+                </div>
+                <p className="portal-small portal-muted" style={{ margin: '0 0 14px' }}>
+                  {quiz.description || 'Check your understanding of this module.'}
+                  {' '}Pass mark {quiz.pass_score}%.
+                </p>
+                <Link className="portal-button" href={`/portal/quiz/${quiz.slug}`}>
+                  {attempt ? 'Retake the quiz' : 'Start the quiz'}
+                </Link>
+              </>
+            ) : (
+              <p className="portal-small portal-muted" style={{ margin: 0 }}>
+                No quiz has been published for this module yet.
+              </p>
+            )}
+          </div>
+
+          <div className="portal-section-head" style={{ marginTop: 24 }}>
+            <h2>Your submissions</h2>
+          </div>
+
+          {moduleSubmissions.length === 0 ? (
+            <p className="portal-empty">No practical work submitted for this module.</p>
+          ) : (
+            <div className="portal-rows">
+              {moduleSubmissions.map((entry) => (
+                <div key={entry.id} className="portal-row">
+                  <div className="portal-row-main">
+                    <strong>{entry.title}</strong>
+                    <p>
+                      Sent {formatDateTime(entry.created_at)}
+                      {entry.feedback ? ` · Feedback: ${entry.feedback.slice(0, 80)}` : ''}
+                    </p>
+                  </div>
+                  <span className="portal-badge" data-tone={entry.status === 'approved' ? 'green' : entry.status === 'rejected' ? 'red' : 'orange'}>
+                    {entry.status}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <div style={{ marginTop: 18 }}>
+            <SubmissionForm moduleSlug={slug} />
+          </div>
+        </section>
+
+        <section>
+          <div className="portal-section-head">
+            <h2>Module discussion</h2>
+            <Link href={`/portal/forum?module=${slug}`}>Open forum →</Link>
+          </div>
+
+          {threads.length === 0 ? (
+            <p className="portal-empty">
+              No threads for this module yet. Start one in the forum and the trainer
+              and other participants can answer.
+            </p>
+          ) : (
+            <div className="portal-rows">
+              {threads.map((thread) => (
+                <Link
+                  key={thread.id}
+                  className="portal-row"
+                  href={`/portal/forum/${thread.id}`}
+                  style={{ textDecoration: 'none', color: 'inherit' }}
+                >
+                  <div className="portal-row-main">
+                    <strong>{thread.title}</strong>
+                    <p>{thread.author_name || 'Member'} · {thread.reply_count ?? 0} replies</p>
+                  </div>
+                  <span className="portal-row-side">{formatDay(thread.created_at)}</span>
+                </Link>
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
+    </>
+  );
+}

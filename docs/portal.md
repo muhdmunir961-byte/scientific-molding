@@ -1,0 +1,118 @@
+# Member portal
+
+The portal is the member-facing half of the site: seven training modules, the
+documents that go with them, practical submissions, a forum, a job board and one
+knowledge check per module. It lives under `/portal` and is managed from
+`/admin/portal`.
+
+## What is where
+
+| Area | Route | Who |
+| --- | --- | --- |
+| Sign in | `/portal/login` | Public |
+| Waiting room | `/portal/pending` | Signed in, not yet active |
+| Dashboard | `/portal` | Active member |
+| Modules | `/portal/modules`, `/portal/modules/<slug>` | Active member |
+| Library | `/portal/library` | Active member |
+| Forum | `/portal/forum`, `/portal/forum/<id>` | Active member |
+| Jobs | `/portal/jobs` | Active member |
+| Quiz | `/portal/quiz/<slug>` | Active member |
+| Profile | `/portal/profile` | Active member |
+| Members & approvals | `/admin/portal` | Admin session |
+| Library manager | `/admin/portal/library` | Admin session |
+| Jobs manager | `/admin/portal/jobs` | Admin session |
+| Submission review | `/admin/portal/submissions` | Admin session |
+| Forum moderation | `/admin/portal/forum` | Admin session |
+| Quiz builder | `/admin/portal/quizzes` | Admin session |
+
+## Access model
+
+A member enters when **all** of these are true:
+
+1. `status = approved`
+2. the role is `member`, `trainer` or `admin`
+3. today is on or after `access_start` (or no start date is set)
+4. today is on or before `access_end` (or no end date is set)
+
+Every other state has its own page message: waiting for approval, declined,
+suspended, not started yet, access ended. The member is never shown an empty
+dashboard that looks broken.
+
+The session cookie proves identity only. The user row is re-read on every
+request, so suspending an account or shortening its window takes effect on the
+next click rather than at the next sign-in.
+
+## Sign-in
+
+**Google** is the primary path. It requires an OAuth client:
+
+1. Google Cloud Console → APIs & Services → Credentials → Create credentials →
+   OAuth client ID → Web application.
+2. Authorised redirect URI:
+   `https://scientificmoldings.com/api/portal/auth/google/callback`
+3. Put the client id and secret in `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`
+   and redeploy.
+
+A first sign-in creates a `pending` account. Google proves the address belongs
+to that person; it says nothing about whether they are a customer, so approval is
+always a human decision.
+
+**One-time code** is the fallback, and the way to onboard someone before the
+Google client exists. In `/admin/portal`, press **Code** on a member row. The
+code is eight characters from an unambiguous alphabet, valid once, expires in
+fourteen days, and is invalidated when a new one is issued. Send it over
+WhatsApp or email; never post it publicly.
+
+## Datastore
+
+Cloudflare D1 (SQLite). Tables are created on first use by
+`lib/portal/db.ts` → `ensureSchema()`, and every statement is `IF NOT EXISTS`, so
+there is no separate migration runner.
+
+Set:
+
+```
+PORTAL_D1_ACCOUNT_ID=
+PORTAL_D1_DATABASE_ID=
+PORTAL_D1_TOKEN=
+```
+
+The token only needs **D1 Read** and **D1 Edit**. Do not reuse an account-wide
+token.
+
+If the variables are missing the portal renders its pages but every read fails
+with a visible "datastore not configured" message. It does not fall open.
+
+## Files
+
+Uploads (PDF, XLSX, DOCX, PPTX, CSV, ZIP, 20 MB) go to Cloudflare R2 under
+`portal/files/…` using the same bucket and credentials as the site images. That
+matters because Coolify replaces the container on every deploy: a document
+written to the container filesystem would 404 the next day.
+
+## Content
+
+- **Modules** — titles, days and levels come from `content/modules.json`
+  (shared with the public site). Member-facing summaries, outcomes and topics
+  live in `content/portal/modules.json`.
+- **Documents** — managed in `/admin/portal/library`, grouped by kind
+  (`material`, `scope`, `sop`, `jobsheet`, `format`).
+- **Quizzes** — one per module, built in `/admin/portal/quizzes`. The answer key
+  never leaves the server: the quiz page receives prompts and options only, and
+  `POST /api/portal/quiz/<slug>` marks the attempt against the stored key.
+- **Forum** — plain text, rendered escaped by React. Trainers and portal admins
+  can pin, lock and delete; members can delete their own threads.
+- **Jobs** — short listings that link out to the employer. No application data
+  is collected on this server.
+
+## Security notes
+
+- Portal session: HMAC over `userId.expiry`, httpOnly, SameSite=Lax,
+  `Secure` in production, seven-day lifetime.
+- OAuth state is a random nonce in a ten-minute httpOnly cookie and is compared
+  on the callback.
+- Only `email_verified` Google profiles are accepted.
+- Admin routes and pages use the existing admin session; the portal does not
+  alter it.
+- Uploads are validated by MIME allow-list and size, and the stored key is built
+  server-side from a random id — a filename never chooses the path.

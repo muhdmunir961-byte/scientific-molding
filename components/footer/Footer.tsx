@@ -101,6 +101,11 @@ export default function Footer() {
                   Privacy Policy
                 </a>
               </li>
+              <li>
+                <a href="/portal" className="footer-link">
+                  Member Portal
+                </a>
+              </li>
             </ul>
 
             {/*

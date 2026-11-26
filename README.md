@@ -206,3 +206,17 @@ Deployed via Coolify — auto-deploy on push to `main`. The app listens on port
 
 **Internal docs:** the PRD and business strategy are kept in `.private/`
 (gitignored, not part of the public repo).
+
+
+---
+
+## Member portal
+
+The member portal lives at `/portal` and is managed from `/admin/portal`.
+It serves the seven modules, the document library, job sheets and submissions,
+a forum, a job board and one quiz per module. Sign-in is Google OAuth with a
+one-time-code fallback for onboarding.
+
+Data is stored in Cloudflare D1 and files in R2, because Coolify rebuilds the
+container on every push. See [`docs/portal.md`](docs/portal.md) for the access
+model, the environment variables and the Google OAuth setup.

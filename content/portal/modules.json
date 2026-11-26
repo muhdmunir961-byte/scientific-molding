@@ -1,0 +1,139 @@
+{
+  "$comment": "Portal module copy. Titles, days and levels come from content/modules.json and must not be duplicated here — this file adds only the member-facing summary, outcomes and topic list. Content paraphrases the approved programme pages; do not invent claims or numbers.",
+  "modules": [
+    {
+      "slug": "m1-fundamental",
+      "tagline": "Build a shared, evidence-led understanding of scientific moulding.",
+      "summary": "A two-day foundation that connects material, mould, machine and process, and gives every participant one vocabulary for temperature, flow, pressure and cooling.",
+      "outcomes": [
+        "Describe the complete moulding system: material, mould, machine and process.",
+        "Explain the four plastic conditions — temperature, flow, pressure and cooling.",
+        "Separate an observation, a physical mechanism and a possible cause.",
+        "Use accurate terminology when escalating a production concern.",
+        "Prepare for supervised scientific development work."
+      ],
+      "topics": [
+        "Thermoplastic behaviour and moisture awareness",
+        "Cavity, core, runner, gate, cooling, venting and ejection",
+        "Machine components, delivery and safety boundaries",
+        "Filling, packing, cooling and plasticising",
+        "Evidence-based communication"
+      ]
+    },
+    {
+      "slug": "m2-processability",
+      "tagline": "Read the resin before setting the machine.",
+      "summary": "Two days on how thermoplastic behaviour — flow, thermal response, shrinkage and moisture — sets the process window, and how to turn TDS, COA and SDS into engineering evidence.",
+      "outcomes": [
+        "Relate polymer family and structure to flow, shrinkage and cooling response.",
+        "Define an initial process window from material evidence.",
+        "Distinguish hygroscopic from non-hygroscopic materials and manage drying risk.",
+        "Troubleshoot material-sensitive defects with a 4M view.",
+        "Interpret TDS, COA and SDS before making a technical conclusion."
+      ],
+      "topics": [
+        "Polymer classification and molecular structure",
+        "Material properties and process correlations",
+        "Drying and moisture management",
+        "TDS, SDS and COA interpretation",
+        "Lot-to-lot variation"
+      ]
+    },
+    {
+      "slug": "m3-fundamental-pd",
+      "tagline": "Build the essential principles behind structured process development.",
+      "summary": "A two-day bridge from fundamentals into structured development: process phases, inputs versus actual outputs, basic data reading and a shared definition of repeatability.",
+      "outcomes": [
+        "Name each process phase and state its purpose.",
+        "Separate setpoints from actual process outputs.",
+        "Read basic process data and explain what it suggests.",
+        "Define repeatability and recognise its indicators.",
+        "Record process information so another engineer can follow it."
+      ],
+      "topics": [
+        "Why development must be structured",
+        "Process phases: filling, packing, cooling",
+        "Inputs versus outputs",
+        "Basic data thinking",
+        "Documentation and handover"
+      ]
+    },
+    {
+      "slug": "m4-process-development",
+      "tagline": "Stop guessing. Develop with evidence.",
+      "summary": "Four days of professional process development: machine linearity, material rheology, cavity balance and gate-freeze evidence, ending with documented, defensible process decisions.",
+      "outcomes": [
+        "Apply a structured development method from readiness to approval.",
+        "Interpret fill time, pressure response, cushion, part weight and cavity variation.",
+        "Evaluate machine delivery and speed linearity.",
+        "Investigate a defect beyond its symptom using the 4M view.",
+        "Document and explain an approved process to production and quality."
+      ],
+      "topics": [
+        "Readiness and development sequence",
+        "Filling versus packing",
+        "Repeatability indicators",
+        "Machine linearity and rheology studies",
+        "Cavity balance and gate freeze",
+        "Approved process documentation"
+      ]
+    },
+    {
+      "slug": "m5-parameter-setting",
+      "tagline": "Set a process the same way every time.",
+      "summary": "Two days on parameter logic and a shared setting method: one change at a time, with a stated intent, a recorded response and a rationale the next person can follow.",
+      "outcomes": [
+        "Connect each parameter group to temperature, flow, pressure and cooling.",
+        "Follow an agreed order of setting decisions.",
+        "Justify a change with evidence and a clear intent.",
+        "Record the process response to a controlled change.",
+        "Hand over settings with the reasoning, not only the numbers."
+      ],
+      "topics": [
+        "Settings as inputs, not proof",
+        "Parameter groups and plastic conditions",
+        "Structured setting sequence",
+        "Change control",
+        "Recording rationale"
+      ]
+    },
+    {
+      "slug": "m6-defects-troubleshooting",
+      "tagline": "Solve the cause, not only the symptom.",
+      "summary": "Two days on identifying defects correctly, explaining the physical mechanism, analysing production evidence and ranking Machine, Mould, Material and Method hypotheses before validating a fix.",
+      "outcomes": [
+        "Identify a defect correctly before choosing an investigation path.",
+        "Explain the mechanism through temperature, flow, pressure and cooling.",
+        "Analyse defect pattern, cavity, frequency and last-known-good condition.",
+        "Rank 4M causes using supporting evidence.",
+        "Validate and document a corrective action so it does not recur."
+      ],
+      "topics": [
+        "Visual, dimensional and material defects",
+        "Defect versus mechanism versus cause",
+        "Production evidence and last known good",
+        "4M cause ranking",
+        "Corrective action and prevention"
+      ]
+    },
+    {
+      "slug": "m7-process-portability",
+      "tagline": "Make a defined process survive the move.",
+      "summary": "Two days on transferring a validated process between machines, moulds, sites and teams — standardisation, documentation and the evidence that the process arrived intact.",
+      "outcomes": [
+        "Explain what makes a process portable rather than machine-specific.",
+        "Standardise the information a receiving team needs.",
+        "Verify a transferred process against the approved baseline.",
+        "Document deviations and the decision that resolved them.",
+        "Support reproducibility across teams and locations."
+      ],
+      "topics": [
+        "Process transfer and standardisation",
+        "Documentation as the transfer medium",
+        "Baseline verification",
+        "Deviation handling",
+        "Cross-site communication"
+      ]
+    }
+  ]
+}
