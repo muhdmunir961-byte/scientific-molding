@@ -101,13 +101,3 @@ export function isPortalR2Configured(): boolean {
   );
 }
 
-/**
- * Whether the admin password may also open the member portal.
- *
- * Off unless `PORTAL_DEMO_LOGIN=1`. See `lib/portal/demo.ts` for why this is a
- * switch rather than a fixed behaviour.
- */
-export function isDemoLoginEnabled(): boolean {
-  const value = read('PORTAL_DEMO_LOGIN').toLowerCase();
-  return value === '1' || value === 'true' || value === 'yes';
-}

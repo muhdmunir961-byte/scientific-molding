@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
-import { isGoogleConfigured } from '@/lib/portal/config';
 import { currentAccess } from '@/lib/portal/guard';
 import { accessMessage, formatDate } from '@/lib/portal/users';
 
@@ -67,10 +66,10 @@ export default async function PendingPage() {
           <dd style={{ margin: 0 }}>{formatDate(user.access_end)}</dd>
         </dl>
 
-        {!isGoogleConfigured() && state === 'pending' && (
+        {state === 'pending' && (
           <p className="portal-small portal-muted" style={{ marginBottom: 16 }}>
-            Keep your access code: until Google sign-in is connected, it is how you
-            return to this page to check your status.
+            You signed in with Google, so you can come back to this page at any time
+            by signing in again. Access is switched on by the trainer.
           </p>
         )}
 

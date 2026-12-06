@@ -10,10 +10,16 @@
  */
 
 import { ensureSchema, exec, first, newId, nowIso, query } from './db';
-import { createHash, randomInt } from 'node:crypto';
 
-/** Roles the portal understands. */
-export const PORTAL_ROLES = ['member', 'trainer', 'admin'] as const;
+/**
+ * Roles the portal understands.
+ *
+ * `owner` is the account that pays for the programme. It carries every staff
+ * right and is reserved for the address added from the admin panel, so the
+ * person who owns the material is never one accidental role change away from
+ * losing it.
+ */
+export const PORTAL_ROLES = ['member', 'trainer', 'admin', 'owner'] as const;
 export type PortalRole = (typeof PORTAL_ROLES)[number];
 
 /** Approval states. */
@@ -65,6 +71,17 @@ export function accessState(user: PortalUser): AccessState {
   if (user.status === 'rejected') return 'rejected';
   if (user.status === 'suspended') return 'suspended';
   if (user.status !== 'approved') return 'pending';
+
+  /*
+   * The owner never expires.
+   *
+   * Every other rule here is about a customer whose window has closed. The owner
+   * is the account that owns the material; locking them out of it because a date
+   * passed would be a support incident with no upside. Their row is still
+   * editable, so a window can be set — it is simply not allowed to end access
+   * they already own.
+   */
+  if (user.role === 'owner') return 'active';
 
   const now = today();
   if (user.access_start && now < user.access_start.slice(0, 10)) return 'not_started';
@@ -191,6 +208,74 @@ export async function upsertGoogleUser(identity: GoogleIdentity): Promise<Portal
   return created;
 }
 
+/**
+ * Pre-authorise an email, before that person has ever signed in.
+ *
+ * ── Why this exists now that sign-in is Google-only ─────────────────────
+ * With the access code and the demo login gone, a member row can only be born
+ * two ways: someone signs in with Google, or the owner adds their address here
+ * first. The second is how the owner's OWN address gets in — you cannot approve
+ * yourself when your row does not exist — and it is how a paying customer is let
+ * in on the day they enrol rather than whenever they happen to click the link.
+ *
+ * The row is created with `google_sub` empty. `upsertGoogleUser` matches it by
+ * email on first sign-in and attaches the subject then, so an address added here
+ * becomes the SAME account, not a duplicate.
+ *
+ * @param {string} email
+ * @param {PortalRole} role
+ * @param {{ name?: string; status?: PortalStatus; accessStart?: string|null; accessEnd?: string|null }} options
+ * @returns {Promise<PortalUser>}
+ */
+export async function createMember(
+  email: string,
+  role: PortalRole,
+  options: {
+    name?: string;
+    status?: PortalStatus;
+    accessStart?: string | null;
+    accessEnd?: string | null;
+  } = {},
+): Promise<PortalUser> {
+  await ensureSchema();
+
+  const normalised = email.trim().toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(normalised)) {
+    throw new Error('That does not look like an email address.');
+  }
+
+  const existing = await getUserByEmail(normalised);
+  if (existing) throw new Error(`${normalised} is already on the list.`);
+
+  const id = newId('usr');
+  const timestamp = nowIso();
+  const status = options.status ?? 'approved';
+
+  await exec(
+    `INSERT INTO portal_users
+       (id, email, name, picture, google_sub, role, status, access_start, access_end, created_at, approved_at, approved_by)
+     VALUES (?, ?, ?, '', NULL, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      id,
+      normalised,
+      options.name?.slice(0, 120) ?? '',
+      role,
+      status,
+      options.accessStart ?? null,
+      options.accessEnd ?? null,
+      timestamp,
+      status === 'approved' ? timestamp : null,
+      status === 'approved' ? 'admin' : null,
+    ],
+  );
+
+  await audit('admin', 'member.create', `${normalised} ${role}`);
+
+  const created = await getUserById(id);
+  if (!created) throw new Error('The new member could not be read back.');
+  return created;
+}
+
 /** Record a successful sign-in. */
 export async function touchLogin(userId: string): Promise<void> {
   await exec('UPDATE portal_users SET last_login_at = ? WHERE id = ?', [nowIso(), userId]);
@@ -268,78 +353,6 @@ export async function deleteMember(id: string, actor: string): Promise<void> {
   await exec('DELETE FROM portal_login_codes WHERE user_id = ?', [id]);
   await exec('DELETE FROM portal_users WHERE id = ?', [id]);
   await audit(actor, 'member.delete', id);
-}
-
-/* ------------------------------------------------------------------ *
- * One-time access codes
- * ------------------------------------------------------------------ */
-
-/** How long an issued code stays valid. */
-const CODE_TTL_MS = 14 * 24 * 60 * 60 * 1000;
-
-/**
- * An unambiguous alphabet: no O/0, I/1, or S/5.
- *
- * These codes get read aloud on a phone or copied from WhatsApp, so a code
- * that cannot be transcribed is a support ticket. 32^8 is ~1.1e12 combinations,
- * and the code is only valid for one account and one use.
- */
-const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-
-function hashCode(code: string): string {
-  return createHash('sha256').update(code.trim().toUpperCase()).digest('hex');
-}
-
-/**
- * Issue a fresh one-time code for a member.
- * Any earlier unused code is invalidated first — two live codes for one person
- * is one more than anyone can reason about.
- */
-export async function issueAccessCode(
-  userId: string,
-  actor: string,
-): Promise<{ code: string; expiresAt: string }> {
-  await ensureSchema();
-  await exec('DELETE FROM portal_login_codes WHERE user_id = ? AND used_at IS NULL', [userId]);
-
-  let code = '';
-  for (let i = 0; i < 8; i += 1) {
-    code += CODE_ALPHABET[randomInt(CODE_ALPHABET.length)];
-  }
-
-  const expiresAt = new Date(Date.now() + CODE_TTL_MS).toISOString();
-  await exec(
-    `INSERT INTO portal_login_codes (id, user_id, code_hash, expires_at, created_at)
-     VALUES (?, ?, ?, ?, ?)`,
-    [newId('code'), userId, hashCode(code), expiresAt, nowIso()],
-  );
-  await audit(actor, 'member.code', userId);
-
-  return { code, expiresAt };
-}
-
-/**
- * Redeem a code. Returns the user id, or null when the code is unknown, used
- * or expired — deliberately without saying which, so a wrong guess learns
- * nothing about the stored code.
- */
-export async function redeemAccessCode(code: string): Promise<string | null> {
-  await ensureSchema();
-
-  const row = await first<{ id: string; user_id: string; expires_at: string }>(
-    `SELECT id, user_id, expires_at
-       FROM portal_login_codes
-      WHERE code_hash = ? AND used_at IS NULL`,
-    [hashCode(code)],
-  );
-
-  if (!row) return null;
-  if (row.expires_at <= nowIso()) return null;
-
-  await exec('UPDATE portal_login_codes SET used_at = ? WHERE id = ?', [nowIso(), row.id]);
-  await touchLogin(row.user_id);
-
-  return row.user_id;
 }
 
 /** Append to the portal audit trail, capped so it cannot grow without bound. */

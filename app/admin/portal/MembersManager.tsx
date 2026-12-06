@@ -55,7 +55,9 @@ export default function MembersManager() {
   const [expanded, setExpanded] = useState<string | null>(null);
   const [busy, setBusy] = useState('');
   const [notice, setNotice] = useState<{ tone: string; text: string } | null>(null);
-  const [code, setCode] = useState<{ member: string; code: string; expiresAt: string } | null>(null);
+  const [adding, setAdding] = useState(false);
+  const [newEmail, setNewEmail] = useState('');
+  const [newRole, setNewRole] = useState('member');
   const [draft, setDraft] = useState<Partial<Member>>({});
 
   const load = useCallback(async () => {
@@ -107,21 +109,37 @@ export default function MembersManager() {
     }
   }
 
-  async function issueCode(member: Member) {
-    setBusy(`${member.id}:code`);
+  /**
+   * Add an address to the list.
+   *
+   * This is the only way an account exists that Google did not create, and it is
+   * how the owner's own address gets in — you cannot approve a row that is not
+   * there yet. The row is created approved, because an address typed
+   * deliberately is not a stranger who wandered in.
+   */
+  async function addMember(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setBusy('add');
     setNotice(null);
+
     try {
       const response = await fetch('/api/admin/portal/members', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: member.id }),
+        body: JSON.stringify({ email: newEmail, role: newRole, status: 'approved' }),
       });
-      const body = (await response.json()) as { ok?: boolean; code?: string; expiresAt?: string; error?: string };
-      if (!response.ok || !body.ok || !body.code) {
-        setNotice({ tone: 'error', text: body.error ?? 'A code could not be issued.' });
+      const body = (await response.json()) as { ok?: boolean; error?: string };
+
+      if (!response.ok || !body.ok) {
+        setNotice({ tone: 'error', text: body.error ?? 'The member could not be added.' });
         return;
       }
-      setCode({ member: member.email, code: body.code, expiresAt: body.expiresAt ?? '' });
+
+      setNotice({ tone: 'ok', text: `${newEmail.trim().toLowerCase()} added as ${newRole}. They can sign in with Google now.` });
+      setNewEmail('');
+      setNewRole('member');
+      setAdding(false);
+      await load();
     } finally {
       setBusy('');
     }
@@ -166,23 +184,57 @@ export default function MembersManager() {
         <p className="ap-note" data-tone={notice.tone} role="status">{notice.text}</p>
       )}
 
-      {code && (
-        <div className="ap-code" role="status">
-          <span>Access code for <strong>{code.member}</strong></span>
-          <code>{code.code}</code>
-          <small>One use · expires {code.expiresAt.slice(0, 10)}</small>
+      {/*
+        * The only way to create an account Google did not. Without this the owner
+        * cannot get into their own portal: their row does not exist until they
+        * add it.
+        */}
+      <div className="admin-card" style={{ marginTop: 16 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <h2 className="admin-card-title" style={{ margin: 0 }}>Add an email</h2>
           <button
             type="button"
             className="ap-button"
-            onClick={() => {
-              void navigator.clipboard?.writeText(code.code);
-            }}
+            style={{ marginLeft: 'auto' }}
+            onClick={() => setAdding((open) => !open)}
           >
-            Copy
+            {adding ? 'Close' : 'Add'}
           </button>
-          <button type="button" className="ap-button" onClick={() => setCode(null)}>Dismiss</button>
         </div>
-      )}
+
+        {adding && (
+          <form onSubmit={addMember} style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
+            <input
+              className="admin-input"
+              type="email"
+              required
+              placeholder="name@company.com"
+              value={newEmail}
+              onChange={(event) => setNewEmail(event.target.value)}
+              style={{ flex: '1 1 260px' }}
+            />
+            <select
+              className="admin-input"
+              value={newRole}
+              onChange={(event) => setNewRole(event.target.value)}
+              style={{ flex: '0 0 150px' }}
+            >
+              <option value="member">Member</option>
+              <option value="trainer">Trainer</option>
+              <option value="admin">Portal admin</option>
+              <option value="owner">Owner</option>
+            </select>
+            <button type="submit" className="ap-button" data-variant="primary" disabled={busy === 'add' || !newEmail.trim()}>
+              {busy === 'add' ? 'Adding…' : 'Add member'}
+            </button>
+          </form>
+        )}
+
+        <p className="admin-card-desc" style={{ margin: '10px 0 0' }}>
+          Sign-in is Google only. An address added here can sign in immediately;
+          one that arrives by itself waits in <strong>pending</strong> until you approve it.
+        </p>
+      </div>
 
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', margin: '18px 0' }}>
         {FILTERS.map((entry) => (
@@ -296,14 +348,6 @@ export default function MembersManager() {
                       <button type="button" className="ap-button" onClick={() => openRow(member)}>
                         {isOpen ? 'Close' : 'Manage'}
                       </button>
-                      <button
-                        type="button"
-                        className="ap-button"
-                        disabled={rowBusy}
-                        onClick={() => void issueCode(member)}
-                      >
-                        Code
-                      </button>
                     </div>
 
                     {isOpen && (
@@ -318,6 +362,7 @@ export default function MembersManager() {
                             <option value="member">Member</option>
                             <option value="trainer">Trainer</option>
                             <option value="admin">Portal admin</option>
+                            <option value="owner">Owner</option>
                           </select>
                         </div>
 
@@ -425,7 +470,7 @@ export default function MembersManager() {
       <p className="admin-hint" style={{ marginTop: 14 }}>
         New Google sign-ups arrive as <strong>pending</strong>. Approving without dates
         gives immediate, permanent access; set an end date when access is sold for a
-        fixed window. A one-time code works even before Google sign-in is configured.
+        fixed window.
       </p>
     </>
   );

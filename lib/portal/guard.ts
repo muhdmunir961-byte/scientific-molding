@@ -64,7 +64,12 @@ export async function requireActiveMember(): Promise<
   return { access };
 }
 
-/** True when the member may moderate the forum (trainers and portal admins). */
+/**
+ * True when the member may moderate the forum.
+ *
+ * `owner` is included: the owner pays for the programme, so there is no
+ * moderation action the person who owns the material should be blocked from.
+ */
 export function canModerate(user: PortalUser): boolean {
-  return user.role === 'trainer' || user.role === 'admin';
+  return user.role === 'trainer' || user.role === 'admin' || user.role === 'owner';
 }

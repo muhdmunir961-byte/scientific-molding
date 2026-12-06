@@ -32,9 +32,12 @@ knowledge check per module. It lives under `/portal` and is managed from
 A member enters when **all** of these are true:
 
 1. `status = approved`
-2. the role is `member`, `trainer` or `admin`
+2. the role is `member`, `trainer`, `admin` or `owner`
 3. today is on or after `access_start` (or no start date is set)
 4. today is on or before `access_end` (or no end date is set)
+
+`owner` is the exception: it is always active. The owner's account is the one
+that owns the material, so a date passing must not lock them out of it.
 
 Every other state has its own page message: waiting for approval, declined,
 suspended, not started yet, access ended. The member is never shown an empty
@@ -59,20 +62,24 @@ A first sign-in creates a `pending` account. Google proves the address belongs
 to that person; it says nothing about whether they are a customer, so approval is
 always a human decision.
 
-**One-time code** is the fallback, and the way to onboard someone before the
-Google client exists. In `/admin/portal`, press **Code** on a member row. The
-code is eight characters from an unambiguous alphabet, valid once, expires in
-fourteen days, and is invalidated when a new one is issued. Send it over
-WhatsApp or email; never post it publicly.
+**There is no other way in.** The one-time access code and the demo login were
+both removed. Sign-in is Google only, which means exactly one identity per
+person and one thing to support.
 
-## Demo sign-in
+## Adding an address
 
-During setup, `PORTAL_DEMO_LOGIN=1` shows a third form on `/portal/login`
-that accepts the **admin panel password**. It signs into a normal member row
-(`demo@scientificmoldings.com`), so the session shows exactly what a member sees.
+The only way to create an account Google did not is `/admin/portal` → **Add an
+email**. That is how the owner's own address gets in — you cannot approve a row
+that does not exist yet — and how a paying customer is let in on the day they
+enrol.
 
-Turn it off by removing the variable once setup is finished: a password that
-opens both surfaces is a larger blast radius than one that opens only the panel.
+An address added there is created `approved`, so it can sign in immediately. A
+sign-in that arrives by itself is created `pending` and waits for approval: Google
+proves the address belongs to that person, and says nothing about whether they
+are a customer.
+
+Roles: `member`, `trainer`, `admin`, `owner`. `owner` carries every staff right
+and never expires.
 
 ## Datastore
 

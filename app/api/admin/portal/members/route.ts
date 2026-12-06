@@ -1,7 +1,7 @@
 /**
  * GET    /api/admin/portal/members — every portal member.
  * PATCH  /api/admin/portal/members — approve, reject, suspend, set role or dates.
- * POST   /api/admin/portal/members — issue a one-time access code.
+ * POST   /api/admin/portal/members — add an email to the member list.
  * DELETE /api/admin/portal/members — remove a member and their content.
  *
  * Every route re-checks the admin session. The page that renders the table is
@@ -11,7 +11,18 @@
 
 import { NextResponse } from 'next/server';
 
-import { audit, deleteMember, getUserById, issueAccessCode, listUsers, updateMember, PORTAL_ROLES, PORTAL_STATUSES, type PortalRole, type PortalStatus } from '@/lib/portal/users';
+import {
+  audit,
+  createMember,
+  deleteMember,
+  getUserById,
+  listUsers,
+  updateMember,
+  PORTAL_ROLES,
+  PORTAL_STATUSES,
+  type PortalRole,
+  type PortalStatus,
+} from '@/lib/portal/users';
 import { requireSession } from '@/lib/admin/guard';
 
 export const runtime = 'nodejs';
@@ -106,6 +117,19 @@ export async function PATCH(request: Request): Promise<NextResponse> {
   return NextResponse.json({ ok: true, user: updated });
 }
 
+/**
+ * Add an email to the member list.
+ *
+ * ── Why this replaces the access code ───────────────────────────────────
+ * The code was the way in before Google credentials existed, and the demo login
+ * was the way in during setup. Both are gone: sign-in is Google only, so the
+ * only question is who is allowed in. That is answered here, once, by the owner.
+ *
+ * The row is created approved by default. Approval exists to gate a stranger who
+ * signed in on their own; an address typed deliberately by the owner is not a
+ * stranger, and making them approve their own entry is busywork. `status` is
+ * still accepted so an address can be added as `pending` when it should wait.
+ */
 export async function POST(request: Request): Promise<NextResponse> {
   const denied = await requireSession();
   if (denied) return denied;
@@ -117,14 +141,32 @@ export async function POST(request: Request): Promise<NextResponse> {
     return NextResponse.json({ ok: false, error: 'Invalid request.' }, { status: 400 });
   }
 
-  const id = typeof body.id === 'string' ? body.id : '';
-  if (!id) return NextResponse.json({ ok: false, error: 'Member id is required.' }, { status: 400 });
+  const email = typeof body.email === 'string' ? body.email.trim() : '';
+  const role = typeof body.role === 'string' ? body.role : 'member';
+  const status = typeof body.status === 'string' ? body.status : 'approved';
 
-  const user = await getUserById(id);
-  if (!user) return NextResponse.json({ ok: false, error: 'Member not found.' }, { status: 404 });
+  if (!email) {
+    return NextResponse.json({ ok: false, error: 'An email address is required.' }, { status: 400 });
+  }
+  if (!(PORTAL_ROLES as readonly string[]).includes(role)) {
+    return NextResponse.json({ ok: false, error: 'Unknown role.' }, { status: 400 });
+  }
+  if (!(PORTAL_STATUSES as readonly string[]).includes(status)) {
+    return NextResponse.json({ ok: false, error: 'Unknown status.' }, { status: 400 });
+  }
 
-  const issued = await issueAccessCode(id, 'admin');
-  return NextResponse.json({ ok: true, ...issued });
+  try {
+    const user = await createMember(email, role as PortalRole, {
+      name: typeof body.name === 'string' ? body.name : undefined,
+      status: status as PortalStatus,
+      accessStart: typeof body.accessStart === 'string' ? body.accessStart : null,
+      accessEnd: typeof body.accessEnd === 'string' ? body.accessEnd : null,
+    });
+    return NextResponse.json({ ok: true, user });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'The member could not be added.';
+    return NextResponse.json({ ok: false, error: message }, { status: 400 });
+  }
 }
 
 export async function DELETE(request: Request): Promise<NextResponse> {
