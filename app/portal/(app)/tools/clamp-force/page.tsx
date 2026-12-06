@@ -1,5 +1,7 @@
 import Link from 'next/link';
 
+import { DIFFICULTY_CLASSES, loadMachines, toMetricTonf } from '@/lib/portal/clamp';
+
 import ClampCalculator from './ClampCalculator';
 
 export const metadata = {
@@ -62,34 +64,117 @@ export default function ClampForcePage() {
 
           <div className="portal-card">
             <h3 style={{ fontFamily: 'var(--font-poppins)', fontSize: 14, margin: '0 0 10px' }}>
-              3. Choose the material honestly
+              3. Pick the difficulty class
             </h3>
             <p className="portal-small" style={{ margin: 0, lineHeight: 1.6 }}>
-              The factor is a starting point for the polymer family. A
-              glass-filled grade, a very thin wall or a long flow path all push
-              the real requirement up — that is what the difficulty class is for.
+              Thick PE with a large gate is not the same job as PC-GF with a small
+              gate and high pack. The class sets both the factor and the equivalent
+              cavity pressure, so the two methods start from the same assumption.
             </p>
           </div>
 
           <div className="portal-card">
             <h3 style={{ fontFamily: 'var(--font-poppins)', fontSize: 14, margin: '0 0 10px' }}>
-              4. Read the divergence
+              4. Read the press, then confirm on the press
             </h3>
             <p className="portal-small" style={{ margin: 0, lineHeight: 1.6 }}>
-              When the two methods differ by more than about 25%, one of the
-              inputs is probably wrong — a mis-measured area, an unusual pressure
-              or an over-generous factor. Treat it as a check, not a nuisance.
+              The ladder names the smallest active press that covers the
+              requirement. Book that one, then run a clamp reduction study during
+              the trial. The calculator says what to book, not what the process
+              will tolerate.
             </p>
           </div>
         </div>
+      </section>
 
-        <div className="portal-notice" style={{ marginTop: 18 }}>
-          <strong>This is a planning tool, not a substitute for a mould trial.</strong>{' '}
-          Clamp force is confirmed on the machine: increase tonnage until flash
-          stops appearing, then verify the part and the mould are not being
-          over-clamped. The calculator tells you which machine to book, not what
-          to run.
+      <section className="portal-section">
+        <div className="portal-section-head">
+          <h2>Where the numbers come from</h2>
         </div>
+
+        <div className="portal-card">
+          <p className="portal-small" style={{ margin: '0 0 12px', lineHeight: 1.65 }}>
+            The model is ported from the trainer&apos;s workbook
+            (<code>clamp-force-calculator-v2026.xlsx</code>): the five difficulty
+            bands, the unit constants and the whole calculation chain. Two faults in
+            the workbook were corrected rather than copied — the pressure constant
+            was 93.6× too large, and the pressure method divided by 2000 where it
+            needed 0.907. Left alone, those made the second method report 14 ton
+            where the correct answer is 331, so the workbook&apos;s own review flag
+            fired on every input.
+          </p>
+          <p className="portal-small" style={{ margin: 0, lineHeight: 1.65 }}>
+            With both corrected, the two methods agree whenever the pressure is
+            derived from the factor — they are the same statement in different
+            units. They diverge only when a measured cavity pressure is entered,
+            which is the check worth making.
+          </p>
+        </div>
+      </section>
+
+      <section className="portal-section">
+        <div className="portal-section-head">
+          <h2>The difficulty bands</h2>
+        </div>
+
+        <table className="calc-table">
+          <thead>
+            <tr>
+              <th>Class</th>
+              <th>Factor</th>
+              <th>Equivalent pressure</th>
+              <th>Typical use</th>
+            </tr>
+          </thead>
+          <tbody>
+            {DIFFICULTY_CLASSES.map((entry) => (
+              <tr key={entry.label}>
+                <td>{entry.label}</td>
+                <td>{entry.factor} ton/in²</td>
+                <td>{Math.round(entry.pressureBar)} bar</td>
+                <td style={{ fontWeight: 400 }}>{entry.typicalUse}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+
+      <section className="portal-section">
+        <div className="portal-section-head">
+          <h2>Press list</h2>
+          <span className="portal-small portal-muted">only active presses are suggested</span>
+        </div>
+
+        <table className="calc-table">
+          <thead>
+            <tr>
+              <th>Press</th>
+              <th>Clamp</th>
+              <th>Metric</th>
+              <th>Tie bars</th>
+              <th>Active</th>
+            </tr>
+          </thead>
+          <tbody>
+            {loadMachines().map((machine) => (
+              <tr key={machine.id}>
+                <td>{machine.id}</td>
+                <td>{machine.shortTon} ton</td>
+                <td>{toMetricTonf(machine.shortTon).toFixed(0)} tonf</td>
+                <td>
+                  {machine.tieBarWidthMm} × {machine.tieBarHeightMm} mm
+                </td>
+                <td style={{ fontWeight: 400 }}>{machine.active ? 'yes' : 'no'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+
+        <p className="portal-small portal-muted" style={{ marginTop: 10 }}>
+          These are the sample presses from the workbook, which marks them
+          &ldquo;sample only — replace&rdquo;. The plant&apos;s real list belongs in
+          <code> content/portal/machines.json</code>.
+        </p>
       </section>
     </>
   );

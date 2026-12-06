@@ -1,306 +1,573 @@
 'use client';
 
 /**
- * Clamp force calculator.
+ * Clamp force calculator — the interactive surface.
  *
- * ── Design decisions worth stating ──────────────────────────────────────
- * 1. **Live, not submitted.** The number moves while the assumption changes.
- *    A calculator with a submit button is a form, and the whole value here is
- *    seeing the consequence of an input.
- * 2. **Both methods visible.** The trainer's workbook compares a material
- *    factor against an effective cavity pressure. Showing one number hides
- *    which assumption produced it; showing the divergence turns the tool into
- *    a check.
- * 3. **The chart answers the real question.** An engineer does not need a bar
- *    chart of two numbers — they need "which machine do I book?". So the chart
- *    is a machine-size ladder with the requirement marked on it.
- * 4. **Every number is also text.** The bar is a second cue, never the only
- *    one.
+ * ════════════════════════════════════════════════════════════════════════
+ *  WHAT THIS SCREEN IS TRYING TO DO
+ *
+ *  The workbook asks a shop-floor engineer to fill eleven blue cells across
+ *  three sheets and read six numbers off a fourth. Every one of those steps is
+ *  a place to make a mistake, and none of them shows *why* the answer is what
+ *  it is.
+ *
+ *  This screen keeps the workbook's model exactly — same factors, same
+ *  constants, same chain — and changes only the presentation:
+ *
+ *    - every number updates as you type, so the consequence of an input is
+ *      visible while you are still thinking about it;
+ *    - both methods are drawn on one axis, so agreement or disagreement is
+ *      something you see rather than something you compute;
+ *    - the press is shown as a ladder of real capacities, because "which
+ *      machine do I book" is the actual question;
+ *    - the force curve shows what the NEXT part will need, which a single
+ *      number cannot.
+ *
+ *  ── Why the state is one object ─────────────────────────────────────────
+ *  `ClampInput` is the calculator's whole world, and the engine is a pure
+ *  function of it. Keeping it in one `useState` means the preview, the charts
+ *  and the numbers cannot be looking at different values — the failure mode of
+ *  splitting inputs across a dozen hooks.
+ * ════════════════════════════════════════════════════════════════════════
  */
 
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import {
   calculateClampForce,
-  CLAMP_MARGIN,
+  defaultInput,
+  difficultyClass,
   DIFFICULTY_CLASSES,
-  MACHINE_TONNAGES,
-  MATERIAL_FACTORS,
+  emptyPart,
+  forceCurve,
+  loadMachines,
+  methodMessage,
+  methodVerdict,
+  type ClampInput,
+  type PartInput,
 } from '@/lib/portal/clamp';
+import {
+  drawAreaStack,
+  drawForceCurve,
+  drawMachineLadder,
+  drawMethodComparison,
+  setupCanvas,
+} from '@/lib/portal/clamp-chart';
 
-const DEFAULTS = {
-  lengthMm: 200,
-  widthMm: 150,
-  cavities: 1,
-  holeAreaCm2: 0,
-  runnerAreaPerCavityCm2: 2,
-  sprueAreaCm2: 3,
-  material: 'ABS',
-  difficulty: DIFFICULTY_CLASSES[1]!.label,
-};
+/** A worked case the operator can load to see the tool behave. */
+interface Preset {
+  readonly label: string;
+  readonly hint: string;
+  readonly input: ClampInput;
+}
 
-const PRESETS = [
-  { label: 'ABS enclosure, 1 cavity', values: { lengthMm: 200, widthMm: 150, cavities: 1, holeAreaCm2: 0, runnerAreaPerCavityCm2: 2, sprueAreaCm2: 3, material: 'ABS', difficulty: DIFFICULTY_CLASSES[1]!.label } },
-  { label: 'PP thin-wall lid, 4 cavities', values: { lengthMm: 120, widthMm: 90, cavities: 4, holeAreaCm2: 0, runnerAreaPerCavityCm2: 1.5, sprueAreaCm2: 4, material: 'PP', difficulty: DIFFICULTY_CLASSES[2]!.label } },
-  { label: 'PC lens, 2 cavities', values: { lengthMm: 90, widthMm: 70, cavities: 2, holeAreaCm2: 0, runnerAreaPerCavityCm2: 1, sprueAreaCm2: 2.5, material: 'PC', difficulty: DIFFICULTY_CLASSES[1]!.label } },
+const MACHINES = loadMachines();
+
+const PRESETS: readonly Preset[] = [
+  {
+    label: 'ABS enclosure cover',
+    hint: '2 cavities, medium difficulty',
+    input: {
+      ...defaultInput(),
+      parts: [{ name: 'Cover', lengthMm: 180, widthMm: 120, holeAreaCm2: 0, areaOverrideCm2: null, cavities: 2 }],
+      runnerPerCavityCm2: 18,
+      sprueAreaCm2: 6,
+      difficulty: 'Medium',
+    },
+  },
+  {
+    label: 'PP thin-wall lid',
+    hint: '4 cavities, difficult',
+    input: {
+      ...defaultInput(),
+      parts: [{ name: 'Lid', lengthMm: 120, widthMm: 90, holeAreaCm2: 0, areaOverrideCm2: null, cavities: 4 }],
+      runnerPerCavityCm2: 1.5,
+      sprueAreaCm2: 4,
+      difficulty: 'Difficult',
+    },
+  },
+  {
+    label: 'PC lens, tight pack',
+    hint: '2 cavities, very difficult',
+    input: {
+      ...defaultInput(),
+      parts: [{ name: 'Lens', lengthMm: 90, widthMm: 70, holeAreaCm2: 4, areaOverrideCm2: null, cavities: 2 }],
+      runnerPerCavityCm2: 1,
+      sprueAreaCm2: 2.5,
+      difficulty: 'Very difficult',
+    },
+  },
+  {
+    label: 'Family mould, 3 parts',
+    hint: 'Unequal cavities, from the Family Mold sheet',
+    input: {
+      ...defaultInput(),
+      parts: [
+        { name: 'Cover A', lengthMm: 180, widthMm: 120, holeAreaCm2: 0, areaOverrideCm2: null, cavities: 2 },
+        { name: 'Bracket B', lengthMm: 90, widthMm: 60, holeAreaCm2: 0, areaOverrideCm2: null, cavities: 1 },
+        { name: 'Latch C', lengthMm: 50, widthMm: 25, holeAreaCm2: 0, areaOverrideCm2: null, cavities: 4 },
+      ],
+      runnerPerCavityCm2: 3.4,
+      sprueAreaCm2: 6,
+      difficulty: 'Medium',
+    },
+  },
 ];
 
-function NumberField({
+/** A number input that treats empty as "not set" rather than zero. */
+function NumField({
   id,
   label,
-  hint,
   value,
   onChange,
   min = 0,
   step = 1,
+  suffix,
+  hint,
+  width,
 }: {
   id: string;
   label: string;
-  hint?: string;
-  value: number;
-  onChange: (value: number) => void;
+  value: number | null;
+  onChange: (value: number | null) => void;
   min?: number;
   step?: number;
+  suffix?: string;
+  hint?: string;
+  width?: number;
 }) {
   return (
-    <div className="portal-field">
+    <div className="portal-field" style={width ? { maxWidth: width } : undefined}>
       <label htmlFor={id}>{label}</label>
-      <input
-        id={id}
-        type="number"
-        inputMode="decimal"
-        min={min}
-        step={step}
-        value={Number.isFinite(value) ? value : ''}
-        onChange={(event) => onChange(Number(event.target.value))}
-      />
+      <div className="calc-input-wrap">
+        <input
+          id={id}
+          type="number"
+          inputMode="decimal"
+          min={min}
+          step={step}
+          value={value === null || !Number.isFinite(value) ? '' : value}
+          onChange={(event) => {
+            const raw = event.target.value;
+            onChange(raw === '' ? null : Number(raw));
+          }}
+        />
+        {suffix && <span className="calc-suffix">{suffix}</span>}
+      </div>
       {hint && <span className="portal-small portal-muted">{hint}</span>}
     </div>
   );
 }
 
-/**
- * Machine ladder chart.
- *
- * The requirement is drawn as a marker on a logarithmic-ish scale of standard
- * tonnages, so the eye lands on "this machine or the next one up" rather than
- * comparing two bars.
- */
-function MachineLadder({ requirement, machine }: { requirement: number; machine: number }) {
-  const max = MACHINE_TONNAGES[MACHINE_TONNAGES.length - 1]!;
-  const position = (value: number) => `${Math.min(100, (value / max) * 100)}%`;
+/** Redraw a canvas whenever the callback's dependencies change. */
+function useCanvas(
+  draw: (ctx: CanvasRenderingContext2D, width: number, height: number) => void,
+  height: number,
+) {
+  const ref = useRef<HTMLCanvasElement | null>(null);
 
-  return (
-    <section className="calc-chart" aria-label="Machine tonnage ladder">
-      <div className="calc-chart-head">
-        <h2>Which machine to book</h2>
-        <span className="portal-small portal-muted">
-          requirement with {Math.round(CLAMP_MARGIN * 100)}% margin: <strong>{requirement} ton</strong>
-        </span>
-      </div>
+  const paint = useCallback(() => {
+    const canvas = ref.current;
+    if (!canvas) return;
+    const width = canvas.parentElement?.clientWidth ?? canvas.clientWidth;
+    if (width <= 0) return;
+    const ctx = setupCanvas(canvas, width, height);
+    if (ctx) draw(ctx, width, height);
+  }, [draw, height]);
 
-      <div className="calc-ladder" role="img" aria-label={`Requirement ${requirement} short tons; book a ${machine} ton machine.`}>
-        <div className="calc-ladder-track">
-          <div className="calc-ladder-fill" style={{ width: position(requirement) }} />
-          <div className="calc-ladder-marker" style={{ left: position(requirement) }}>
-            <span>{requirement}t</span>
-          </div>
-        </div>
+  useEffect(() => {
+    paint();
+    const observer = new ResizeObserver(paint);
+    if (ref.current?.parentElement) observer.observe(ref.current.parentElement);
+    return () => observer.disconnect();
+  }, [paint]);
 
-        <div className="calc-ladder-scale">
-          {MACHINE_TONNAGES.map((ton) => (
-            <span
-              key={ton}
-              data-active={ton === machine}
-              data-passed={ton < requirement}
-              style={{ left: position(ton) }}
-            >
-              {ton}
-            </span>
-          ))}
-        </div>
-      </div>
-
-      <div className="calc-callout">
-        <strong>{machine} ton</strong>
-        <span>smallest standard machine above the requirement</span>
-      </div>
-    </section>
-  );
-}
-
-/** Split of the projected area, as a stacked bar. */
-function AreaBreakdown({
-  part,
-  runner,
-  sprue,
-}: {
-  part: number;
-  runner: number;
-  sprue: number;
-}) {
-  const total = Math.max(1, part + runner + sprue);
-  const parts = [
-    { label: 'Part', value: part, colour: '#e8631c' },
-    { label: 'Runner', value: runner, colour: '#ffc93c' },
-    { label: 'Sprue', value: sprue, colour: '#6b6b63' },
-  ];
-
-  return (
-    <section className="calc-chart" aria-label="Projected area breakdown">
-      <div className="calc-chart-head">
-        <h2>Where the area comes from</h2>
-        <span className="portal-small portal-muted">{total.toFixed(1)} cm² total</span>
-      </div>
-
-      <div className="calc-stack" role="img" aria-label={parts.map((p) => `${p.label} ${p.value.toFixed(1)} cm²`).join(', ')}>
-        {parts.map((entry) => (
-          <div
-            key={entry.label}
-            style={{ width: `${(entry.value / total) * 100}%`, background: entry.colour }}
-            title={`${entry.label}: ${entry.value.toFixed(1)} cm²`}
-          />
-        ))}
-      </div>
-
-      <ul className="calc-legend">
-        {parts.map((entry) => (
-          <li key={entry.label}>
-            <span style={{ background: entry.colour }} aria-hidden="true" />
-            {entry.label}
-            <strong>{entry.value.toFixed(1)} cm²</strong>
-            <em>{Math.round((entry.value / total) * 100)}%</em>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
+  return ref;
 }
 
 export default function ClampCalculator() {
-  const [form, setForm] = useState(DEFAULTS);
+  const [input, setInput] = useState<ClampInput>(PRESETS[0]!.input);
+  const [showOverrides, setShowOverrides] = useState(false);
+  const [activePreset, setActivePreset] = useState(0);
 
-  const result = useMemo(
-    () =>
-      calculateClampForce({
-        lengthMm: form.lengthMm,
-        widthMm: form.widthMm,
-        cavities: form.cavities,
-        holeAreaCm2: form.holeAreaCm2,
-        runnerAreaPerCavityCm2: form.runnerAreaPerCavityCm2,
-        sprueAreaCm2: form.sprueAreaCm2,
-        material: form.material,
-        difficulty: form.difficulty,
+  const result = useMemo(() => calculateClampForce(input, MACHINES), [input]);
+  const verdict = methodVerdict(result);
+
+  const patch = (next: Partial<ClampInput>) => setInput((current) => ({ ...current, ...next }));
+
+  const patchPart = (index: number, next: Partial<PartInput>) =>
+    setInput((current) => ({
+      ...current,
+      parts: current.parts.map((part, i) => (i === index ? { ...part, ...next } : part)),
+    }));
+
+  /* ---- charts ------------------------------------------------------- */
+  const capacities = MACHINES.filter((machine) => machine.active).map((machine) => machine.shortTon);
+
+  const ladderRef = useCanvas(
+    (ctx, width, height) =>
+      drawMachineLadder(ctx, {
+        capacities,
+        requirement: result.requirementShortTon,
+        chosen: result.fit.machine?.shortTon ?? null,
+        width,
+        height,
       }),
-    [form],
+    78,
   );
 
-  const set = (patch: Partial<typeof DEFAULTS>) => setForm((current) => ({ ...current, ...patch }));
+  const compareRef = useCanvas(
+    (ctx, width, height) =>
+      drawMethodComparison(ctx, {
+        factor: result.withMarginFactorShortTon,
+        pressure: result.withMarginPressureShortTon,
+        width,
+        height,
+      }),
+    78,
+  );
 
-  const runnerTotal = form.runnerAreaPerCavityCm2 * Math.max(1, form.cavities);
-  const divergence = Math.abs(result.differencePercent);
-  const divergenceTone = divergence > 25 ? 'orange' : 'green';
+  const stackRef = useCanvas(
+    (ctx, width, height) =>
+      drawAreaStack(ctx, {
+        slices: [
+          { label: 'Parts', value: result.partsAreaCm2, colour: '#c24d10' },
+          { label: 'Runners', value: result.runnerAreaCm2, colour: '#e8631c' },
+          { label: 'Sprue', value: Math.max(0, input.sprueAreaCm2), colour: '#ffc93c' },
+          { label: 'Other', value: Math.max(0, input.otherAreaCm2), colour: '#8a8377' },
+        ],
+        width,
+        height,
+      }),
+    58,
+  );
+
+  const curveRef = useCanvas(
+    (ctx, width, height) =>
+      drawForceCurve(ctx, {
+        points: forceCurve(result, Math.max(result.totalAreaCm2 * 2.2, 100)),
+        marker: { areaCm2: result.totalAreaCm2, shortTon: result.requirementShortTon },
+        capacities,
+        width,
+        height,
+      }),
+    190,
+  );
+
+  const metric = result.requirementMetricTonf;
 
   return (
     <div className="calc-shell">
+      {/* ------------------------------------------------------------ inputs */}
       <div className="calc-inputs">
         <div className="portal-card">
           <div className="calc-presets">
             <span className="portal-small portal-muted">Start from</span>
-            {PRESETS.map((preset) => (
-              <button key={preset.label} type="button" onClick={() => setForm(preset.values)}>
+            {PRESETS.map((preset, index) => (
+              <button
+                key={preset.label}
+                type="button"
+                data-active={activePreset === index}
+                title={preset.hint}
+                onClick={() => {
+                  setInput(preset.input);
+                  setActivePreset(index);
+                }}
+              >
                 {preset.label}
               </button>
             ))}
           </div>
 
-          <h2 className="calc-section-title">Mould and part</h2>
-          <div className="calc-grid">
-            <NumberField id="length" label="Length (mm)" value={form.lengthMm} onChange={(value) => set({ lengthMm: value })} min={1} />
-            <NumberField id="width" label="Width (mm)" value={form.widthMm} onChange={(value) => set({ widthMm: value })} min={1} />
-            <NumberField id="cavities" label="Cavities" value={form.cavities} onChange={(value) => set({ cavities: Math.max(1, Math.round(value)) })} min={1} />
-            <NumberField id="holes" label="Hole area (cm²)" hint="Subtracted from the envelope" value={form.holeAreaCm2} onChange={(value) => set({ holeAreaCm2: value })} />
-            <NumberField id="runner" label="Runner per cavity (cm²)" value={form.runnerAreaPerCavityCm2} onChange={(value) => set({ runnerAreaPerCavityCm2: value })} />
-            <NumberField id="sprue" label="Sprue, whole mould (cm²)" value={form.sprueAreaCm2} onChange={(value) => set({ sprueAreaCm2: value })} />
-          </div>
+          <h2 className="calc-section-title">Parts in the mould</h2>
 
-          <h2 className="calc-section-title">Material and difficulty</h2>
-          <div className="calc-grid">
-            <div className="portal-field">
-              <label htmlFor="material">Material</label>
-              <select id="material" value={form.material} onChange={(event) => set({ material: event.target.value })}>
-                {MATERIAL_FACTORS.map((entry) => (
-                  <option key={entry.material} value={entry.material}>
-                    {entry.material} — {entry.factor} ton/in²
-                  </option>
-                ))}
-              </select>
+          {input.parts.map((part, index) => (
+            <div key={index} className="calc-part">
+              <div className="calc-part-head">
+                <input
+                  className="calc-part-name"
+                  value={part.name}
+                  placeholder={`Part ${index + 1}`}
+                  aria-label={`Part ${index + 1} name`}
+                  onChange={(event) => patchPart(index, { name: event.target.value })}
+                />
+                {input.parts.length > 1 && (
+                  <button
+                    type="button"
+                    className="calc-part-remove"
+                    aria-label={`Remove ${part.name || `part ${index + 1}`}`}
+                    onClick={() =>
+                      setInput((current) => ({
+                        ...current,
+                        parts: current.parts.filter((_, i) => i !== index),
+                      }))
+                    }
+                  >
+                    ×
+                  </button>
+                )}
+              </div>
+
+              <div className="calc-grid">
+                <NumField
+                  id={`len-${index}`}
+                  label="Length"
+                  suffix="mm"
+                  value={part.lengthMm || null}
+                  onChange={(value) => patchPart(index, { lengthMm: value ?? 0 })}
+                />
+                <NumField
+                  id={`wid-${index}`}
+                  label="Width"
+                  suffix="mm"
+                  value={part.widthMm || null}
+                  onChange={(value) => patchPart(index, { widthMm: value ?? 0 })}
+                />
+                <NumField
+                  id={`holes-${index}`}
+                  label="Holes / windows"
+                  suffix="cm²"
+                  value={part.holeAreaCm2 || null}
+                  hint="Plastic never fills these"
+                  onChange={(value) => patchPart(index, { holeAreaCm2: value ?? 0 })}
+                />
+                <NumField
+                  id={`cav-${index}`}
+                  label="Cavities"
+                  value={part.cavities}
+                  min={1}
+                  onChange={(value) => patchPart(index, { cavities: Math.max(1, Math.round(value ?? 1)) })}
+                />
+              </div>
+
+              <details className="calc-details">
+                <summary>Override this part&apos;s area</summary>
+                <NumField
+                  id={`area-${index}`}
+                  label="Projected area per cavity"
+                  suffix="cm²"
+                  value={part.areaOverrideCm2}
+                  hint="Use a CAD figure instead of length × width"
+                  onChange={(value) => patchPart(index, { areaOverrideCm2: value })}
+                />
+              </details>
             </div>
+          ))}
 
-            <div className="portal-field">
-              <label htmlFor="difficulty">Part difficulty</label>
-              <select id="difficulty" value={form.difficulty} onChange={(event) => set({ difficulty: event.target.value })}>
-                {DIFFICULTY_CLASSES.map((entry) => (
-                  <option key={entry.label} value={entry.label}>
-                    {entry.label} — ×{entry.factor}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          <button type="button" className="portal-button portal-button-secondary" onClick={() => setForm(DEFAULTS)} style={{ marginTop: 4 }}>
-            Reset
+          <button
+            type="button"
+            className="portal-button portal-button-secondary"
+            style={{ marginTop: 4 }}
+            onClick={() =>
+              setInput((current) => ({
+                ...current,
+                parts: [...current.parts, { ...emptyPart(), name: `Part ${current.parts.length + 1}` }],
+              }))
+            }
+          >
+            + Add a part
           </button>
+
+          <h2 className="calc-section-title">Feed system</h2>
+          <div className="calc-grid">
+            <NumField
+              id="runner"
+              label="Runner per cavity"
+              suffix="cm²"
+              value={input.runnerPerCavityCm2 || null}
+              onChange={(value) => patch({ runnerPerCavityCm2: value ?? 0 })}
+            />
+            <NumField
+              id="sprue"
+              label="Sprue, whole mould"
+              suffix="cm²"
+              value={input.sprueAreaCm2 || null}
+              onChange={(value) => patch({ sprueAreaCm2: value ?? 0 })}
+            />
+          </div>
+
+          <h2 className="calc-section-title">Difficulty</h2>
+          <div className="calc-classes">
+            {DIFFICULTY_CLASSES.map((entry) => (
+              <button
+                key={entry.label}
+                type="button"
+                className="calc-class"
+                data-active={input.difficulty === entry.label}
+                onClick={() => patch({ difficulty: entry.label })}
+              >
+                <strong>{entry.label}</strong>
+                <span>{entry.factor} ton/in²</span>
+                <em>{entry.typicalUse}</em>
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            className="calc-overrides-toggle"
+            aria-expanded={showOverrides}
+            onClick={() => setShowOverrides((open) => !open)}
+          >
+            {showOverrides ? '− Hide' : '+'} Assumptions and overrides
+          </button>
+
+          {showOverrides && (
+            <div className="calc-grid" style={{ marginTop: 10 }}>
+              <NumField
+                id="margin"
+                label="Safety margin"
+                suffix="%"
+                value={Math.round(input.safetyMargin * 100)}
+                onChange={(value) => patch({ safetyMargin: Math.max(0, value ?? 0) / 100 })}
+              />
+              <NumField
+                id="factor-override"
+                label="Factor override"
+                suffix="ton/in²"
+                value={input.factorOverride}
+                step={0.1}
+                hint={`Class says ${difficultyClass(input.difficulty).factor}`}
+                onChange={(value) => patch({ factorOverride: value })}
+              />
+              <NumField
+                id="pressure-override"
+                label="Cavity pressure"
+                suffix="bar"
+                value={input.pressureOverride}
+                hint="Measured, from a real sensor"
+                onChange={(value) => patch({ pressureOverride: value })}
+              />
+              <NumField
+                id="other"
+                label="Other exposed area"
+                suffix="cm²"
+                value={input.otherAreaCm2 || null}
+                onChange={(value) => patch({ otherAreaCm2: value ?? 0 })}
+              />
+            </div>
+          )}
         </div>
       </div>
 
+      {/* ----------------------------------------------------------- results */}
       <div className="calc-results">
         <div className="calc-hero">
-          <p className="calc-hero-label">Recommended clamp force</p>
+          <p className="calc-hero-label">Clamp requirement</p>
           <div className="calc-hero-value">
-            <strong>{result.recommendedTon}</strong>
-            <span>short tons</span>
+            <strong>{result.incomplete ? '—' : Math.ceil(result.requirementShortTon)}</strong>
+            <span>short ton</span>
           </div>
           <p className="calc-hero-sub">
-            ≈ {result.metricTonnes.toFixed(1)} metric tonnes · {result.withMarginTon} ton with{' '}
-            {Math.round(CLAMP_MARGIN * 100)}% margin · rounded to the next 5 ton
+            {result.incomplete
+              ? 'Enter the part dimensions to calculate.'
+              : `${metric.toFixed(1)} metric tonf · ${Math.round(input.safetyMargin * 100)}% safety margin included`}
           </p>
+
+          <div className="calc-verdict" data-tone={verdict}>
+            <span aria-hidden="true">{verdict === 'aligned' ? '✓' : verdict === 'review' ? '!' : '·'}</span>
+            {methodMessage(result)}
+          </div>
 
           <dl className="calc-dl">
             {[
-              ['Projected part area', `${result.partAreaCm2.toFixed(1)} cm²`],
+              ['Parts', `${result.partsAreaCm2.toFixed(1)} cm²`],
+              ['Runners', `${result.runnerAreaCm2.toFixed(1)} cm²`],
               ['Total projected area', `${result.totalAreaCm2.toFixed(1)} cm²`],
-              ['Total in square inches', `${result.totalAreaIn2.toFixed(2)} in²`],
-              ['Factor used', `${result.factorUsed.toFixed(2)} ton/in²`],
-              ['Effective cavity pressure', `${result.pressureBar} bar`],
-              ['Force by factor method', `${result.forceByFactorTon.toFixed(1)} ton`],
-              ['Force by pressure method', `${result.forceByPressureTon.toFixed(1)} ton`],
-            ].map(([label, value]) => (
-              <div key={label} className="calc-dl-row">
-                <dt>{label}</dt>
+              ['In square inches', `${result.totalAreaIn2.toFixed(2)} in²`],
+              ['Factor applied', `${result.factorUsed.toFixed(2)} ton/in²`],
+              ['Cavity pressure', `${Math.round(result.pressureUsedBar)} bar`],
+              ['By factor method', `${result.withMarginFactorShortTon.toFixed(1)} ton`],
+              ['By pressure method', `${result.withMarginPressureShortTon.toFixed(1)} ton`],
+            ].map(([term, value]) => (
+              <div key={term} className="calc-dl-row">
+                <dt>{term}</dt>
                 <dd>{value}</dd>
               </div>
             ))}
           </dl>
-
-          <div className="portal-badge" data-tone={divergenceTone} style={{ marginTop: 16, display: 'inline-flex' }}>
-            Methods differ by {result.differencePercent.toFixed(1)}%
-          </div>
         </div>
 
-        <MachineLadder requirement={result.withMarginTon} machine={result.nextMachineTon} />
+        <section className="calc-chart">
+          <div className="calc-chart-head">
+            <h2>Which press to book</h2>
+            <span className="portal-small portal-muted">
+              {result.fit.machine
+                ? `${result.fit.machine.id} · ${Math.round(result.fit.utilisation * 100)}% used`
+                : result.fit.overCapacity
+                  ? 'No active press is big enough'
+                  : 'Add a press to the list'}
+            </span>
+          </div>
+          <canvas ref={ladderRef} role="img" aria-label={`Requirement ${Math.ceil(result.requirementShortTon)} short ton; press ${result.fit.machine?.shortTon ?? 'none'} ton.`} />
+          {result.fit.machine && (
+            <p className="calc-caption">
+              <strong>{result.fit.machine.shortTon} ton</strong> press, tie bars{' '}
+              {result.fit.machine.tieBarWidthMm} × {result.fit.machine.tieBarHeightMm} mm
+              {result.fit.next ? ` · next size up is ${result.fit.next.shortTon} ton` : ''}
+            </p>
+          )}
+        </section>
 
-        <AreaBreakdown
-          part={result.partAreaCm2 * Math.max(1, form.cavities)}
-          runner={runnerTotal}
-          sprue={form.sprueAreaCm2}
-        />
+        <div className="calc-chart-row">
+          <section className="calc-chart">
+            <div className="calc-chart-head">
+              <h2>Two methods</h2>
+              <span className="portal-small portal-muted">with margin</span>
+            </div>
+            <canvas ref={compareRef} role="img" aria-label={`Factor method ${result.withMarginFactorShortTon.toFixed(1)} ton; pressure method ${result.withMarginPressureShortTon.toFixed(1)} ton.`} />
+          </section>
+
+          <section className="calc-chart">
+            <div className="calc-chart-head">
+              <h2>Where the area comes from</h2>
+            </div>
+            <canvas ref={stackRef} role="img" aria-label={`Parts ${result.partsAreaCm2.toFixed(1)} cm²; runners ${result.runnerAreaCm2.toFixed(1)} cm².`} />
+          </section>
+        </div>
+
+        <section className="calc-chart">
+          <div className="calc-chart-head">
+            <h2>What the next part will need</h2>
+            <span className="portal-small portal-muted">requirement against projected area</span>
+          </div>
+          <canvas ref={curveRef} role="img" aria-label="Clamp requirement rising with projected area, for both methods." />
+        </section>
+
+        {result.parts.length > 1 && (
+          <section className="calc-chart">
+            <div className="calc-chart-head">
+              <h2>Per-part breakdown</h2>
+            </div>
+            <table className="calc-table">
+              <thead>
+                <tr>
+                  <th>Part</th>
+                  <th>Cavities</th>
+                  <th>Area / cavity</th>
+                  <th>Total</th>
+                  <th>Share</th>
+                </tr>
+              </thead>
+              <tbody>
+                {result.parts.map((part) => (
+                  <tr key={part.name}>
+                    <td>{part.name || '—'}</td>
+                    <td>{part.cavities}</td>
+                    <td>{part.areaPerCavityCm2.toFixed(1)} cm²</td>
+                    <td>{part.totalCm2.toFixed(1)} cm²</td>
+                    <td>{Math.round(part.share * 100)}%</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </section>
+        )}
 
         <p className="portal-small portal-muted">
-          The factor method scales a material constant by part difficulty. The pressure
-          method multiplies area by an effective cavity pressure. When they disagree by
-          more than about 25%, one input is usually wrong — check the area first.
+          This is an estimate. Confirm it with a clamp reduction study on the press before
+          the mould is signed off — the calculator says what to book, not what the process
+          will tolerate.
         </p>
       </div>
     </div>

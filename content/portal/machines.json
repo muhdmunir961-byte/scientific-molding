@@ -1,0 +1,12 @@
+{
+  "$comment": "Plant press list. Ported from 'Machine List' in clamp-force-calculator-v2026.xlsx, whose rows the workbook itself marks 'Sample only - replace'. Replace with the real JST(M) list: shortTon, tieBarWidthMm, tieBarHeightMm, active (1 = offered by the lookup). A press with active=false stays in the list as history but is never suggested.",
+  "machines": [
+    { "id": "M-080", "shortTon": 80, "tieBarWidthMm": 420, "tieBarHeightMm": 420, "active": true, "note": "" },
+    { "id": "M-120", "shortTon": 120, "tieBarWidthMm": 460, "tieBarHeightMm": 460, "active": true, "note": "" },
+    { "id": "M-160", "shortTon": 160, "tieBarWidthMm": 510, "tieBarHeightMm": 510, "active": true, "note": "" },
+    { "id": "M-200", "shortTon": 200, "tieBarWidthMm": 560, "tieBarHeightMm": 560, "active": true, "note": "" },
+    { "id": "M-250", "shortTon": 250, "tieBarWidthMm": 610, "tieBarHeightMm": 610, "active": true, "note": "" },
+    { "id": "M-320", "shortTon": 320, "tieBarWidthMm": 700, "tieBarHeightMm": 700, "active": true, "note": "" },
+    { "id": "M-400", "shortTon": 400, "tieBarWidthMm": 760, "tieBarHeightMm": 760, "active": true, "note": "" }
+  ]
+}
