@@ -107,7 +107,9 @@ const PRESETS: readonly Preset[] = [
         { name: 'Bracket B', lengthMm: 90, widthMm: 60, holeAreaCm2: 0, areaOverrideCm2: null, cavities: 1 },
         { name: 'Latch C', lengthMm: 50, widthMm: 25, holeAreaCm2: 0, areaOverrideCm2: null, cavities: 4 },
       ],
-      runnerPerCavityCm2: 3.4,
+      /* The workbook gives the family mould ONE common runner area of 24 cm²
+         for all 7 cavities; this model takes it per cavity, so 24 / 7. */
+      runnerPerCavityCm2: 24 / 7,
       sprueAreaCm2: 6,
       difficulty: 'Medium',
     },

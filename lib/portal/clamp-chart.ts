@@ -38,11 +38,18 @@ const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 /**
  * Size a canvas for the display and return a context in CSS pixels.
  *
- * ── Why this is not done with a CSS width alone ─────────────────────────
- * A canvas has two sizes: its CSS box and its pixel buffer. Setting only the
- * CSS size stretches the buffer and everything looks soft on a phone. Setting
- * only the buffer makes it overflow. This sets both and scales the context, so
- * callers pass CSS pixels and the browser fills in the rest.
+ * ── The width must NOT be written to `style` ────────────────────────────
+ * A canvas has two sizes: its CSS box and its pixel buffer. The buffer is set
+ * here (buffer = CSS size × devicePixelRatio), and the CSS box is left to the
+ * stylesheet's `width: 100%`.
+ *
+ * An earlier version also wrote `canvas.style.width = '<measured>px'`, and that
+ * caused a resize loop: the canvas became as wide as the measured parent, which
+ * made the parent wider, which made the next measurement wider. On a phone the
+ * charts ended up 1800px wide inside a 390px screen and the page scrolled
+ * sideways; on desktop they were double the column. Measuring the parent and
+ * then growing the parent is the whole bug — so the display width is now the
+ * stylesheet's business and only the buffer is ours.
  *
  * @param {HTMLCanvasElement} canvas
  * @param {number} cssWidth
@@ -60,7 +67,6 @@ export function setupCanvas(
 
   canvas.width = Math.floor(width * dpr);
   canvas.height = Math.floor(height * dpr);
-  canvas.style.width = `${width}px`;
   canvas.style.height = `${height}px`;
 
   const ctx = canvas.getContext('2d');

@@ -1798,3 +1798,11 @@
     position: static;
   }
 }
+
+/* The canvas display size is the stylesheet's business — see setupCanvas. The
+   buffer is sized from this box, so it must never be told its own width. */
+.calc-chart canvas {
+  width: 100%;
+  max-width: 100%;
+  display: block;
+}
