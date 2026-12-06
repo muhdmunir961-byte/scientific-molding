@@ -13,7 +13,8 @@
     "check:drafts": "node scripts/check-module-drafts.mjs",
     "migrate:images": "node scripts/migrate-images.mjs",
     "verify": "npm run typecheck && npm run check:timeline && npm run check:drafts && npm run check:admin && npm run check:entrance",
-    "seed:portal": "node --experimental-strip-types scripts/seed-portal.mjs"
+    "seed:portal": "node --experimental-strip-types scripts/seed-portal.mjs",
+    "build:sheets": "node scripts/build-sheet-previews.mjs"
   },
   "dependencies": {
     "framer-motion": "13.4.0",

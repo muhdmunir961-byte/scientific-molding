@@ -82,14 +82,12 @@ export default async function LibraryPage({
                 </div>
                 <div className="portal-row-side" style={{ display: 'grid', gap: 6, justifyItems: 'end' }}>
                   {doc.file_url ? (
-                    <a
+                    <Link
                       className="portal-button portal-button-secondary"
-                      href={doc.file_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                      href={`/portal/documents/${doc.id}`}
                     >
-                      Open
-                    </a>
+                      Read
+                    </Link>
                   ) : (
                     <span className="portal-badge">No file</span>
                   )}

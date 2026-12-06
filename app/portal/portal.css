@@ -811,3 +811,321 @@
     font-size: 22px;
   }
 }
+
+/* ---------------------------------------------------------------- premium */
+
+.portal-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  padding: 28px 30px;
+  margin-bottom: 26px;
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgba(255, 201, 60, 0.22) 0%, rgba(255, 201, 60, 0) 55%),
+    linear-gradient(135deg, #241f1b 0%, #3a2f26 100%);
+  color: #f6f1e7;
+}
+
+.portal-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 46px 46px;
+  pointer-events: none;
+}
+
+.portal-hero > * {
+  position: relative;
+  z-index: 1;
+}
+
+.portal-hero h1 {
+  font-family: var(--font-poppins), sans-serif;
+  font-size: clamp(24px, 3.4vw, 34px);
+  letter-spacing: -0.025em;
+  line-height: 1.12;
+  margin: 0 0 8px;
+}
+
+.portal-hero p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: rgba(246, 241, 231, 0.72);
+  max-width: 56ch;
+}
+
+.portal-hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.portal-hero .portal-badge {
+  background: rgba(255, 255, 255, 0.1);
+  color: #f6f1e7;
+}
+
+.portal-hero .portal-badge[data-tone='orange'] {
+  background: rgba(232, 99, 28, 0.22);
+  color: #ffc93c;
+}
+
+/* progress */
+
+.portal-progress {
+  display: grid;
+  gap: 6px;
+}
+
+.portal-progress-track {
+  height: 8px;
+  border-radius: 999px;
+  background: #f1eee7;
+  overflow: hidden;
+}
+
+.portal-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #e8631c, #ffc93c);
+  transition: width 0.4s var(--prd-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.portal-progress-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 11.5px;
+  color: var(--portal-muted);
+}
+
+.portal-hero .portal-progress-track {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.portal-hero .portal-progress-label {
+  color: rgba(246, 241, 231, 0.66);
+}
+
+/* module cards with state */
+
+.portal-module[data-state='completed'] .portal-module-index {
+  color: #2f7d4f;
+}
+
+.portal-module[data-state='in_progress'] .portal-module-index {
+  color: var(--portal-orange);
+}
+
+.portal-module[data-state='not_started'] .portal-module-index {
+  color: #b3a99a;
+}
+
+.portal-module-progress {
+  margin-top: 8px;
+  max-width: 340px;
+}
+
+/* syllabus */
+
+.portal-syllabus {
+  display: grid;
+  gap: 8px;
+  counter-reset: step;
+}
+
+.portal-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 11px;
+  border: 1px solid var(--portal-line);
+  background: #fff;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+
+.portal-step:hover {
+  border-color: var(--portal-line-strong);
+  background: #fdfbf7;
+}
+
+.portal-step-mark {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  border: 1.5px solid var(--portal-line-strong);
+  color: var(--portal-muted);
+  margin-top: 1px;
+}
+
+.portal-step[data-done='true'] .portal-step-mark {
+  background: #2f7d4f;
+  border-color: #2f7d4f;
+  color: #fff;
+}
+
+.portal-step-main {
+  min-width: 0;
+  flex: 1;
+}
+
+.portal-step-main strong {
+  display: block;
+  font-size: 13.5px;
+  line-height: 1.35;
+}
+
+.portal-step-main span {
+  display: block;
+  font-size: 12px;
+  color: var(--portal-muted);
+  margin-top: 2px;
+}
+
+/* document viewer */
+
+.portal-viewer {
+  border: 1px solid var(--portal-line);
+  border-radius: 14px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.portal-viewer-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--portal-line);
+  background: #faf8f3;
+}
+
+.portal-viewer-head strong {
+  font-size: 13.5px;
+}
+
+.portal-viewer iframe {
+  width: 100%;
+  height: min(78vh, 780px);
+  border: 0;
+  display: block;
+  background: #f4f1ea;
+}
+
+.portal-table-wrap {
+  overflow-x: auto;
+  max-height: min(70vh, 620px);
+}
+
+.portal-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  min-width: 520px;
+}
+
+.portal-table th,
+.portal-table td {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--portal-line);
+  text-align: left;
+  vertical-align: top;
+  white-space: nowrap;
+}
+
+.portal-table th {
+  position: sticky;
+  top: 0;
+  background: #faf8f3;
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--portal-muted);
+  z-index: 1;
+}
+
+.portal-table td[data-numeric='true'] {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.portal-sheet-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--portal-line);
+  background: #fff;
+}
+
+.portal-sheet-tabs button {
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--portal-line);
+  background: #fff;
+  font: inherit;
+  font-size: 11.5px;
+  cursor: pointer;
+  color: var(--portal-muted);
+}
+
+.portal-sheet-tabs button[aria-pressed='true'] {
+  background: #2a2a2a;
+  border-color: #2a2a2a;
+  color: #fff;
+}
+
+.portal-cert {
+  border: 1px solid var(--portal-line-strong);
+  border-radius: 16px;
+  padding: 32px;
+  background: linear-gradient(180deg, #fffdf9, #fbf7ef);
+  text-align: center;
+}
+
+.portal-cert h2 {
+  font-family: var(--font-poppins), sans-serif;
+  font-size: 22px;
+  letter-spacing: -0.02em;
+  margin: 10px 0 4px;
+}
+
+.portal-cert p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--portal-muted);
+}
+
+.portal-cert-name {
+  font-family: var(--font-poppins), sans-serif;
+  font-size: 20px;
+  margin: 18px 0 6px;
+  letter-spacing: -0.01em;
+}
+
+@media print {
+  .portal-header,
+  .portal-back,
+  .portal-nav {
+    display: none !important;
+  }
+
+  .portal-cert {
+    border: 0;
+    background: #fff;
+  }
+}

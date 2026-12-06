@@ -11,17 +11,25 @@ import {
   listQuizzes,
   listSubmissionsForUser,
 } from '@/lib/portal/content';
+import { moduleProgress, nextModule, overallPercent } from '@/lib/portal/progress';
 import { accessMessage, formatDate } from '@/lib/portal/users';
 
 export const dynamic = 'force-dynamic';
 
+/** Days from today to an ISO date, or null when there is no end date. */
+function daysLeft(end: string | null): number | null {
+  if (!end) return null;
+  const diff = new Date(`${end.slice(0, 10)}T23:59:59Z`).getTime() - Date.now();
+  return Math.max(0, Math.ceil(diff / 864e5));
+}
+
 /**
- * Portal dashboard.
+ * Member dashboard.
  *
- * The page answers three questions in order: is my access in order, what do I
- * have to work with, and what is new. Everything is read on the server in
- * parallel — the portal is a handful of small queries, and a member should not
- * watch six spinners for them.
+ * ── Why this leads with progress, not counts ────────────────────────────
+ * A paid portal has to answer "where am I?" before "how much content is
+ * there?". The hero carries the pathway percentage and the next unfinished
+ * module; the counts sit underneath as context.
  */
 export default async function PortalDashboard() {
   const access = await currentAccess();
@@ -38,48 +46,79 @@ export default async function PortalDashboard() {
     listAttempts(user.id),
   ]);
 
-  const bestBySlug = new Map(quizAttempts(attempts));
-  const firstName = user.name.split(/\s+/)[0] || 'there';
-  const pendingReviews = submissions.filter((entry) => entry.status === 'submitted').length;
+  const progress = await moduleProgress(user.id, attempts);
+  const percent = overallPercent(progress);
+  const next = nextModule(progress);
+  const remaining = daysLeft(user.access_end);
+
+  const completed = progress.filter((entry) => entry.status === 'completed').length;
+  const docsOpened = progress.reduce((sum, entry) => sum + entry.docsViewed, 0);
+  const quizzesPassed = progress.filter((entry) => entry.quizPassed).length;
   const approved = submissions.filter((entry) => entry.status === 'approved').length;
+
+  const firstName = user.name.split(/\s+/)[0] || 'there';
 
   return (
     <>
-      <p className="portal-eyebrow">Member dashboard</p>
-      <h1 className="portal-title">Welcome back, {firstName}.</h1>
-      <p className="portal-lead">
-        Your seven modules, the documents that go with them, and the practical work
-        you have submitted — in one place.
-      </p>
+      <section className="portal-hero">
+        <p className="portal-eyebrow" style={{ color: '#ffc93c' }}>
+          {next ? 'Continue where you left off' : 'Pathway complete'}
+        </p>
+        <h1>Welcome back, {firstName}.</h1>
+        <p>
+          {next
+            ? `${next.title} is your next unfinished module. ${
+                next.docsViewed > 0
+                  ? `${next.docsViewed} of ${next.docsTotal} documents opened.`
+                  : 'Start with the module brief.'
+              }`
+            : 'All seven modules are complete. Your record and submissions are below.'}
+        </p>
 
-      <div className="portal-access-strip">
-        <strong>Access active</strong>
-        <span>
-          {user.access_end
-            ? `Until ${formatDate(user.access_end)}`
-            : 'No end date set'}
-          {' · '}
-          {user.role === 'member' ? 'Member' : user.role}
-          {' · '}
-          {accessMessage(user, access.state)}
-        </span>
-        <Link href="/portal/profile" className="portal-button portal-button-secondary" style={{ marginLeft: 'auto' }}>
-          Account details
-        </Link>
-      </div>
+        <div className="portal-progress" style={{ marginTop: 20, maxWidth: 520 }}>
+          <div className="portal-progress-label">
+            <span>Pathway progress</span>
+            <strong>{percent}%</strong>
+          </div>
+          <div className="portal-progress-track" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}>
+            <div className="portal-progress-fill" style={{ width: `${Math.max(2, percent)}%` }} />
+          </div>
+        </div>
+
+        <div className="portal-hero-meta">
+          <span className="portal-badge">{completed} of {PORTAL_MODULES.length} modules complete</span>
+          <span className="portal-badge">
+            {remaining === null ? 'No end date' : `${remaining} days of access left`}
+          </span>
+          <span className="portal-badge">{accessMessage(user, access.state)}</span>
+        </div>
+
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 22 }}>
+          {next ? (
+            <Link className="portal-button" href={`/portal/modules/${next.slug}`}>
+              {next.docsViewed > 0 ? 'Continue module' : 'Start module'} →
+            </Link>
+          ) : (
+            <Link className="portal-button" href="/portal/profile">View your record →</Link>
+          )}
+          <Link className="portal-button portal-button-secondary" href="/portal/tools/clamp-force">
+            Clamp force calculator
+          </Link>
+        </div>
+      </section>
 
       <div className="portal-stat-row">
         <div className="portal-stat">
-          <strong>{PORTAL_MODULES.length}</strong>
-          <span>Training modules</span>
+          <strong>{completed}/{PORTAL_MODULES.length}</strong>
+          <span>Modules completed</span>
         </div>
         <div className="portal-stat">
-          <strong>{documents.length}</strong>
-          <span>Library documents</span>
+          <strong>{docsOpened}/{documents.length}</strong>
+          <span>Documents opened</span>
         </div>
         <div className="portal-stat">
-          <strong>{bestBySlug.size}/{quizzes.length}</strong>
-          <span>Quizzes attempted</span>
+          <strong>{quizzesPassed}/{quizzes.length}</strong>
+          <span>Quizzes passed</span>
         </div>
         <div className="portal-stat">
           <strong>{approved}</strong>
@@ -89,31 +128,41 @@ export default async function PortalDashboard() {
 
       <section className="portal-section" style={{ marginTop: 0 }}>
         <div className="portal-section-head">
-          <h2>Your modules</h2>
-          <Link href="/portal/modules">See all →</Link>
+          <h2>Your pathway</h2>
+          <Link href="/portal/modules">All modules →</Link>
         </div>
 
         <div className="portal-module-list">
-          {PORTAL_MODULES.slice(0, 3).map((module, index) => {
-            const docs = documents.filter((doc) => doc.module_slug === module.slug).length;
-            const best = bestBySlug.get(module.slug);
+          {PORTAL_MODULES.map((module, index) => {
+            const state = progress.find((entry) => entry.slug === module.slug);
+            const value = state?.percent ?? 0;
 
             return (
-              <Link key={module.slug} className="portal-module" href={`/portal/modules/${module.slug}`}>
+              <Link
+                key={module.slug}
+                className="portal-module"
+                href={`/portal/modules/${module.slug}`}
+                data-state={state?.status ?? 'not_started'}
+              >
                 <span className="portal-module-index">{String(index + 1).padStart(2, '0')}</span>
-                <div>
+                <div style={{ minWidth: 0 }}>
                   <h3>{module.title}</h3>
                   <p>{module.tagline}</p>
+                  <div className="portal-progress portal-module-progress">
+                    <div className="portal-progress-track">
+                      <div className="portal-progress-fill" style={{ width: `${Math.max(2, value)}%` }} />
+                    </div>
+                    <div className="portal-progress-label">
+                      <span>{state?.docsViewed ?? 0} of {state?.docsTotal ?? 0} documents</span>
+                      <span>{state?.quizPassed ? 'Quiz passed' : 'Quiz pending'}</span>
+                    </div>
+                  </div>
                 </div>
                 <div className="portal-module-meta">
-                  <span className="portal-badge">{module.days} days · {module.level}</span>
-                  {best ? (
-                    <span className="portal-badge" data-tone={best.passed ? 'green' : 'orange'}>
-                      Quiz {best.score}%
-                    </span>
-                  ) : (
-                    <span className="portal-badge">{docs} files</span>
-                  )}
+                  <span className="portal-badge" data-tone={state?.status === 'completed' ? 'green' : state?.status === 'in_progress' ? 'orange' : undefined}>
+                    {value}%
+                  </span>
+                  <span className="portal-badge">{module.days} days</span>
                 </div>
               </Link>
             );
@@ -133,12 +182,10 @@ export default async function PortalDashboard() {
           ) : (
             <div className="portal-rows">
               {documents.slice(0, 4).map((doc) => (
-                <a
+                <Link
                   key={doc.id}
                   className="portal-row"
-                  href={doc.file_url || '#'}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href={`/portal/documents/${doc.id}`}
                   style={{ textDecoration: 'none', color: 'inherit' }}
                 >
                   <div className="portal-row-main">
@@ -147,7 +194,7 @@ export default async function PortalDashboard() {
                     <p>{doc.description || 'Training material'}</p>
                   </div>
                   <span className="portal-row-side">{formatDay(doc.created_at)}</span>
-                </a>
+                </Link>
               ))}
             </div>
           )}
@@ -214,11 +261,6 @@ export default async function PortalDashboard() {
               ))}
             </div>
           )}
-          {pendingReviews > 0 && (
-            <p className="portal-small portal-muted" style={{ marginTop: 10 }}>
-              {pendingReviews} submission{pendingReviews === 1 ? '' : 's'} waiting for review.
-            </p>
-          )}
         </section>
 
         <section>
@@ -244,22 +286,12 @@ export default async function PortalDashboard() {
           )}
         </section>
       </div>
+
+      <p className="portal-small portal-muted" style={{ marginTop: 26 }}>
+        Access until {formatDate(user.access_end)} · signed in as {user.email}
+      </p>
     </>
   );
-}
-
-/** Reduce attempts to the best score per module slug. */
-function quizAttempts(
-  attempts: { slug: string; score: number; passed: number }[],
-): [string, { score: number; passed: number }][] {
-  const map = new Map<string, { score: number; passed: number }>();
-  for (const attempt of attempts) {
-    const current = map.get(attempt.slug);
-    if (!current || attempt.score > current.score) {
-      map.set(attempt.slug, { score: attempt.score, passed: attempt.passed });
-    }
-  }
-  return [...map.entries()];
 }
 
 /** Badge tone for a submission status. */
@@ -269,4 +301,3 @@ function statusTone(status: string): string {
   if (status === 'reviewed') return 'orange';
   return 'default';
 }
-

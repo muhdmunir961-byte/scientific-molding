@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 
 import {
   bestAttempt,
+  listAttempts,
   listDocuments,
   listPostsForModule,
   listQuizzes,
@@ -11,6 +12,7 @@ import {
 import { formatDay, formatDateTime, fileLabel } from '@/lib/portal/format';
 import { currentAccess } from '@/lib/portal/guard';
 import { findPortalModule } from '@/lib/portal/modules';
+import { moduleProgress, viewedDocumentIds } from '@/lib/portal/progress';
 
 import SubmissionForm from './SubmissionForm';
 
@@ -46,6 +48,12 @@ export default async function ModulePage({
   const attempt = quiz ? await bestAttempt(access.user.id, quiz.id) : null;
   const moduleSubmissions = submissions.filter((entry) => entry.module_slug === slug);
 
+  const attempts = await listAttempts(access.user.id);
+  const progress = await moduleProgress(access.user.id, attempts);
+  const state = progress.find((entry) => entry.slug === slug);
+  const viewed = await viewedDocumentIds(access.user.id);
+  const completedDocs = documents.filter((doc) => viewed.has(doc.id));
+
   const groups = ['material', 'scope', 'sop', 'jobsheet', 'format'] as const;
 
   return (
@@ -59,6 +67,23 @@ export default async function ModulePage({
       </p>
       <h1 className="portal-title">{module.title}</h1>
       <p className="portal-lead">{module.summary}</p>
+
+      <div className="portal-progress" style={{ maxWidth: 460, marginBottom: 26 }}>
+        <div className="portal-progress-label">
+          <span>
+            {state?.status === 'completed'
+              ? 'Module complete'
+              : state?.status === 'in_progress'
+                ? 'In progress'
+                : 'Not started'}{' '}
+            · {state?.docsViewed ?? 0} of {state?.docsTotal ?? 0} documents
+          </span>
+          <strong>{state?.percent ?? 0}%</strong>
+        </div>
+        <div className="portal-progress-track" role="progressbar" aria-valuenow={state?.percent ?? 0} aria-valuemin={0} aria-valuemax={100}>
+          <div className="portal-progress-fill" style={{ width: `${Math.max(2, state?.percent ?? 0)}%` }} />
+        </div>
+      </div>
 
       <div className="portal-grid portal-grid-2">
         <section className="portal-card">
@@ -88,45 +113,76 @@ export default async function ModulePage({
 
       <section className="portal-section">
         <div className="portal-section-head">
-          <h2>Documents</h2>
+          <h2>Module syllabus</h2>
           <Link href="/portal/library">Full library →</Link>
         </div>
 
-        {documents.length === 0 ? (
+        {documents.length === 0 && !quiz ? (
           <p className="portal-empty">
             Material for this module has not been published yet. Check the library for
             shared documents.
           </p>
         ) : (
-          <div className="portal-rows">
-            {documents.map((doc) => (
-              <a
-                key={doc.id}
-                className="portal-row"
-                href={doc.file_url || '#'}
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{ textDecoration: 'none', color: 'inherit' }}
-              >
-                <div className="portal-row-main">
-                  <span className="portal-doc-kind">
-                    {doc.kind} · {fileLabel(doc.file_type)} · v{doc.version}
+          <div className="portal-syllabus">
+            {documents.map((doc, index) => {
+              const done = completedDocs.some((entry) => entry.id === doc.id);
+              return (
+                <Link
+                  key={doc.id}
+                  className="portal-step"
+                  href={`/portal/documents/${doc.id}`}
+                  data-done={done}
+                >
+                  <span className="portal-step-mark" aria-hidden="true">
+                    {done ? '✓' : String(index + 1)}
                   </span>
-                  <strong>{doc.title}</strong>
-                  <p>{doc.description || 'Open the file to view the content.'}</p>
+                  <div className="portal-step-main">
+                    <strong>{doc.title}</strong>
+                    <span>
+                      {doc.kind} · {fileLabel(doc.file_type)} · v{doc.version}
+                      {done ? ' · opened' : ''}
+                    </span>
+                  </div>
+                  <span className="portal-row-side">Open →</span>
+                </Link>
+              );
+            })}
+
+            {quiz && (
+              <Link
+                className="portal-step"
+                href={`/portal/quiz/${quiz.slug}`}
+                data-done={Boolean(attempt?.passed)}
+              >
+                <span className="portal-step-mark" aria-hidden="true">
+                  {attempt?.passed ? '✓' : '★'}
+                </span>
+                <div className="portal-step-main">
+                  <strong>{quiz.title}</strong>
+                  <span>
+                    Knowledge check · pass mark {quiz.pass_score}%
+                    {attempt ? ` · best ${attempt.score}%` : ' · not attempted'}
+                  </span>
                 </div>
-                <span className="portal-row-side">{formatDay(doc.created_at)}</span>
-              </a>
-            ))}
+                <span className="portal-row-side">{attempt ? 'Retake →' : 'Start →'}</span>
+              </Link>
+            )}
+
+            <Link className="portal-step" href="/portal/tools" data-done={false}>
+              <span className="portal-step-mark" aria-hidden="true">⚙</span>
+              <div className="portal-step-main">
+                <strong>Engineering tools</strong>
+                <span>Clamp force calculator — no spreadsheet needed</span>
+              </div>
+              <span className="portal-row-side">Open →</span>
+            </Link>
           </div>
         )}
 
-        {groups.some((kind) => documents.some((doc) => doc.kind === kind)) && (
-          <p className="portal-small portal-muted" style={{ marginTop: 10 }}>
-            Scope, SOP and format documents are published by the trainer and always
-            reflect the version used in the current intake.
-          </p>
-        )}
+        <p className="portal-small portal-muted" style={{ marginTop: 10 }}>
+          Scope, SOP and format documents are published by the trainer and always
+          reflect the version used in the current intake.
+        </p>
       </section>
 
       <div className="portal-grid portal-grid-2 portal-section">

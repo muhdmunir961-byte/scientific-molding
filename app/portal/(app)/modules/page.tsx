@@ -1,8 +1,9 @@
 import Link from 'next/link';
 
-import { listDocuments, listQuizzes, listAttempts } from '@/lib/portal/content';
+import { listAttempts } from '@/lib/portal/content';
 import { PORTAL_MODULES } from '@/lib/portal/modules';
 import { currentAccess } from '@/lib/portal/guard';
+import { moduleProgress, overallPercent } from '@/lib/portal/progress';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,16 +12,10 @@ export default async function ModulesPage() {
   const access = await currentAccess();
   if (!access) return null;
 
-  const [documents, quizzes, attempts] = await Promise.all([
-    listDocuments(),
-    listQuizzes(),
-    listAttempts(access.user.id),
-  ]);
+  const attempts = await listAttempts(access.user.id);
 
-  const bestBySlug = new Map<string, number>();
-  for (const attempt of attempts) {
-    bestBySlug.set(attempt.slug, Math.max(bestBySlug.get(attempt.slug) ?? 0, attempt.score));
-  }
+  const progress = await moduleProgress(access.user.id, attempts);
+  const percent = overallPercent(progress);
 
   return (
     <>
@@ -32,24 +27,47 @@ export default async function ModulesPage() {
         own documents, practical work and quiz.
       </p>
 
+      <div className="portal-progress" style={{ maxWidth: 420, marginBottom: 22 }}>
+        <div className="portal-progress-label">
+          <span>Pathway progress</span>
+          <strong>{percent}%</strong>
+        </div>
+        <div className="portal-progress-track">
+          <div className="portal-progress-fill" style={{ width: `${Math.max(2, percent)}%` }} />
+        </div>
+      </div>
+
       <div className="portal-module-list">
         {PORTAL_MODULES.map((module, index) => {
-          const docs = documents.filter((doc) => doc.module_slug === module.slug).length;
-          const quiz = quizzes.find((entry) => entry.module_slug === module.slug);
-          const best = quiz ? bestBySlug.get(quiz.slug) : undefined;
+          const state = progress.find((entry) => entry.slug === module.slug);
+          const value = state?.percent ?? 0;
 
           return (
-            <Link key={module.slug} className="portal-module" href={`/portal/modules/${module.slug}`}>
+            <Link
+              key={module.slug}
+              className="portal-module"
+              href={`/portal/modules/${module.slug}`}
+              data-state={state?.status ?? 'not_started'}
+            >
               <span className="portal-module-index">{String(index + 1).padStart(2, '0')}</span>
-              <div>
+              <div style={{ minWidth: 0 }}>
                 <h3>{module.title}</h3>
                 <p>{module.tagline}</p>
+                <div className="portal-progress portal-module-progress">
+                  <div className="portal-progress-track">
+                    <div className="portal-progress-fill" style={{ width: `${Math.max(2, value)}%` }} />
+                  </div>
+                  <div className="portal-progress-label">
+                    <span>{state?.docsViewed ?? 0} of {state?.docsTotal ?? 0} documents</span>
+                    <span>{state?.quizPassed ? 'Quiz passed' : 'Quiz pending'}</span>
+                  </div>
+                </div>
               </div>
               <div className="portal-module-meta">
-                <span className="portal-badge">{module.days} days · {module.level}</span>
-                <span className="portal-badge" data-tone={best !== undefined ? 'green' : 'default'}>
-                  {best !== undefined ? `Quiz ${best}%` : `${docs} files`}
+                <span className="portal-badge" data-tone={state?.status === 'completed' ? 'green' : state?.status === 'in_progress' ? 'orange' : undefined}>
+                  {value}%
                 </span>
+                <span className="portal-badge">{module.days} days</span>
               </div>
             </Link>
           );

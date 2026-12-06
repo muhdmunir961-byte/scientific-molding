@@ -164,6 +164,14 @@ export const SCHEMA_STATEMENTS: readonly string[] = [
   `CREATE INDEX IF NOT EXISTS portal_attempts_user
      ON portal_attempts (user_id, created_at DESC)`,
 
+  `CREATE TABLE IF NOT EXISTS portal_progress (
+    user_id TEXT NOT NULL,
+    item_type TEXT NOT NULL,
+    item_id TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    PRIMARY KEY (user_id, item_type, item_id)
+  )`,
+
   `CREATE TABLE IF NOT EXISTS portal_audit (
     id TEXT PRIMARY KEY,
     actor TEXT NOT NULL,

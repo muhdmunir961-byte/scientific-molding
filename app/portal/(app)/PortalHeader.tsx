@@ -17,6 +17,7 @@ const LINKS = [
   { href: '/portal', label: 'Dashboard' },
   { href: '/portal/modules', label: 'Modules' },
   { href: '/portal/library', label: 'Library' },
+  { href: '/portal/tools', label: 'Tools' },
   { href: '/portal/forum', label: 'Forum' },
   { href: '/portal/jobs', label: 'Jobs' },
   { href: '/portal/profile', label: 'Profile' },

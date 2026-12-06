@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { listAttempts, listSubmissionsForUser } from '@/lib/portal/content';
 import { formatDateTime, initials } from '@/lib/portal/format';
 import { currentAccess } from '@/lib/portal/guard';
+import { moduleProgress, overallPercent } from '@/lib/portal/progress';
 import { formatDate } from '@/lib/portal/users';
 
 export const dynamic = 'force-dynamic';
@@ -18,7 +19,11 @@ export default async function ProfilePage() {
     listAttempts(user.id),
   ]);
 
+  const progress = await moduleProgress(user.id, attempts);
+  const percent = overallPercent(progress);
+  const completedModules = progress.filter((entry) => entry.status === 'completed');
   const passed = attempts.filter((attempt) => attempt.passed).length;
+  const certificateReady = completedModules.length === progress.length && progress.length > 0;
 
   return (
     <>
@@ -78,6 +83,36 @@ export default async function ProfilePage() {
           <strong>Note from the trainer:</strong> {user.note}
         </div>
       )}
+
+      <section className="portal-section">
+        <div className="portal-section-head">
+          <h2>Completion</h2>
+        </div>
+
+        <div className="portal-card">
+          <div className="portal-progress" style={{ maxWidth: 480 }}>
+            <div className="portal-progress-label">
+              <span>{completedModules.length} of {progress.length} modules complete</span>
+              <strong>{percent}%</strong>
+            </div>
+            <div className="portal-progress-track" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}>
+              <div className="portal-progress-fill" style={{ width: `${Math.max(2, percent)}%` }} />
+            </div>
+          </div>
+
+          <p className="portal-small portal-muted" style={{ margin: '14px 0 0' }}>
+            {certificateReady
+              ? 'Every module is complete. Your record of completion is ready to print.'
+              : 'Complete every document and pass each quiz to finish the pathway.'}
+          </p>
+
+          <div style={{ display: 'flex', gap: 10, marginTop: 14, flexWrap: 'wrap' }}>
+            <Link className="portal-button" href="/portal/profile/certificate">
+              {certificateReady ? 'View record of completion' : 'Preview record'}
+            </Link>
+          </div>
+        </div>
+      </section>
 
       <section className="portal-section">
         <div className="portal-section-head">
