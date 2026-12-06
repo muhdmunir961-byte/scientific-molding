@@ -2110,3 +2110,182 @@
   gap: 8px;
   text-align: right;
 }
+
+/* ------------------------------------------------------------------ photos
+
+   Photos belong to the sheet, because the sheet is the report. They print with
+   it, in a two-up grid, and the caption prints under each one. The add tile and
+   the remove button carry `.no-print`, so the printed page has photographs only
+   — no drop zone, no `×`, nothing that invites an action on paper. */
+
+.sheet-photos-block {
+  break-inside: avoid;
+}
+
+.sheet-photos-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.sheet-photos-head h3 {
+  margin: 0;
+}
+
+.sheet-photos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.sheet-photo {
+  margin: 0;
+  border: 1px solid #eee9e0;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #fdfbf7;
+}
+
+.sheet-photo img {
+  display: block;
+  width: 100%;
+  height: 120px;
+  object-fit: cover;
+  background: #f4f1ea;
+}
+
+.sheet-photo-tools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 6px;
+  border-top: 1px solid #eee9e0;
+}
+
+.sheet-photo-tools input {
+  min-width: 0;
+  flex: 1;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 10px;
+  color: #5c554b;
+  padding: 2px 0;
+}
+
+.sheet-photo-tools input:focus {
+  outline: none;
+  border-bottom: 1px solid #c24d10;
+}
+
+.sheet-photo-tools button {
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 50%;
+  background: #f0ece4;
+  color: #8a8377;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.sheet-photo-tools button:hover {
+  background: #f6dede;
+  color: #b3261e;
+}
+
+/* the add tile */
+
+.sheet-photo-add {
+  border: 1px dashed #cfc7b8;
+  background: none;
+}
+
+.sheet-photo-add button {
+  width: 100%;
+  height: 100%;
+  min-height: 150px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 11px;
+  color: #8a8377;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.sheet-photo-add button span {
+  font-size: 22px;
+  line-height: 1;
+  color: #c24d10;
+}
+
+.sheet-photo-add button:hover,
+.sheet-photo-add button[data-dragging='true'] {
+  background: #fdf5ee;
+  color: #a84a12;
+}
+
+.sheet-photo-add button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* The caption text exists twice: once as an input for typing, once as a span
+   that prints. The span is invisible on screen so it does not duplicate. */
+.sheet-photo-caption {
+  display: none;
+}
+
+.sheet-photo-error {
+  margin: 6px 0 0;
+  font-size: 10.5px;
+  color: #b3261e;
+}
+
+/* ---------------------------------------------------------- photos on paper
+
+   Printed photos are taller than their on-screen thumbnails: a 120px crop of a
+   gate or a short shot is enough to recognise, not enough to inspect, and the
+   whole point of attaching it is inspection. */
+
+@media print {
+  .sheet-photos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6mm;
+  }
+
+  .sheet-photo {
+    border: 1px solid #d8d1c4;
+    border-radius: 2mm;
+  }
+
+  .sheet-photo img {
+    height: 42mm;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  /* The caption stays, in its own line, without the input chrome. */
+  .sheet-photo-caption {
+    display: block;
+    padding: 1.5mm 2mm;
+    font-size: 8pt;
+    color: #5c554b;
+  }
+}

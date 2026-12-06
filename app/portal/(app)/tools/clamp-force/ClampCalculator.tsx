@@ -51,6 +51,8 @@ import {
 import { useCanvas } from '@/lib/portal/use-canvas';
 import BrandMark from '@/components/shared/BrandMark';
 
+import PhotoAttachments, { type SheetPhoto } from './PhotoAttachments';
+
 const MACHINES = loadMachines();
 
 interface Preset {
@@ -153,6 +155,14 @@ export default function ClampCalculator() {
   const [activePreset, setActivePreset] = useState(0);
   const [openPart, setOpenPart] = useState(0);
   const [job, setJob] = useState({ part: '', engineer: '', machine: '' });
+  /*
+   * Photos live only in this component's state.
+   *
+   * They are resized to a data URL by `PhotoAttachments` and never leave the
+   * page: a mould photo is the customer's property, and a report sheet is a
+   * document rather than a submission, so there is nothing to store.
+   */
+  const [photos, setPhotos] = useState<readonly SheetPhoto[]>([]);
 
   const result = useMemo(() => calculateClampForce(input, MACHINES), [input]);
   const verdict = methodVerdict(result);
@@ -605,6 +615,8 @@ export default function ClampCalculator() {
               </tbody>
             </table>
           </div>
+
+          <PhotoAttachments photos={photos} onChange={setPhotos} />
 
           <div className="sheet-section sheet-charts">
             <div className="sheet-chart">
