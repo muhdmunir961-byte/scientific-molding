@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { listAttempts, listSubmissionsForUser } from '@/lib/portal/content';
 import { formatDateTime, initials } from '@/lib/portal/format';
 import { currentAccess } from '@/lib/portal/guard';
+import { portalFileUrl } from '@/lib/portal/file-url';
 import { moduleProgress, overallPercent } from '@/lib/portal/progress';
 import { formatDate } from '@/lib/portal/users';
 
@@ -133,9 +134,19 @@ export default async function ProfilePage() {
                     {entry.score !== null ? ` · Score ${entry.score}%` : ''}
                     {entry.feedback ? ` · ${entry.feedback}` : ''}
                   </p>
-                  {entry.file_url && (
+                  {portalFileUrl(entry.file_url) && (
                     <p style={{ marginTop: 6 }}>
-                      <a href={entry.file_url} target="_blank" rel="noopener noreferrer">
+                      {/*
+                        * The gated URL. A submission is the member's own work,
+                        * but it sits in the same bucket namespace and the raw
+                        * public URL would be a permanent unauthenticated link to
+                        * it. Same gate, same route.
+                        */}
+                      <a
+                        href={portalFileUrl(entry.file_url)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
                         Open submitted file
                       </a>
                     </p>

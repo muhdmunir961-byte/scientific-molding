@@ -9,6 +9,7 @@
  */
 
 import { useCallback, useEffect, useState } from 'react';
+import { portalFileUrl } from '@/lib/portal/file-url';
 
 interface Submission {
   id: string;
@@ -145,8 +146,11 @@ export default function SubmissionsManager() {
               )}
 
               <div className="ap-actions" style={{ marginTop: 10 }}>
-                {entry.file_url && (
-                  <a className="ap-button" href={entry.file_url} target="_blank" rel="noopener noreferrer">
+                {portalFileUrl(entry.file_url) && (
+                  /* Gated like the member's own link: this file is someone's
+                     coursework, and the raw bucket URL would be a permanent
+                     unauthenticated link to it. */
+                  <a className="ap-button" href={portalFileUrl(entry.file_url)} target="_blank" rel="noopener noreferrer">
                     Open file
                   </a>
                 )}

@@ -11,6 +11,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import { PORTAL_MODULES } from '@/lib/portal/modules';
+import { portalFileUrl } from '@/lib/portal/file-url';
 
 interface Doc {
   id: string;
@@ -239,8 +240,8 @@ export default function LibraryManager() {
                 </td>
                 <td>{doc.module_slug || 'All'}</td>
                 <td>
-                  {doc.file_url ? (
-                    <a className="ap-button" href={doc.file_url} target="_blank" rel="noopener noreferrer">
+                  {portalFileUrl(doc.file_url) ? (
+                    <a className="ap-button" href={portalFileUrl(doc.file_url)} target="_blank" rel="noopener noreferrer">
                       {doc.file_type || 'open'}
                     </a>
                   ) : (

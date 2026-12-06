@@ -198,3 +198,84 @@ export function signPutRequest({
     },
   };
 }
+
+/**
+ * Build a signed GET request for an R2 object.
+ *
+ * ── Why a signed GET rather than the public URL ─────────────────────────
+ * Portal documents are paid course material. The bucket has a public domain so
+ * the site's photographs can be served straight from it, which also means any
+ * portal file at `assets…/portal/files/…` is readable by anyone who learns the
+ * URL — no login, no expiry. This signature is what lets the app read the object
+ * itself, so the bytes can be handed out only to a member with a session.
+ *
+ * `Range` is deliberately NOT signed. S3 signs only the headers listed in
+ * `signedHeaders`, so a range request can be forwarded as-is and the signature
+ * stays valid; that is what lets a PDF viewer page through a large file instead
+ * of downloading all of it.
+ *
+ * @param {Omit<SignArgs, 'body'|'contentType'>} args
+ * @returns {SignedRequest}
+ */
+export function signGetRequest({
+  accountId,
+  accessKeyId,
+  secretAccessKey,
+  bucket,
+  key,
+}: Omit<SignArgs, 'body' | 'contentType'>): SignedRequest {
+  const host = `${accountId}.r2.cloudflarestorage.com`;
+  /*
+   * Each segment is encoded but the slashes are kept: the canonical URI in
+   * SigV4 is the encoded path, and encoding the separators too would sign a
+   * different resource than the one requested. A space in a filename is the
+   * case that breaks if this is skipped.
+   */
+  const canonicalUri = `/${bucket}/${key.split('/').map(encodeURIComponent).join('/')}`;
+
+  const now = new Date();
+  const amzDate = now.toISOString().replace(/[:-]|\.\d{3}/g, '');
+  const dateStamp = amzDate.slice(0, 8);
+
+  const payloadHash = sha256Hex('');
+
+  const canonicalHeaders =
+    `host:${host}\n` + `x-amz-content-sha256:${payloadHash}\n` + `x-amz-date:${amzDate}\n`;
+  const signedHeaders = 'host;x-amz-content-sha256;x-amz-date';
+
+  const canonicalRequest = [
+    'GET',
+    canonicalUri,
+    '',
+    canonicalHeaders,
+    signedHeaders,
+    payloadHash,
+  ].join('\n');
+
+  const credentialScope = `${dateStamp}/${REGION}/${SERVICE}/aws4_request`;
+  const stringToSign = [
+    ALGORITHM,
+    amzDate,
+    credentialScope,
+    sha256Hex(canonicalRequest),
+  ].join('\n');
+
+  const kDate = hmac(`AWS4${secretAccessKey}`, dateStamp);
+  const kRegion = hmac(kDate, REGION);
+  const kService = hmac(kRegion, SERVICE);
+  const kSigning = hmac(kService, 'aws4_request');
+  const signature = createHmac('sha256', kSigning).update(stringToSign, 'utf8').digest('hex');
+
+  const authorization =
+    `${ALGORITHM} Credential=${accessKeyId}/${credentialScope}, ` +
+    `SignedHeaders=${signedHeaders}, Signature=${signature}`;
+
+  return {
+    url: `https://${host}${canonicalUri}`,
+    headers: {
+      Authorization: authorization,
+      'x-amz-content-sha256': payloadHash,
+      'x-amz-date': amzDate,
+    },
+  };
+}

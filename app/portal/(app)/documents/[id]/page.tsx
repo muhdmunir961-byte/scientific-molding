@@ -6,6 +6,7 @@ import { formatDay, fileLabel } from '@/lib/portal/format';
 import { currentAccess } from '@/lib/portal/guard';
 import { findPortalModule } from '@/lib/portal/modules';
 import { recordDocumentView } from '@/lib/portal/progress';
+import { portalFileUrl } from '@/lib/portal/file-url';
 
 import SheetPreview from './SheetPreview';
 
@@ -38,6 +39,15 @@ export default async function DocumentPage({
 
   await recordDocumentView(access.user.id, document.id);
 
+  /*
+   * The gated URL, never `document.file_url`.
+   *
+   * `file_url` is the bucket's public address, so anything that renders it hands
+   * out a link that works without a session. `portalFileUrl` returns
+   * `/api/portal/files/<key>`, which answers only to a signed-in member.
+   */
+  const fileHref = portalFileUrl(document.file_url);
+
   const module = document.module_slug ? findPortalModule(document.module_slug) : null;
 
   return (
@@ -58,7 +68,7 @@ export default async function DocumentPage({
         {' '}Added {formatDay(document.created_at)}.
       </p>
 
-      {document.file_type === 'pdf' && document.file_url ? (
+      {document.file_type === 'pdf' && fileHref ? (
         <div className="portal-viewer">
           <div className="portal-viewer-head">
             <strong>{document.title}</strong>
@@ -68,7 +78,7 @@ export default async function DocumentPage({
             </span>
           </div>
           <iframe
-            src={`${document.file_url}#view=FitH`}
+            src={`${fileHref}#view=FitH`}
             title={document.title}
             loading="lazy"
           />
@@ -79,10 +89,10 @@ export default async function DocumentPage({
         <div className="portal-card">
           <p className="portal-small" style={{ margin: 0 }}>
             This file type cannot be previewed in the browser.
-            {document.file_url ? (
+            {fileHref ? (
               <>
                 {' '}
-                <a href={document.file_url} target="_blank" rel="noopener noreferrer">
+                <a href={fileHref} target="_blank" rel="noopener noreferrer">
                   Open the file
                 </a>
                 .
