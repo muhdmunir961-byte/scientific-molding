@@ -17,7 +17,7 @@
 import { ensureSchema, exec, query } from './db';
 import { listDocuments } from './content';
 import { PORTAL_MODULES } from './modules';
-import { lessonKeys } from './curriculum';
+import { curriculumFor, lessonKeys } from './curriculum';
 
 /** One module's state for a member. */
 export interface ModuleProgress {
@@ -158,4 +158,84 @@ export function overallPercent(modules: ModuleProgress[]): number {
 /** The first module the member has not finished, or null when all are done. */
 export function nextModule(modules: ModuleProgress[]): ModuleProgress | null {
   return modules.find((module) => module.status !== 'completed') ?? null;
+}
+
+/**
+ * The single next thing to do, as a place to go.
+ *
+ * ── Why this is not just `nextModule` ───────────────────────────────────
+ * "Continue module" drops the member on the module page and leaves them to work
+ * out which lesson they were on. On a seven-module course that is the moment
+ * people stop: the page shows a syllabus, not a next step. This resolves the
+ * module AND the lesson, so the dashboard can link straight to the lesson they
+ * were reading.
+ *
+ * Order is deliberate — the first unfinished lesson, then the quiz, then the
+ * first document, then the module overview as a last resort. Lessons dominate
+ * the weighting in `moduleProgress`, so the next action should follow the same
+ * order or the two disagree about what "unfinished" means.
+ *
+ * @param {ModuleProgress[]} modules
+ * @param {Set<string>} doneLessons completed `<module>/<lesson>` keys
+ * @returns {NextAction|null}
+ */
+export interface NextAction {
+  module: ModuleProgress;
+  href: string;
+  label: string;
+  kind: 'lesson' | 'quiz' | 'module';
+  /** Title to show on the card — the lesson's, or the module's. */
+  title: string;
+  /** Reading minutes, when the step is a lesson. */
+  minutes: number;
+  /** One line of context. */
+  detail: string;
+}
+
+export function nextAction(
+  modules: ModuleProgress[],
+  doneLessons: Set<string>,
+): NextAction | null {
+  const module = nextModule(modules);
+  if (!module) return null;
+
+  const curriculum = curriculumFor(module.slug);
+  const keys = lessonKeys(module.slug);
+  const index = keys.findIndex((key) => !doneLessons.has(`${module.slug}/${key}`));
+
+  if (index >= 0) {
+    const slug = keys[index]!;
+    const lesson = curriculum?.lessons[index];
+    return {
+      module,
+      href: `/portal/modules/${module.slug}/lessons/${slug}`,
+      label: index === 0 ? 'Start the first lesson' : 'Pick up where you left off',
+      kind: 'lesson',
+      title: lesson?.title ?? module.title,
+      minutes: lesson?.minutes ?? 0,
+      detail: `Lesson ${index + 1} of ${keys.length}`,
+    };
+  }
+
+  if (!module.quizPassed) {
+    return {
+      module,
+      href: `/portal/modules/${module.slug}#quiz`,
+      label: 'Take the module quiz',
+      kind: 'quiz',
+      title: `${module.title} quiz`,
+      minutes: 10,
+      detail: 'All lessons complete',
+    };
+  }
+
+  return {
+    module,
+    href: `/portal/modules/${module.slug}`,
+    label: 'Review the module',
+    kind: 'module',
+    title: module.title,
+    minutes: 0,
+    detail: `${module.lessonsDone} of ${module.lessonsTotal} lessons done`,
+  };
 }

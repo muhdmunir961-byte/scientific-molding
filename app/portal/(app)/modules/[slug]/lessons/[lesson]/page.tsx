@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { findLesson } from '@/lib/portal/curriculum';
-import { EMPTY_VIDEO, embedUrl, SHAPE_RATIO } from '@/lib/portal/videos';
+import { EMPTY_VIDEO, embedUrl, SHAPE_RATIO } from '@/lib/portal/video-frame';
 import { currentAccess } from '@/lib/portal/guard';
 import { completedLessonKeys } from '@/lib/portal/progress';
 

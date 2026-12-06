@@ -35,7 +35,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { PORTAL_MODULES } from '@/lib/portal/modules';
-import { EMPTY_VIDEO, type LessonVideo, type VideoShape } from '@/lib/portal/videos';
+import { EMPTY_VIDEO, type LessonVideo, type VideoShape } from '@/lib/portal/video-frame';
 
 interface LessonRow {
   key: string;

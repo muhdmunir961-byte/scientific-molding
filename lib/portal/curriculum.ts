@@ -15,7 +15,7 @@
 
 import lessonsRaw from '@/content/portal/lessons.json';
 import videosRaw from '@/content/portal/videos.json';
-import { EMPTY_VIDEO, type LessonVideo } from './videos';
+import { EMPTY_VIDEO, type LessonVideo } from './video-frame';
 
 export type LessonType = 'reading' | 'video' | 'practical';
 

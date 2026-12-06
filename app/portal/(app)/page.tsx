@@ -11,7 +11,13 @@ import {
   listQuizzes,
   listSubmissionsForUser,
 } from '@/lib/portal/content';
-import { moduleProgress, nextModule, overallPercent } from '@/lib/portal/progress';
+import {
+  completedLessonKeys,
+  moduleProgress,
+  nextAction,
+  nextModule,
+  overallPercent,
+} from '@/lib/portal/progress';
 import { accessMessage, formatDate } from '@/lib/portal/users';
 
 export const dynamic = 'force-dynamic';
@@ -48,6 +54,14 @@ export default async function PortalDashboard() {
 
   const progress = await moduleProgress(user.id, attempts);
   const percent = overallPercent(progress);
+  /*
+   * The next actionable place, not just the next module.
+   *
+   * "Continue module" landed the member on a syllabus and left them to work out
+   * where they were — the point in a seven-module course where people stop. The
+   * dashboard now links straight at the next unfinished lesson.
+   */
+  const action = nextAction(progress, await completedLessonKeys(user.id));
   const next = nextModule(progress);
   const remaining = daysLeft(user.access_end);
 
@@ -62,20 +76,35 @@ export default async function PortalDashboard() {
     <>
       <section className="portal-hero">
         <p className="portal-eyebrow" style={{ color: '#ffc93c' }}>
-          {next ? 'Continue where you left off' : 'Pathway complete'}
+          {next ? 'Your next step' : 'Pathway complete'}
         </p>
         <h1>Welcome back, {firstName}.</h1>
-        <p>
-          {next
-            ? `${next.title} is your next unfinished module. ${
-                next.lessonsDone > 0
-                  ? `${next.lessonsDone} of ${next.lessonsTotal} lessons complete.`
-                  : 'Start with the first lesson.'
-              }`
-            : 'All seven modules are complete. Your record and submissions are below.'}
-        </p>
 
-        <div className="portal-progress" style={{ marginTop: 20, maxWidth: 520 }}>
+        {/*
+          * The hero is a resume card, not a greeting.
+          *
+          * It used to say "X is your next unfinished module" and offer a button
+          * to the module page — a syllabus, not a step. A member who has read
+          * three of four lessons wants the fourth one, so the card names the
+          * lesson, says where it sits, and links straight to it.
+          */}
+        {action ? (
+          <Link className="portal-resume" href={action.href}>
+            <span className="portal-resume-kind">
+              {action.kind === 'lesson' ? 'Next lesson' : action.kind === 'quiz' ? 'Next' : 'Review'}
+            </span>
+            <strong className="portal-resume-title">{action.title}</strong>
+            <span className="portal-resume-meta">
+              {action.module.title} · {action.detail}
+              {action.minutes > 0 ? ` · ${action.minutes} min` : ''}
+            </span>
+            <span className="portal-resume-go" aria-hidden="true">→</span>
+          </Link>
+        ) : (
+          <p>All seven modules are complete. Your record and submissions are below.</p>
+        )}
+
+        <div className="portal-progress" style={{ marginTop: 22, maxWidth: 560 }}>
           <div className="portal-progress-label">
             <span>Pathway progress</span>
             <strong>{percent}%</strong>
@@ -95,8 +124,8 @@ export default async function PortalDashboard() {
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 22 }}>
           {next ? (
-            <Link className="portal-button" href={`/portal/modules/${next.slug}`}>
-              {next.docsViewed > 0 ? 'Continue module' : 'Start module'} →
+            <Link className="portal-button portal-button-secondary" href={`/portal/modules/${next.slug}`}>
+              Module overview
             </Link>
           ) : (
             <Link className="portal-button" href="/portal/profile">View your record →</Link>
