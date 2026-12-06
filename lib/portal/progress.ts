@@ -115,8 +115,14 @@ export async function moduleProgress(
      * lessons are finished but whose SOP has not been opened is closer to
      * complete than one where the reverse is true.
      */
+    /*
+     * Progress rows are keyed `<module>/<lesson>` so one lesson slug cannot
+     * collide with another module's. The curriculum returns bare slugs, so the
+     * prefix is added here — the earlier version compared a bare slug against a
+     * prefixed id and silently counted nothing.
+     */
     const keys = lessonKeys(module.slug);
-    const lessonsDone = keys.filter((key) => doneLessons.has(key)).length;
+    const lessonsDone = keys.filter((key) => doneLessons.has(`${module.slug}/${key}`)).length;
 
     const moduleQuiz = [...best.entries()].find(
       ([slug]) => moduleOfQuiz.get(slug) === module.slug,
