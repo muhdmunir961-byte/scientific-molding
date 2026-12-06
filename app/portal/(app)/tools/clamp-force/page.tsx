@@ -27,8 +27,8 @@ export default function ClampForcePage() {
       <h1 className="portal-title">Clamp force calculator</h1>
       <p className="portal-lead">
         Two independent methods — a material factor and an effective cavity
-        pressure — with the difference shown rather than hidden. Change a field
-        and every number updates.
+        pressure — with the difference shown rather than hidden. The calculator
+        is on the left; the sheet on the right is what you print and file.
       </p>
 
       <ClampCalculator />
