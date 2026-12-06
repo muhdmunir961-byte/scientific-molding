@@ -1,13 +1,4 @@
 {
   "$comment": "Lesson videos, keyed <module-slug>/<lesson-slug>. Written by the admin panel through the GitHub content API. `shape` and `focus` frame the video inside the lesson page, because YouTube cannot crop an embed; `start` and `end` trim it. An absent key means the lesson has no video and shows its reading only. NOTE: this file is imported at build time, so a change reaches the live site on the redeploy that the panel's commit triggers — not instantly.",
-  "videos": {
-    "m1-fundamental/the-moulding-system": {
-      "id": "jNQXAC9IVRw",
-      "shape": "4:3",
-      "start": 12,
-      "end": 45,
-      "focusX": 30,
-      "focusY": 65
-    }
-  }
+  "videos": {}
 }
