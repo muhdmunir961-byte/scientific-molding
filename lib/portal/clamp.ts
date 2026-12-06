@@ -451,7 +451,13 @@ export function calculateClampForce(
     requirementShortTon,
     requirementMetricTonf: toMetricTonf(requirementShortTon),
     fit: fitMachine(requirementShortTon, machines),
-    incomplete: totalAreaCm2 <= 0,
+    /*
+     * "Incomplete" means there is no part to calculate, not that the total is
+     * zero. The feed system alone still adds area, so a mould with a runner and
+     * no part used to produce a small, entirely meaningless tonnage — a number
+     * that looks like an answer. A part is what makes the question real.
+     */
+    incomplete: partsAreaCm2 <= 0,
   };
 }
 
