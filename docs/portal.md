@@ -13,6 +13,7 @@ knowledge check per module. It lives under `/portal` and is managed from
 | Waiting room | `/portal/pending` | Signed in, not yet active |
 | Dashboard | `/portal` | Active member |
 | Modules | `/portal/modules`, `/portal/modules/<slug>` | Active member |
+| Lesson | `/portal/modules/<slug>/lessons/<lesson>` | Active member |
 | Library | `/portal/library` | Active member |
 | Forum | `/portal/forum`, `/portal/forum/<id>` | Active member |
 | Jobs | `/portal/jobs` | Active member |
@@ -24,6 +25,7 @@ knowledge check per module. It lives under `/portal` and is managed from
 | Submission review | `/admin/portal/submissions` | Admin session |
 | Forum moderation | `/admin/portal/forum` | Admin session |
 | Quiz builder | `/admin/portal/quizzes` | Admin session |
+| Lesson videos | `/admin/portal/videos` | Admin session |
 
 ## Access model
 
@@ -125,3 +127,44 @@ written to the container filesystem would 404 the next day.
   alter it.
 - Uploads are validated by MIME allow-list and size, and the stored key is built
   server-side from a random id — a filename never chooses the path.
+
+## The course itself
+
+`content/portal/lessons.json` is the single source of the syllabus: seven
+modules, 27 lessons, each with a summary, sections, key points and a practice
+task. `lib/portal/curriculum.ts` types it and overlays the videos; nothing else
+authors a lesson.
+
+Progress weights **lessons 2×**, documents 1× and the module quiz 1× — the
+reading is the course, the paperwork is evidence. A lesson key is
+`<module-slug>/<lesson-slug>`, and it is stored that way in `portal_progress`
+(`item_type = 'lesson'`) so one module's lesson cannot collide with another's.
+
+The dashboard links straight at the next unfinished **lesson**, not at the next
+module: a syllabus page is not a next step, and "continue module" was the point
+in the course where people stopped.
+
+## Videos
+
+`content/portal/videos.json` maps `<module>/<lesson>` to a video:
+
+```json
+{ "id": "…", "shape": "4:3", "start": 12, "end": 45, "focusX": 30, "focusY": 65 }
+```
+
+- `shape` — `16:9`, `4:3`, `1:1` or `9:16`. It sets the player box. YouTube
+  cannot crop an embed, so a vertical clip shown in a 16:9 box is the "small
+  video" problem: the fix is a frame the shape of the content.
+- `start` / `end` — seconds, passed to the embed so the scrubber still reflects
+  the real video.
+- `focusX` / `focusY` — 0–100, dragged in the panel's preview. It positions the
+  poster crop; a playing video is centred by YouTube.
+
+The trainer sets all of this from `/admin/portal/videos`, which commits the file
+through the GitHub API. **The file is imported at build time**, so a saved video
+reaches the live site on the redeploy that the commit triggers — not instantly.
+
+Note the split: `lib/portal/video-frame.ts` is pure (types, id parsing, embed
+URL); `lib/portal/videos.ts` reads and commits the file. A page must import the
+former — importing the store pulls in `node:fs/promises`, which Turbopack refuses
+to bundle into a page chunk and which fails `next build`.
