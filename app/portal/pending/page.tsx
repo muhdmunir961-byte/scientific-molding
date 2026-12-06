@@ -6,6 +6,7 @@ import { currentAccess } from '@/lib/portal/guard';
 import { accessMessage, formatDate } from '@/lib/portal/users';
 
 import SignOutButton from './SignOutButton';
+import BrandMark from '@/components/shared/BrandMark';
 
 export const metadata: Metadata = {
   title: 'Access status — Scientific Molding portal',
@@ -33,7 +34,7 @@ export default async function PendingPage() {
     <div className="portal-auth">
       <div className="portal-auth-card">
         <Link className="portal-brand" href="/">
-          <span className="portal-brand-mark" aria-hidden="true">SM</span>
+          <BrandMark size={34} className="portal-brand-mark" />
           <span className="portal-brand-copy">
             <strong>Scientific Molding</strong>
             <span>Member portal</span>

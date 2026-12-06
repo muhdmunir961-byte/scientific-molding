@@ -15,6 +15,8 @@
 
 import { ExternalLink, Mail, Phone } from 'lucide-react';
 
+import BrandMark from '../shared/BrandMark';
+
 import { withOverrides } from '@/lib/admin/overrides';
 import { CONTACT_DIRECT as CONTACT_DIRECT_RAW } from '../contact/contact-content';
 
@@ -35,6 +37,21 @@ export default function Footer() {
   return (
     <footer className="footer">
       <div className="container footer-inner">
+        {/*
+          * The mark, once, at the top of the footer.
+          *
+          * The footer previously had no brand at all — the page's identity
+          * stopped at the header. On a dark surface the mark takes its light
+          * rungs and no tile, so it reads as a mark rather than as a card.
+          */}
+        <div className="footer-brand">
+          <BrandMark size={30} tone="dark" />
+          <div>
+            <strong>Scientific Molding</strong>
+            <span>Training Series</span>
+          </div>
+        </div>
+
         <div className="footer-grid">
           {/* Column 1 — contact */}
           <div>

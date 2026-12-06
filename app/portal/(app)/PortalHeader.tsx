@@ -10,6 +10,8 @@
 'use client';
 
 import Link from 'next/link';
+
+import BrandMark from '@/components/shared/BrandMark';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
 
@@ -60,7 +62,7 @@ export default function PortalHeader({
     <header className="portal-header">
       <div className="portal-header-inner">
         <Link className="portal-brand" href="/portal" aria-label="Scientific Molding portal home">
-          <span className="portal-brand-mark" aria-hidden="true">SM</span>
+          <BrandMark size={34} className="portal-brand-mark" />
           <span className="portal-brand-copy">
             <strong>Scientific Molding</strong>
             <span>Member portal</span>

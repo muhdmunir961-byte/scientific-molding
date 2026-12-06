@@ -64,18 +64,10 @@
 }
 
 .portal-brand-mark {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background: var(--prd-gradient, linear-gradient(135deg, #f07c23, #ffc93c));
-  color: #fff;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-poppins), sans-serif;
-  font-weight: 700;
-  font-size: 13px;
-  letter-spacing: 0.02em;
+  display: block;
+  flex-shrink: 0;
+  border-radius: 9px;
+  box-shadow: 0 0 0 1px var(--portal-line);
 }
 
 .portal-brand-copy strong {
@@ -2109,4 +2101,12 @@
   .calc-table td {
     padding: 6px 8px 6px 0;
   }
+}
+
+/* The sheet's brand block: the mark plus two lines, right-aligned. */
+.sheet-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: right;
 }

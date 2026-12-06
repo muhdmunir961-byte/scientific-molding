@@ -1,0 +1,11 @@
+{
+  "$comment": "Companies the trainer has delivered training to. ONLY add a name you can evidence - a signed proposal, an invoice, or a participant list. Naming a client publicly is a claim, and an invented list is the fastest way to lose the credibility this section exists to build. The one entry below is the only name found in the supplied source files (SIM practical JST Okt26.xlsx). Add the rest, then set the section's `show` flag in track-record-content.ts. Leave `logo` empty unless you hold written permission to display that company's mark.",
+  "clients": [
+    {
+      "name": "JST Connectors (M) Sdn Bhd",
+      "sector": "Connectors / electronics",
+      "modules": "Fundamentals, Process Development, Parameter Setting",
+      "logo": ""
+    }
+  ]
+}

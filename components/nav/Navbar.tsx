@@ -62,6 +62,7 @@ const NAV_CTA = withOverrides('nav.NAV_CTA', NAV_CTA_RAW);
 /** The uploaded logo path, or '' when the text wordmark should render. */
 const LOGO_IMAGE_SRC = LOGO_IMAGE;
 import { useScrollspy } from './useScrollspy';
+import BrandMark from '../shared/BrandMark';
 
 export interface NavbarProps {
   /** Opens the mobile panel. */
@@ -184,7 +185,8 @@ export default function Navbar({ onOpenMobileNav, mobileNavId }: NavbarProps) {
               className="nav-logo-image"
             />
           ) : (
-            <span aria-hidden="true" className="flex items-center gap-[0.4em]">
+            <span aria-hidden="true" className="flex items-center gap-[0.45em]">
+              <BrandMark size={28} className="nav-brand-mark" />
               {LOGO.first}
               <span
                 className="inline-block h-[0.4em] w-[0.4em] rounded-full"

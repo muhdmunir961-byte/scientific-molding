@@ -49,6 +49,7 @@ import {
   drawMethodComparison,
 } from '@/lib/portal/clamp-chart';
 import { useCanvas } from '@/lib/portal/use-canvas';
+import BrandMark from '@/components/shared/BrandMark';
 
 const MACHINES = loadMachines();
 
@@ -462,8 +463,11 @@ export default function ClampCalculator() {
               </h2>
             </div>
             <div className="sheet-brand">
-              <strong>Scientific Molding</strong>
-              <span>Training Series</span>
+              <BrandMark size={26} />
+              <div>
+                <strong>Scientific Molding</strong>
+                <span>Training Series</span>
+              </div>
             </div>
           </header>
 

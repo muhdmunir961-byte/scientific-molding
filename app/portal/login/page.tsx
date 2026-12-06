@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
+import BrandMark from '@/components/shared/BrandMark';
 import { isGoogleConfigured, isPortalDbConfigured } from '@/lib/portal/config';
 import { currentAccess } from '@/lib/portal/guard';
 
@@ -37,7 +38,7 @@ export default async function LoginPage({
     <div className="portal-auth">
       <div className="portal-auth-card">
         <Link className="portal-brand" href="/">
-          <span className="portal-brand-mark" aria-hidden="true">SM</span>
+          <BrandMark size={34} className="portal-brand-mark" />
           <span className="portal-brand-copy">
             <strong>Scientific Molding</strong>
             <span>Member portal</span>

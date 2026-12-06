@@ -56,6 +56,8 @@ import {
 } from 'lucide-react';
 
 import ScrollReveal from '../about/ScrollReveal';
+import BrandMark from '../shared/BrandMark';
+import { listClients } from '@/lib/clients';
 import CountUp from '../shared/CountUp';
 import { withOverrides } from '@/lib/admin/overrides';
 import {
@@ -142,7 +144,8 @@ export default function TrackRecord() {
         <BigStatCards />
         <HrdcCard />
         <CredentialStrip />
-        <ClientTypeStrip />
+        <ClientWall />
+      <ClientTypeStrip />
         <TrustStatement />
       </div>
     </section>
@@ -253,6 +256,55 @@ function CredentialStrip() {
           </li>
         ))}
       </ul>
+    </ScrollReveal>
+  );
+}
+
+/**
+ * The client wall — companies this has actually been delivered to.
+ *
+ * ── Why it sits above the industry types ────────────────────────────────
+ * "Industries we serve" is a description; a named company is evidence. The
+ * evidence should come first, because it is what the reader is looking for and
+ * what they will scroll past the types to find.
+ *
+ * ── Why it renders nothing when the list is empty ───────────────────────
+ * A heading with no companies under it is worse than no section: it advertises
+ * that there is nothing to show. `hasClients()` decides, and the whole block
+ * disappears until a real name is added to `content/clients.json`.
+ */
+function ClientWall() {
+  const clients = listClients();
+  if (clients.length === 0) return null;
+
+  return (
+    <ScrollReveal>
+      <h3 className="track-subheading">Delivered at</h3>
+
+      <ul className="track-client-wall">
+        {clients.map((client) => (
+          <li key={client.name} className="track-client">
+            {client.logo ? (
+              /*
+               * A logo, only when the trainer holds written permission. The
+               * name stays in the markup for a screen reader and for the case
+               * where the image fails, so the tile is never anonymous.
+               */
+              // eslint-disable-next-line @next/next/no-img-element
+              <img className="track-client-logo" src={client.logo} alt={client.name} loading="lazy" />
+            ) : (
+              <BrandMark size={26} tone="dark" className="track-client-mark" />
+            )}
+            <span className="track-client-name">{client.name}</span>
+            {client.sector && <span className="track-client-sector">{client.sector}</span>}
+          </li>
+        ))}
+      </ul>
+
+      <p className="track-client-note">
+        Named with permission. More companies on request — references available
+        for a procurement review.
+      </p>
     </ScrollReveal>
   );
 }

@@ -22,6 +22,7 @@ import { useState } from 'react';
 import { MODULES } from '@/lib/modules';
 
 import DeployButton from './DeployButton';
+import BrandMark from '@/components/shared/BrandMark';
 
 const LINKS = [
   { href: '/admin', label: 'Overview' },
@@ -61,7 +62,7 @@ export default function AdminShell({ deployEnabled }: { deployEnabled: boolean }
   return (
     <header className="admin-header">
       <Link className="admin-brand" href="/admin" aria-label="Scientific Molding admin home">
-        <span className="admin-brand-mark" aria-hidden="true">SM</span>
+        <BrandMark size={28} className="admin-brand-mark" />
         <span className="admin-brand-copy">
           <strong>Scientific Molding</strong>
           <small>Content workspace</small>
