@@ -12,7 +12,8 @@ import {
 import { formatDay, formatDateTime, fileLabel } from '@/lib/portal/format';
 import { currentAccess } from '@/lib/portal/guard';
 import { findPortalModule } from '@/lib/portal/modules';
-import { moduleProgress, viewedDocumentIds } from '@/lib/portal/progress';
+import { completedLessonKeys, moduleProgress, viewedDocumentIds } from '@/lib/portal/progress';
+import { curriculumFor } from '@/lib/portal/curriculum';
 
 import SubmissionForm from './SubmissionForm';
 
@@ -54,6 +55,9 @@ export default async function ModulePage({
   const viewed = await viewedDocumentIds(access.user.id);
   const completedDocs = documents.filter((doc) => viewed.has(doc.id));
 
+  const curriculum = curriculumFor(slug);
+  const lessonDone = await completedLessonKeys(access.user.id);
+
   const groups = ['material', 'scope', 'sop', 'jobsheet', 'format'] as const;
 
   return (
@@ -76,7 +80,7 @@ export default async function ModulePage({
               : state?.status === 'in_progress'
                 ? 'In progress'
                 : 'Not started'}{' '}
-            · {state?.docsViewed ?? 0} of {state?.docsTotal ?? 0} documents
+            · {state?.lessonsDone ?? 0} of {state?.lessonsTotal ?? 0} lessons
           </span>
           <strong>{state?.percent ?? 0}%</strong>
         </div>
@@ -116,6 +120,39 @@ export default async function ModulePage({
           <h2>Module syllabus</h2>
           <Link href="/portal/library">Full library →</Link>
         </div>
+
+        {curriculum && curriculum.lessons.length > 0 && (
+          <>
+            <p className="portal-eyebrow" style={{ margin: '0 0 10px' }}>Course lessons</p>
+            <div className="portal-syllabus" style={{ marginBottom: 26 }}>
+              {curriculum.lessons.map((lesson, index) => {
+                const done = lessonDone.has(`${slug}/${lesson.slug}`);
+                return (
+                  <Link
+                    key={lesson.slug}
+                    className="portal-step"
+                    href={`/portal/modules/${slug}/lessons/${lesson.slug}`}
+                    data-done={done}
+                  >
+                    <span className="portal-step-mark" aria-hidden="true">
+                      {done ? '✓' : String(index + 1)}
+                    </span>
+                    <div className="portal-step-main">
+                      <strong>{lesson.title}</strong>
+                      <span>
+                        {lesson.minutes} min · {lesson.type}
+                        {lesson.videoId ? ' · video' : ''} · {lesson.summary.slice(0, 78)}…
+                      </span>
+                    </div>
+                    <span className="portal-row-side">{done ? 'Review →' : 'Start →'}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          </>
+        )}
+
+        <p className="portal-eyebrow" style={{ margin: '0 0 10px' }}>Module resources</p>
 
         {documents.length === 0 && !quiz ? (
           <p className="portal-empty">

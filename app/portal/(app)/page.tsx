@@ -68,9 +68,9 @@ export default async function PortalDashboard() {
         <p>
           {next
             ? `${next.title} is your next unfinished module. ${
-                next.docsViewed > 0
-                  ? `${next.docsViewed} of ${next.docsTotal} documents opened.`
-                  : 'Start with the module brief.'
+                next.lessonsDone > 0
+                  ? `${next.lessonsDone} of ${next.lessonsTotal} lessons complete.`
+                  : 'Start with the first lesson.'
               }`
             : 'All seven modules are complete. Your record and submissions are below.'}
         </p>
@@ -153,7 +153,7 @@ export default async function PortalDashboard() {
                       <div className="portal-progress-fill" style={{ width: `${Math.max(2, value)}%` }} />
                     </div>
                     <div className="portal-progress-label">
-                      <span>{state?.docsViewed ?? 0} of {state?.docsTotal ?? 0} documents</span>
+                      <span>{state?.lessonsDone ?? 0} of {state?.lessonsTotal ?? 0} lessons · {state?.docsViewed ?? 0}/{state?.docsTotal ?? 0} files</span>
                       <span>{state?.quizPassed ? 'Quiz passed' : 'Quiz pending'}</span>
                     </div>
                   </div>

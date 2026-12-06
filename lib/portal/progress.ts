@@ -17,6 +17,7 @@
 import { ensureSchema, exec, query } from './db';
 import { listDocuments } from './content';
 import { PORTAL_MODULES } from './modules';
+import { lessonKeys } from './curriculum';
 
 /** One module's state for a member. */
 export interface ModuleProgress {
@@ -24,10 +25,33 @@ export interface ModuleProgress {
   title: string;
   docsTotal: number;
   docsViewed: number;
+  lessonsTotal: number;
+  lessonsDone: number;
   quizPassed: boolean;
   quizScore: number | null;
   percent: number;
   status: 'not_started' | 'in_progress' | 'completed';
+}
+
+/** Record that a member finished a lesson. Idempotent. */
+export async function recordLessonComplete(userId: string, key: string): Promise<void> {
+  await ensureSchema();
+  await exec(
+    `INSERT OR IGNORE INTO portal_progress (user_id, item_type, item_id, created_at)
+     VALUES (?, 'lesson', ?, ?)`,
+    [userId, key, new Date().toISOString()],
+  );
+}
+
+/** Lesson keys the member has completed. */
+export async function completedLessonKeys(userId: string): Promise<Set<string>> {
+  await ensureSchema();
+  const rows = await query<{ item_id: string }>(
+    `SELECT item_id FROM portal_progress
+      WHERE user_id = ? AND item_type = 'lesson'`,
+    [userId],
+  );
+  return new Set(rows.map((row) => row.item_id));
 }
 
 /** Record that a member opened a document in the portal. Idempotent. */
@@ -62,9 +86,10 @@ export async function moduleProgress(
 ): Promise<ModuleProgress[]> {
   await ensureSchema();
 
-  const [documents, viewed] = await Promise.all([
+  const [documents, viewed, doneLessons] = await Promise.all([
     listDocuments(),
     viewedDocumentIds(userId),
+    completedLessonKeys(userId),
   ]);
 
   const best = new Map<string, { score: number; passed: boolean }>();
@@ -84,14 +109,23 @@ export async function moduleProgress(
     const docs = documents.filter((doc) => doc.module_slug === module.slug);
     const docsViewed = docs.filter((doc) => viewed.has(doc.id)).length;
 
+    /*
+     * Lessons carry the most weight because they are the course. Documents and
+     * the quiz are additional evidence, not the syllabus: a module whose
+     * lessons are finished but whose SOP has not been opened is closer to
+     * complete than one where the reverse is true.
+     */
+    const keys = lessonKeys(module.slug);
+    const lessonsDone = keys.filter((key) => doneLessons.has(key)).length;
+
     const moduleQuiz = [...best.entries()].find(
       ([slug]) => moduleOfQuiz.get(slug) === module.slug,
     );
     const quizPassed = moduleQuiz?.[1].passed ?? false;
     const quizScore = moduleQuiz?.[1].score ?? null;
 
-    const total = docs.length + 1;
-    const done = docsViewed + (quizPassed ? 1 : 0);
+    const total = keys.length * 2 + docs.length + 1;
+    const done = lessonsDone * 2 + docsViewed + (quizPassed ? 1 : 0);
     const percent = total === 0 ? 0 : Math.round((done / total) * 100);
 
     return {
@@ -99,6 +133,8 @@ export async function moduleProgress(
       title: module.title,
       docsTotal: docs.length,
       docsViewed,
+      lessonsTotal: keys.length,
+      lessonsDone,
       quizPassed,
       quizScore,
       percent,

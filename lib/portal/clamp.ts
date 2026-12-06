@@ -58,6 +58,9 @@ export interface ClampInput {
   factorOverride?: number;
 }
 
+/** Machine tonnage options used for the recommendation chart. */
+export const MACHINE_TONNAGES = [50, 80, 100, 130, 160, 200, 250, 300, 350, 400, 500, 650, 800, 1000, 1300, 1600] as const;
+
 export interface ClampResult {
   partAreaCm2: number;
   totalAreaCm2: number;
@@ -71,7 +74,21 @@ export interface ClampResult {
   metricTonnes: number;
   /** The machine tonnage to look for: the larger method, rounded up. */
   recommendedTon: number;
+  /** Recommended tonnage with a safety margin applied. */
+  withMarginTon: number;
+  /** Whether the recommended tonnage fits a standard machine in the list. */
+  nextMachineTon: number;
 }
+
+/**
+ * Safety margin applied to the larger of the two methods.
+ *
+ * 15% is the working figure the trainer uses: enough to cover a slightly
+ * heavier shot or a colder mould, small enough that the machine choice does not
+ * jump a whole size for no reason. It is shown in the UI rather than folded
+ * silently into the number.
+ */
+export const CLAMP_MARGIN = 0.15;
 
 const CM2_PER_IN2 = 6.4516;
 const BAR_TO_TON_PER_IN2 = 0.0145038;
@@ -109,6 +126,8 @@ export function calculateClampForce(input: ClampInput): ClampResult {
     forceByPressureTon > 0 ? ((forceByFactorTon - forceByPressureTon) / forceByPressureTon) * 100 : 0;
 
   const recommendedTon = Math.ceil(Math.max(forceByFactorTon, forceByPressureTon) / 5) * 5;
+  const withMarginTon = Math.ceil((Math.max(forceByFactorTon, forceByPressureTon) * (1 + CLAMP_MARGIN)) / 5) * 5;
+  const nextMachineTon = MACHINE_TONNAGES.find((ton) => ton >= withMarginTon) ?? MACHINE_TONNAGES[MACHINE_TONNAGES.length - 1]!;
 
   return {
     partAreaCm2,
@@ -122,5 +141,7 @@ export function calculateClampForce(input: ClampInput): ClampResult {
     differencePercent,
     metricTonnes: (Math.max(forceByFactorTon, forceByPressureTon) * 0.907185),
     recommendedTon,
+    withMarginTon,
+    nextMachineTon,
   };
 }

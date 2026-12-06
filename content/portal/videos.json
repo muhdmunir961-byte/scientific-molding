@@ -1,0 +1,4 @@
+{
+  "$comment": "YouTube ids for lessons, keyed <module-slug>/<lesson-slug>. The admin panel writes this file through the GitHub content API, so a video can be attached without editing code. Empty means no video yet and the lesson shows its reading only.",
+  "videos": {}
+}

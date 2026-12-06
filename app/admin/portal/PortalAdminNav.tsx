@@ -13,6 +13,7 @@ import { usePathname } from 'next/navigation';
 
 const LINKS = [
   { href: '/admin/portal', label: 'Members' },
+  { href: '/admin/portal/videos', label: 'Videos' },
   { href: '/admin/portal/library', label: 'Library' },
   { href: '/admin/portal/jobs', label: 'Jobs' },
   { href: '/admin/portal/submissions', label: 'Submissions' },

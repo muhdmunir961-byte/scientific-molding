@@ -1,0 +1,884 @@
+{
+  "$comment": "Course curriculum for the portal. Source: the seven approved module packs (0_7 Module SIM_Professional_Training.pdf, the per-module proposals) plus the trainer's lecture structure. Written as short lessons a participant can work through between sessions. `videoId` is a YouTube id set from the admin panel; leave empty and a placeholder shows. Do not invent numbers, standards or claims not present in the source packs.",
+  "modules": [
+    {
+      "slug": "m1-fundamental",
+      "intro": "Four lessons that give you one vocabulary for the whole plant: what the plastic experiences, what the machine is told, and how to tell the difference between a symptom and a cause.",
+      "lessons": [
+        {
+          "slug": "the-moulding-system",
+          "title": "The moulding system: four parts, one result",
+          "minutes": 25,
+          "type": "reading",
+          "summary": "Material, mould, machine and process are not four topics. They are four inputs to one result, and a change to any one of them moves the other three.",
+          "videoId": "",
+          "sections": [
+            {
+              "heading": "Why the four are taught together",
+              "body": "A part comes out short. Is the material too cold, the gate too small, the machine too slow, or the hold pressure too low? Every one of those is a plausible answer, and each belongs to a different part of the system. If you learn material in one session, mould in another and process in a third, you learn four vocabularies and no way to choose between them.\n\nThe foundation module teaches the four together for one reason: the answer to a production problem is almost always an interaction. A material with a high viscosity plus a gate that is too small produces the same short shot as a cold barrel. Only the evidence tells you which."
+            },
+            {
+              "heading": "What each part contributes",
+              "body": "The material decides what the process must be able to deliver: at what temperature it flows, how fast it sets, how much it shrinks, and whether it needs drying. The mould decides where the plastic goes, how fast it can travel, how it cools and how it leaves. The machine decides whether the process you asked for is actually delivered, and within what limits. The process is the set of conditions you chose inside all of those constraints.\n\nNone of them is 'the important one'. A perfect process on a dry material in a badly vented mould still burns. The habit to build is to ask which of the four is the constraint before touching a setting."
+            },
+            {
+              "heading": "What this changes on the floor",
+              "body": "Before this module, a setting is a number that worked last time. After it, a setting is an answer to a question about the plastic. That shift is small in words and large in behaviour: it is the difference between a technician who adjusts until the part looks acceptable and an engineer who can say why the part looked the way it did."
+            }
+          ],
+          "keyPoints": [
+            "Material, mould, machine and process interact; a defect rarely has a single owner.",
+            "The material sets the requirement, the mould shapes the flow, the machine delivers, the process chooses.",
+            "Ask which of the four is the constraint before changing a setting."
+          ],
+          "task": {
+            "title": "Map one part you run",
+            "detail": "Choose a part currently in production. Write one line for each of the four: which material and grade, how many cavities and what gate type, the machine tonnage, and the three settings you would defend as the process window. Bring it to the session; you will use it again in M3."
+          }
+        },
+        {
+          "slug": "four-plastic-conditions",
+          "title": "The four plastic conditions",
+          "minutes": 30,
+          "type": "reading",
+          "summary": "Temperature, flow, pressure and cooling describe what the plastic experiences. Machine setpoints only describe what the machine was asked to do.",
+          "videoId": "",
+          "sections": [
+            {
+              "heading": "Conditions, not settings",
+              "body": "A barrel zone set to 230 °C is a setpoint. The melt that reaches the gate may be 238 °C, because shear heating in the nozzle and the screw adds energy that no setpoint accounts for. The four conditions — temperature, flow, pressure, cooling — are the physical state of the plastic, and every setpoint is only an attempt to produce them.\n\nThis distinction is the whole foundation of scientific moulding. Two machines running the same recipe can produce different parts because the same setpoints produce different conditions. That is why a copied setup sheet is not a process."
+            },
+            {
+              "heading": "Each condition and its observable evidence",
+              "body": "Temperature shows up in melt temperature measured by a purge probe, not in the zone settings. Flow shows up in fill time, in the flow-front pattern, in short shots and in weld line position. Pressure shows up in the pressure at transfer, the cushion and the cavity pressure trace if you have one. Cooling shows up in part temperature at ejection, in cycle time and in warpage.\n\nEach has a measurement that is independent of the setting. Learning which measurement belongs to which condition is the practical skill this lesson is for."
+            },
+            {
+              "heading": "Why 'the machine is not doing what I told it'",
+              "body": "A machine can be told to inject at 60 mm/s and deliver 42 mm/s for most of the stroke. That is not a fault; it is the machine reaching the limit of what the material and the mould allow at that pressure. The condition (flow) and the setpoint (speed) disagree, and the condition wins.\n\nOnce you look for these disagreements, most 'unexplained' variation becomes explainable: a cushion that drifts, a fill time that shortens over a shift, a part weight that creeps. The setpoint did not change; the condition did."
+            }
+          ],
+          "keyPoints": [
+            "Setpoints are requests; conditions are what the plastic actually experiences.",
+            "Each condition has its own measurement: melt temperature, fill time, pressure at transfer, part temperature at ejection.",
+            "When a setpoint and a condition disagree, the condition wins."
+          ],
+          "task": {
+            "title": "Record both sides of one cycle",
+            "detail": "On a running machine, record the setpoints (temperature, speed, hold pressure, cooling time) and then measure what the process actually did: fill time, pressure at transfer, cushion, part weight, part temperature at ejection. Note any pair that disagrees and what you think explains it."
+          }
+        },
+        {
+          "slug": "symptom-mechanism-cause",
+          "title": "Symptom, mechanism, cause",
+          "minutes": 20,
+          "type": "reading",
+          "summary": "A defect name is a description of what you see. It is not a cause, and it is not a mechanism. Keeping the three apart is what makes an investigation converge.",
+          "videoId": "",
+          "sections": [
+            {
+              "heading": "Three different statements",
+              "body": "The part has a short shot. That is a symptom: an observation, true by inspection. The cavity did not fill because the flow front solidified before it reached the end. That is a mechanism: a physical explanation, testable. The gate is too small for this material and wall thickness. That is a cause: a design or condition fact that produced the mechanism.\n\nConfusing them is the most common reason an investigation loops. 'Short shot because pressure is low' is a cause guess attached to a symptom, skipping the mechanism. It may even be right sometimes, which is what makes it dangerous: it works often enough to become a habit and fails exactly when the real cause is elsewhere."
+            },
+            {
+              "heading": "Why the mechanism earns its place",
+              "body": "The mechanism tells you what evidence will separate the candidate causes. If the mechanism is 'the flow front froze early', then fill time, melt temperature, gate size, wall thickness and injection speed all matter, and packing pressure does not. If the mechanism is 'gas could not escape', then venting, injection speed and material moisture matter instead.\n\nWithout a stated mechanism, every parameter is a candidate, and that is how teams end up changing six things at once and learning nothing."
+            },
+            {
+              "heading": "Escalating with evidence",
+              "body": "A useful escalation is three sentences: what was observed, what mechanism it points to, and what has already been ruled in or out. That fits in a message and gives the next person something to act on. 'Machine running badly' is a complaint; 'short shot on cavity 3 only, starting after the mould change, fill time unchanged, cushion stable' is an investigation."
+            }
+          ],
+          "keyPoints": [
+            "A defect name describes what is seen, not why it happened.",
+            "State the mechanism before choosing what to measure.",
+            "Escalate with observation, mechanism and what has been excluded."
+          ],
+          "task": {
+            "title": "Rewrite three complaints",
+            "detail": "Take three real complaints from your plant — a WhatsApp message, a shift handover note, an email. Rewrite each as observation, mechanism, and what is already known. Bring all three."
+          }
+        },
+        {
+          "slug": "material-mould-machine-process",
+          "title": "Reading a setup sheet critically",
+          "minutes": 20,
+          "type": "reading",
+          "summary": "A setup sheet records what someone did, not what the process requires. Learning to read one critically is the first practical skill of the foundation.",
+          "videoId": "",
+          "sections": [
+            {
+              "heading": "What a setup sheet actually is",
+              "body": "Most setup sheets are a record of a successful run: these settings produced acceptable parts on this machine with this mould on that day. That is valuable — it is a known-good starting point. It is not a process specification, because it records neither the conditions those settings produced nor the reason any of them was chosen.\n\nThat matters when anything changes. A different machine delivers a different actual speed for the same setpoint. A different resin lot needs a different window. A setup sheet with no conditions attached cannot tell you which values are essential and which were accidental."
+            },
+            {
+              "heading": "What to look for",
+              "body": "Read the sheet for four things. Are the conditions recorded (melt temperature, fill time, cushion, part weight), or only setpoints? Is there a stated window, or one set of numbers? Is the reason for the transfer position or the hold pressure written down? Is the drying condition recorded, and does it match the material's requirement?\n\nA sheet that answers all four is a process document. A sheet that answers none is a recipe with no instructions."
+            },
+            {
+              "heading": "The habit to build",
+              "body": "Whenever you are handed a setup sheet, ask one question: if I had to defend one of these numbers to a customer, which one could I? The numbers you can defend are the ones somebody understood. The rest are the ones to treat with suspicion when the part starts to drift."
+            }
+          ],
+          "keyPoints": [
+            "A setup sheet records a run, not a process specification.",
+            "Look for conditions, a window, recorded reasoning and drying.",
+            "Numbers nobody can explain are the first place to look when a process drifts."
+          ],
+          "task": {
+            "title": "Audit one setup sheet",
+            "detail": "Take a setup sheet you actually use. Mark each line: can this be defended with a reason? Count how many cannot. Bring the count and the two lines you would change first."
+          }
+        }
+      ]
+    },
+    {
+      "slug": "m2-processability",
+      "intro": "Four lessons on reading the resin: what the polymer family implies, how the four conditions follow from it, why moisture matters, and how to use the paperwork the supplier sends.",
+      "lessons": [
+        {
+          "slug": "polymer-structure-to-behaviour",
+          "title": "From molecular structure to machine behaviour",
+          "minutes": 30,
+          "type": "reading",
+          "summary": "Why two grades that look identical on a data sheet can need different windows: molecular weight, crystallinity and additives.",
+          "videoId": "",
+          "sections": [
+            {
+              "heading": "The three things that change everything",
+              "body": "Molecular weight sets viscosity: a longer chain entangles more and resists flow, so it needs more pressure and more heat to fill the same cavity. Crystallinity sets shrinkage and cooling: a semi-crystalline material such as PP or PA packs into ordered regions as it cools, shrinking far more than an amorphous one such as ABS or PC. Additives — glass fibre, impact modifier, flame retardant, lubricant — change viscosity, anisotropy and sometimes drying requirements.\n\nTwo PP grades from the same supplier can differ in all three. That is why 'we run PP at 210' is a statement about one grade, not about polypropylene."
+            },
+            {
+              "heading": "Amorphous and semi-crystalline behave differently enough to plan for",
+              "body": "Amorphous materials shrink little and relatively evenly, hold tolerance well, and are generally more forgiving on hold pressure. Semi-crystalline materials shrink more, shrink differently in flow and cross-flow directions, and are more sensitive to mould temperature because crystallinity depends on how fast the part cools.\n\nThis changes what you watch. On an amorphous part, dimensional drift often traces to packing. On a semi-crystalline part, it often traces to mould temperature and cooling uniformity."
+            },
+            {
+              "heading": "What to take from a data sheet",
+              "body": "The useful fields are the melt flow rate or viscosity curve, the recommended melt and mould temperature ranges, the drying condition, and shrinkage. Read them as constraints, not recommendations: they describe where the material can survive, and the narrower window inside that is where the part quality lives."
+            }
+          ],
+          "keyPoints": [
+            "Molecular weight drives viscosity; crystallinity drives shrinkage and cooling sensitivity.",
+            "Additives can change flow, anisotropy and drying requirements.",
+            "Read data sheet ranges as survival limits, then find the part-quality window inside them."
+          ],
+          "task": {
+            "title": "Compare two grades you run",
+            "detail": "Take two grades in your plant — ideally the same polymer family. Compare molecular weight or MFR, crystallinity, filler content, recommended melt and mould temperature, drying condition and shrinkage. Write which process difference you would expect and why."
+          }
+        },
+        {
+          "slug": "flow-thermal-shrinkage",
+          "title": "Flow, thermal response and shrinkage",
+          "minutes": 28,
+          "type": "reading",
+          "summary": "The three material behaviours that decide your first process window, and the evidence that tells you the window is wrong.",
+          "videoId": "",
+          "sections": [
+            {
+              "heading": "Flow is not one number",
+              "body": "Viscosity falls as shear rate rises, which is why a faster injection can fill a cavity a slow one cannot — up to the point where the extra shear generates so much heat that the material degrades. That behaviour is a curve, not a value, and the shape differs between materials. A material with a flat curve tolerates a wide speed range; a steep one changes behaviour sharply with small speed changes.\n\nPractically: when a part will not fill at any pressure, the answer is sometimes more speed, not more pressure, because the higher shear rate lowers viscosity. The evidence for that is a fill time that drops while the pressure stays within the machine's capability."
+            },
+            {
+              "heading": "Thermal response decides the cooling phase",
+              "body": "How fast a material gives up heat determines cooling time, and how evenly it does so determines warpage. Semi-crystalline materials release latent heat as they crystallise, which is why their cooling curves have a plateau that amorphous materials do not.\n\nThat plateau is why a PP part can feel set at the surface while the core is still soft, and why ejecting on surface feel alone produces distortion that appears an hour later."
+            },
+            {
+              "heading": "Shrinkage is a process result, not a material constant",
+              "body": "A data sheet gives a shrinkage range measured under standard conditions. Your part shrinks according to its wall thickness, its flow path, its mould temperature and its packing. A thick section packs better and shrinks less; a thin, long flow path packs worse and shrinks more.\n\nSo the first process window is a hypothesis about flow, cooling and packing, and the dimensional result is the test of it."
+            }
+          ],
+          "keyPoints": [
+            "Viscosity is a curve; higher shear rate lowers it, which is why speed can solve a fill problem.",
+            "Latent heat in semi-crystalline materials is why their cooling has a plateau.",
+            "Shrinkage depends on your geometry and process, not only on the grade."
+          ],
+          "task": {
+            "title": "One part, three hypotheses",
+            "detail": "Pick a part with a dimensional issue. Write three hypotheses: one about flow (fill or packing), one about cooling, one about the material grade or lot. For each, name the measurement that would confirm or kill it."
+          }
+        },
+        {
+          "slug": "drying-and-moisture",
+          "title": "Drying and moisture: the invisible input",
+          "minutes": 25,
+          "type": "reading",
+          "summary": "Hygroscopic materials carry water into the barrel. The symptoms are indistinguishable from several other defects, so the drying record is the evidence.",
+          "videoId": "",
+          "sections": [
+            {
+              "heading": "Hygroscopic and non-hygroscopic",
+              "body": "Some polymers absorb moisture from the air into the polymer itself — PA, PC, PET, PBT, ABS to a lesser degree. Others, such as PE and PP, do not absorb significantly; water sits on the surface and can be removed easily. The distinction matters because a hygroscopic resin needs a defined drying condition, and non-hygroscopic resins mostly need to be kept dry rather than dried.\n\nA dryer set to the right temperature but with a saturated desiccant is not drying. The material leaves the hopper as wet as it arrived, and the machine settings have nothing to do with the defect that follows."
+            },
+            {
+              "heading": "What moisture does in the barrel",
+              "body": "Water in the melt turns to vapour under pressure and temperature. The visible result is silver streaking or splay at the gate, bubbles, or a dull surface. Less visible: hydrolysis, where water breaks polymer chains, so the part becomes brittle and its properties drop without any obvious surface defect.\n\nThat second case is the dangerous one. A part can pass a visual inspection and still be weakened by moisture that was never measured."
+            },
+            {
+              "heading": "Making the drying record usable",
+              "body": "Record dryer temperature, dew point, drying time and the hopper the material came from. Without dew point, 'we dried it' is not evidence: a dryer can hold temperature and still deliver wet air. If the plant has no dew point measurement, that absence is itself worth knowing before blaming the material for splay."
+            }
+          ],
+          "keyPoints": [
+            "Hygroscopic resins need a defined drying condition, not just heat.",
+            "Moisture causes surface splay and invisible hydrolysis; the second is more dangerous.",
+            "Dryer temperature, dew point and time together are the record; temperature alone is not."
+          ],
+          "task": {
+            "title": "Check your drying evidence",
+            "detail": "For every hygroscopic material you run, write the required drying condition and then what your plant actually records. Identify which requirement has no measurement behind it, and what it would cost to start measuring it."
+          }
+        },
+        {
+          "slug": "tds-coa-sds",
+          "title": "TDS, COA and SDS as engineering evidence",
+          "minutes": 22,
+          "type": "reading",
+          "summary": "Three supplier documents with three different jobs. Using one for the other's purpose produces confident conclusions that are wrong.",
+          "videoId": "",
+          "sections": [
+            {
+              "heading": "Who each document is for",
+              "body": "The technical data sheet describes the grade: typical properties, recommended processing ranges, drying. It is a general statement about a product family and is not specific to the bag in your hand. The certificate of analysis describes the lot: measured values for the properties the supplier tests, with a batch number. The safety data sheet describes hazards and handling, and says nothing useful about processing.\n\nA common error is to use the TDS as a lot record. When parts shift between two deliveries of the same grade, the TDS looks identical — because it is not a lot document. The COA is where the difference would appear, if the supplier tested the property that changed."
+            },
+            {
+              "heading": "Reading a COA properly",
+              "body": "Check what was tested, what the specification is, and what the measured value is. A COA that reports only density and colour says little about flow. If a lot-to-lot shift is the hypothesis, the first question is whether the COA even contains the property that would explain it — and if not, what alternative evidence exists: part weight, fill time, or a retained sample.\n\nWhere a supplier does not test the relevant property, the plant's own process record becomes the lot evidence. That is another reason to record conditions rather than only setpoints."
+            },
+            {
+              "heading": "Using the documents in an investigation",
+              "body": "A material-related investigation should be able to answer: which grade, which lot, when it arrived, what the COA says, and what the process did differently. If any of those is missing, the investigation is relying on assumption. Building that habit — keeping lot numbers in the production record — costs almost nothing and settles arguments quickly."
+            }
+          ],
+          "keyPoints": [
+            "TDS describes a grade, COA describes a lot, SDS describes hazards.",
+            "A lot-to-lot shift is a COA question first, and a process-record question when the COA is silent.",
+            "Record the lot number in production; it is the cheapest evidence there is."
+          ],
+          "task": {
+            "title": "Trace one lot",
+            "detail": "Take the material in the hopper right now. Find its lot number, its COA, and the process record for the part being run. Note anything you could not find — that gap is the finding."
+          }
+        }
+      ]
+    },
+    {
+      "slug": "m3-fundamental-pd",
+      "intro": "Four lessons that turn observation into a method: the phases, inputs versus outputs, what data is for, and what repeatability actually means.",
+      "lessons": [
+        {
+          "slug": "why-structure",
+          "title": "Why development must be structured",
+          "minutes": 20,
+          "type": "reading",
+          "summary": "Unstructured development is not faster; it only moves the time from the plan to the recovery.",
+          "videoId": "",
+          "sections": [
+            {
+              "heading": "The cost of starting anywhere",
+              "body": "When a setup begins by adjusting whatever the last person adjusted, the result depends on who is on shift. Two engineers, same mould, same machine, same material, two different processes — both of which 'work'. Neither can be repeated deliberately, and neither can be improved, because there is no baseline to improve from.\n\nA structured sequence does not slow the start. It makes the start repeatable, which is what lets the second run be faster than the first."
+            },
+            {
+              "heading": "The phases and their order",
+              "body": "Filling comes first: fill the cavity to a defined point, at a speed the machine can actually deliver, and record the fill time and transfer pressure. Packing comes second, and only makes sense once the cavity fills consistently. Cooling is third, set from part temperature at ejection rather than habit. Plasticising runs alongside all three and must be finished before the next cycle.\n\nThe order matters because each phase depends on the one before it. Adjusting packing while the fill is inconsistent is adjusting against noise."
+            },
+            {
+              "heading": "What structure gives you to defend",
+              "body": "A structured run produces a record where each value has a reason and each reason has evidence. That record is what lets you answer a customer, hand over to another shift, or explain to a manager why a change was made. Without it, the process is a memory."
+            }
+          ],
+          "keyPoints": [
+            "Unstructured setups make the result depend on the person, not the method.",
+            "Fill, then pack, then cool: each phase depends on the previous one.",
+            "Structure produces a record you can defend, not just a part that passes."
+          ],
+          "task": {
+            "title": "Write your current start-up sequence",
+            "detail": "Write down, in order, what you actually do at start-up. Then mark each step as fill, pack, cool or plasticise. Most people find at least two steps out of order — note them."
+          }
+        },
+        {
+          "slug": "inputs-and-outputs",
+          "title": "Inputs and outputs",
+          "minutes": 25,
+          "type": "reading",
+          "summary": "The distinction that turns a log sheet into evidence: what you set versus what the process did.",
+          "videoId": "",
+          "sections": [
+            {
+              "heading": "Two columns, not one",
+              "body": "A settings list is one column. A development record has two: the input (what was set) and the output (what happened). Fill time, pressure at transfer, cushion at the end of hold, part weight, and part temperature at ejection are the five outputs most plants can measure without buying anything.\n\nWith only the input column, every discussion is about numbers. With both columns, discussions become about behaviour: the speed was raised and fill time fell by 0.1 s, so the process responded; or the speed was raised and fill time did not move, so the machine was already at its limit."
+            },
+            {
+              "heading": "Why cushion is worth watching",
+              "body": "Cushion is the material left in front of the screw at the end of hold. A stable cushion means each shot had material available to pack consistently. A cushion that drifts, or that runs to zero, means the pack is being limited by shot size rather than by pressure — and no amount of hold pressure tuning will fix that."
+            },
+            {
+              "heading": "Recording so someone else can use it",
+              "body": "Record the units, the timestamp, the machine and the mould. A fill time of '2.1' with no unit, no machine and no date is a number, not a record. The test of a record is whether a colleague on another shift can pick it up and continue — if they cannot, the record is a personal note."
+            }
+          ],
+          "keyPoints": [
+            "Inputs are setpoints; outputs are evidence. Keep both.",
+            "Cushion tells you whether the pack was material-limited.",
+            "A record is only a record if someone else can continue from it."
+          ],
+          "task": {
+            "title": "Build a two-column sheet",
+            "detail": "Create a one-page sheet for your mould with inputs on the left and outputs on the right. Use it on the next setup and bring it. Note which outputs you could not measure and why."
+          }
+        },
+        {
+          "slug": "reading-process-data",
+          "title": "Reading process data",
+          "minutes": 22,
+          "type": "reading",
+          "summary": "What fill time, transfer pressure, cushion and part weight each tell you, and the combinations that point at a specific cause.",
+          "videoId": "",
+          "sections": [
+            {
+              "heading": "Four numbers and what they mean",
+              "body": "Fill time tells you whether the flow condition is stable. Pressure at transfer tells you how hard the machine had to work to achieve that flow. Cushion tells you whether material was available to pack. Part weight tells you how much material actually stayed in the part.\n\nRead together, they separate causes that look identical in a single number. Rising transfer pressure with constant fill time suggests the flow path is resisting more — colder material, a partial blockage, or a different lot. Rising fill time with constant pressure suggests the machine is at its limit and the material is flowing less easily."
+            },
+            {
+              "heading": "Part weight as the cheapest cavity sensor",
+              "body": "A part weight that varies across cavities, or within one cavity over time, is the most accessible evidence of imbalance or instability. It also responds to packing: hold time until weight plateaus is the practical gate-freeze test, and it costs nothing but a scale and a few cycles.\n\nThe discipline is to weigh consistently — same scale, same cooling delay, same conditions — because the differences you are looking for can be smaller than the measurement noise."
+            },
+            {
+              "heading": "When the data says nothing",
+              "body": "If two settings produce the same output, they are the same process as far as the part is concerned, and the choice between them should be made on other grounds: cycle time, wear, machine capability. That is a legitimate result. Not every change produces a difference, and learning to accept 'no effect' as a finding is part of reading data honestly."
+            }
+          ],
+          "keyPoints": [
+            "Fill time, transfer pressure, cushion and part weight read together separate causes.",
+            "Part weight is the cheapest cavity-balance and gate-freeze evidence.",
+            "If a change produces no response, say so and choose on other grounds."
+          ],
+          "task": {
+            "title": "Run a hold-time sweep",
+            "detail": "On a stable machine, increase hold time in four steps and weigh the part at each. Plot weight against hold time. Identify where the weight plateaus and what that says about gate freeze."
+          }
+        },
+        {
+          "slug": "repeatability",
+          "title": "What repeatability actually means",
+          "minutes": 20,
+          "type": "reading",
+          "summary": "Repeatability is not 'it ran well today'. It is a measured window with indicators you can watch.",
+          "videoId": "",
+          "sections": [
+            {
+              "heading": "A shared definition",
+              "body": "A process is repeatable when the same conditions produce the same result run after run, and when the variation is small enough and stable enough to be predictable. That definition has three parts — same conditions, same result, bounded variation — and a process that satisfies only the first two is not yet controlled, it is lucky.\n\nThe practical version: pick your outputs, run twenty cycles, and calculate the spread. If the spread is wider than the tolerance allows, the process is not ready regardless of how good the parts look."
+            },
+            {
+              "heading": "Indicators worth watching",
+              "body": "Fill time spread, cushion spread, part weight spread and peak pressure spread are the four that catch most instability. Watching them over a shift, not just at approval, is what turns a process into something you can defend over a production run.\n\nA process approved at 8 a.m. and drifting by 3 p.m. was never repeatable; it was briefly correct."
+            },
+            {
+              "heading": "What makes variation",
+              "body": "Variation comes from the machine (hydraulic temperature, valve response), the material (lot, moisture, regrind ratio), the mould (temperature stability, vent condition) and the environment. Documenting which of these were controlled during the study is what makes the repeatability claim honest."
+            }
+          ],
+          "keyPoints": [
+            "Repeatability is a measured window with bounded, predictable variation.",
+            "Watch fill time, cushion, part weight and peak pressure spread over a shift.",
+            "Record what was controlled; otherwise the claim is not honest."
+          ],
+          "task": {
+            "title": "Twenty-cycle study",
+            "detail": "Run twenty consecutive cycles and record fill time, cushion and part weight. Calculate min, max and spread. Write which spread would be unacceptable to your customer and why."
+          }
+        }
+      ]
+    },
+    {
+      "slug": "m4-process-development",
+      "intro": "Four lessons at the level of evidence: machine delivery, cavity balance, gate freeze, and the documentation that makes a process approvable.",
+      "lessons": [
+        {
+          "slug": "machine-delivery",
+          "title": "Machine delivery and speed linearity",
+          "minutes": 30,
+          "type": "reading",
+          "summary": "Before you trust a velocity-controlled process, check that the machine delivers the velocity you asked for across the range you use.",
+          "videoId": "",
+          "sections": [
+            {
+              "heading": "Why linearity is the first study",
+              "body": "A scientific process is built on controlled fill, which means the fill rate is a decision. If the machine delivers 55 mm/s when told 60, and 38 when told 45, the fill rate is not under control and every downstream conclusion is built on an unknown. The linearity study measures actual against commanded across the working range.\n\nIt is quick: several shots into air or into the mould at different speeds, recording the actual speed from the machine's own trace or from fill time and stroke. What you are looking for is the point where the machine stops following the command."
+            },
+            {
+              "heading": "Where machines stop following",
+              "body": "Most machines track well in the middle of their range and fall away at the extremes: very slow speeds are limited by valve resolution, very fast ones by available pressure and hydraulic flow. That is normal and not a fault. The finding is where the limit sits, because that defines the usable window.\n\nIf your intended fill rate sits beyond that limit, the process you designed cannot be delivered by that machine, and no tuning will change it."
+            },
+            {
+              "heading": "What to write down",
+              "body": "Record commanded speed, actual speed, pressure at transfer and the material and temperature used. A linearity study without the material condition is not repeatable — viscosity changes what the machine can achieve at a given speed."
+            }
+          ],
+          "keyPoints": [
+            "Fill rate is a process decision; verify the machine delivers it.",
+            "Machines typically lose linearity at the extremes of their range.",
+            "Record pressure and material condition alongside the speed pairs."
+          ],
+          "task": {
+            "title": "Five-point linearity check",
+            "detail": "At five commanded speeds spanning the range you use, record actual speed and pressure at transfer. Plot actual against commanded. Identify where the curve departs and what that means for your window."
+          }
+        },
+        {
+          "slug": "cavity-balance",
+          "title": "Cavity balance and filling pattern",
+          "minutes": 28,
+          "type": "reading",
+          "summary": "How to measure whether cavities fill at the same time, and what an imbalance tells you about the runner, gates and cooling.",
+          "videoId": "",
+          "sections": [
+            {
+              "heading": "The short-shot series",
+              "body": "The standard study is a series of short shots: inject progressively more material and record which cavities fill and in what order. The pattern is the evidence. A well-balanced mould fills all cavities within a narrow band; an unbalanced one fills some to completion while others are still short.\n\nWeight per cavity at a full shot is the second measurement, and the more precise one. A 2% weight difference between cavities is a flow or cooling difference; 10% is a design or blockage problem."
+            },
+            {
+              "heading": "Causes, in order of likelihood",
+              "body": "Runner imbalance and gate size come first, because they decide how much resistance each cavity sees. Cooling differences come next: a cavity near a water inlet runs colder and fills differently. Venting comes third, and shows up as a cavity that fills but burns or short-shots at the end of fill. Then part geometry variation, which should be zero but is not always.\n\nThe point of ranking is to stop teams from adjusting the process to compensate for a tooling problem. A balanced process cannot fix an unbalanced runner; it can only hide it."
+            },
+            {
+              "heading": "What a balanced mould enables",
+              "body": "Once cavities fill together, packing becomes meaningful, part weight becomes comparable, and dimensional variation across cavities drops. Almost every downstream capability depends on this one property."
+            }
+          ],
+          "keyPoints": [
+            "The short-shot series shows filling order; per-cavity weight shows the size of the imbalance.",
+            "Runner and gate first, cooling second, venting third.",
+            "Do not tune the process to compensate for an unbalanced tool."
+          ],
+          "task": {
+            "title": "Per-cavity weight audit",
+            "detail": "Weigh parts from every cavity across five shots. Record the spread per cavity and between cavities. Identify whether the pattern follows position, cooling or something else."
+          }
+        },
+        {
+          "slug": "gate-freeze",
+          "title": "Gate freeze and the packing window",
+          "minutes": 25,
+          "type": "reading",
+          "summary": "Hold time is not a habit. It ends when the gate seals, and that moment can be measured with a scale.",
+          "videoId": "",
+          "sections": [
+            {
+              "heading": "The weight plateau test",
+              "body": "Increase hold time in steps. Part weight rises while the gate is open and material can still enter, then plateaus once the gate seals. The first hold time on the plateau is the practical gate-freeze time; anything beyond it adds cycle time for no part benefit.\n\nThis is the single most useful study in a plant that has a scale, because it converts a habit into a measurement. It also gives a number you can defend when someone asks to shorten the cycle."
+            },
+            {
+              "heading": "What shifts the freeze point",
+              "body": "Gate geometry, material viscosity, melt and mould temperature all move the freeze time. A hotter mould delays the freeze, so a hold time that was correct in winter may be short in a warmer shop if the mould temperature is not controlled. That is one mechanism behind seasonal dimensional drift.\n\nThicker gates freeze later; small gates freeze early and limit how much packing is possible at all."
+            },
+            {
+              "heading": "The link to dimensional control",
+              "body": "Below the freeze time, the part is under-packed and shrinks more. Above it, nothing changes except cycle time. That is why the plateau is also the answer to 'why does this dimension move when the cycle time changes' — the change moved hold time below the freeze point."
+            }
+          ],
+          "keyPoints": [
+            "Gate freeze is where part weight stops rising with hold time.",
+            "Mould and melt temperature move the freeze point, which is why seasons matter.",
+            "Hold time below the freeze point under-packs; above it wastes cycle."
+          ],
+          "task": {
+            "title": "Find your freeze time",
+            "detail": "Sweep hold time in four steps, weigh five parts at each, and identify the plateau. Compare the result with the hold time currently on the setup sheet."
+          }
+        },
+        {
+          "slug": "approved-process",
+          "title": "Documenting an approved process",
+          "minutes": 22,
+          "type": "reading",
+          "summary": "What has to be written down for a process to be approvable, transferable and defensible.",
+          "videoId": "",
+          "sections": [
+            {
+              "heading": "Approval is a claim about a window",
+              "body": "Approving a single set of numbers claims that one point works. Approving a window claims the process tolerates normal variation — a different operator, a small temperature drift, a new lot. The second is what production actually needs, and it requires you to know how far each parameter can move before the part fails.\n\nThat is what a window study is: deliberately step each critical parameter until the part or the evidence deteriorates, then set the operating point with margin on both sides."
+            },
+            {
+              "heading": "The five things a process sheet must carry",
+              "body": "The conditions (melt temperature, fill time, cushion, part weight, part temperature at ejection), the window for each critical parameter, the drying condition, the machine and mould identification, and the evidence that the window was verified. Without the fifth, the first four are promises."
+            },
+            {
+              "heading": "Why this protects the engineer",
+              "body": "A documented window is also a defence. When a customer reports a dimensional shift, a process with a recorded window lets you show whether the shift is inside normal variation or outside it. Without one, every complaint becomes an argument about blame."
+            }
+          ],
+          "keyPoints": [
+            "Approve a window, not a single set of numbers.",
+            "Record conditions, window, drying, identification and verification evidence.",
+            "A documented window is what lets you answer a complaint with facts."
+          ],
+          "task": {
+            "title": "Draft a one-page process sheet",
+            "detail": "Produce a one-page sheet for your mould containing the five elements above. Mark the elements you cannot fill in yet — those are your next studies."
+          }
+        }
+      ]
+    },
+    {
+      "slug": "m5-parameter-setting",
+      "intro": "Four lessons on making setting decisions in a fixed order, with a stated intent and a recorded response.",
+      "lessons": [
+        {
+          "slug": "settings-are-inputs",
+          "title": "Settings are inputs, not proof",
+          "minutes": 20,
+          "type": "reading",
+          "summary": "Why the same recipe produces different parts on different machines, and what to do about it.",
+          "videoId": "",
+          "sections": [
+            {
+              "heading": "The copied-setup problem",
+              "body": "Copying a setup from a similar job feels efficient and is one of the most common sources of unstable production. The machine, the screw, the mould temperature control and the material lot all differ, so identical setpoints produce different conditions.\n\nThe safe use of a copied setup is as a starting hypothesis: it tells you approximately where to begin, and then you verify the conditions before accepting any of it."
+            },
+            {
+              "heading": "What to verify first",
+              "body": "Melt temperature, fill time, cushion and part weight, in that order. If those four match the reference conditions, the process is genuinely equivalent even if some setpoints differ. If they do not match, matching the setpoints was never going to help."
+            },
+            {
+              "heading": "The habit",
+              "body": "Write the conditions next to the setpoints on every sheet you keep. A sheet with both is transferable; a sheet with only setpoints is a memory of one machine."
+            }
+          ],
+          "keyPoints": [
+            "Identical setpoints on a different machine do not produce identical conditions.",
+            "Verify melt temperature, fill time, cushion and part weight before trusting a copied setup.",
+            "Keep conditions next to setpoints on every sheet."
+          ],
+          "task": {
+            "title": "Compare a reference and a copy",
+            "detail": "Take a setup copied from another machine. Record the four conditions on both machines and quantify the difference. Decide whether the copy was actually equivalent."
+          }
+        },
+        {
+          "slug": "decision-order",
+          "title": "An order for setting decisions",
+          "minutes": 25,
+          "type": "reading",
+          "summary": "A fixed sequence that stops discussions from jumping between parameters.",
+          "videoId": "",
+          "sections": [
+            {
+              "heading": "Why order matters",
+              "body": "Parameters interact, so the order in which you set them changes the result. Set hold pressure before the fill is consistent and you have tuned against noise. Set cooling before packing and you have fixed the part temperature without controlling shrinkage.\n\nThe sequence that works: fill rate and transfer, then hold pressure and time, then cooling, then plasticising, then verify. Each step is verified before the next begins."
+            },
+            {
+              "heading": "Fill first, and stop at a defined point",
+              "body": "Set a fill rate the machine can actually deliver, and transfer at a defined percentage of fill rather than at a position someone remembers. The transfer point decides how much of the cavity is filled by velocity and how much by pressure, which changes the whole character of the part.\n\nA short-shot series gives the transfer point a basis; without it, transfer is arbitrary."
+            },
+            {
+              "heading": "Then pack, then cool",
+              "body": "Hold pressure is set to control shrinkage, and hold time to the gate-freeze plateau. Cooling is set from part temperature at ejection, not from a habit. Plasticising is checked last because it only has to be finished in time and must not degrade the material."
+            }
+          ],
+          "keyPoints": [
+            "Fill, then pack, then cool, then plasticise: each verified before the next.",
+            "Transfer at a defined fill percentage derived from a short-shot series.",
+            "Set cooling from part temperature at ejection."
+          ],
+          "task": {
+            "title": "Reorder your current sheet",
+            "detail": "Take your setup sheet and mark which parameter was decided first. Reorder it into the sequence above and note which decisions would change."
+          }
+        },
+        {
+          "slug": "one-change-at-a-time",
+          "title": "One change, with a stated intent",
+          "minutes": 22,
+          "type": "reading",
+          "summary": "Change control at the machine: how to make a change that teaches you something.",
+          "videoId": "",
+          "sections": [
+            {
+              "heading": "The cost of changing three things",
+              "body": "When three parameters change at once and the part improves, the team learned nothing about which one mattered. Worse, the next time the defect appears, the fix is a ritual rather than a decision. Changing one thing at a time is slower per iteration and far faster overall, because each iteration produces knowledge."
+            },
+            {
+              "heading": "Stating the intent before the change",
+              "body": "Write what you expect before you touch the machine: 'raising hold pressure by 10 bar should reduce sink at the boss and raise part weight by about 0.2 g'. A prediction that fails is more informative than a change that succeeds without one — it tells you your model of the process is wrong.\n\nThis is also what makes the record useful to the next engineer: they can see the intent, not only the number."
+            },
+            {
+              "heading": "Recording the response",
+              "body": "Record the outputs after the change, wait for the process to stabilise, and record again. A response measured on the first cycle after a change is measuring the transition, not the new state."
+            }
+          ],
+          "keyPoints": [
+            "One change at a time produces knowledge; several at once produces a ritual.",
+            "Predict the effect before making the change.",
+            "Measure after stabilisation, not on the first cycle."
+          ],
+          "task": {
+            "title": "Three predicted changes",
+            "detail": "Write three changes you would make to your process, each with a predicted effect on a named output. Make one, record the actual response, and compare it with the prediction."
+          }
+        },
+        {
+          "slug": "handover",
+          "title": "Handing over a setting decision",
+          "minutes": 18,
+          "type": "reading",
+          "summary": "How to leave a process that the next shift can run and defend.",
+          "videoId": "",
+          "sections": [
+            {
+              "heading": "Handover is the real test",
+              "body": "A process that only its author can run is a single point of failure. The test of a good handover is whether the next engineer can tell an acceptable adjustment from a drift out of control. That requires the window, not only the operating point."
+            },
+            {
+              "heading": "What to write",
+              "body": "The conditions and their normal range, the window for each critical parameter, what was tried and rejected and why, and what would make you stop production. The last item is the one people omit — it is also the one that prevents a bad shift from running all night."
+            },
+            {
+              "heading": "Why rejected trials matter",
+              "body": "Recording what did not work stops the next person from repeating it, and it records the boundary of the window with real evidence. A rejection is a data point, not a failure."
+            }
+          ],
+          "keyPoints": [
+            "Handover must let the next engineer distinguish an adjustment from a drift.",
+            "State the window, not just the operating point.",
+            "Record rejected trials and the stop-production condition."
+          ],
+          "task": {
+            "title": "Write a shift handover",
+            "detail": "Write the handover for your current process in one page, including the stop-production condition. Ask a colleague whether they could run the next shift from it."
+          }
+        }
+      ]
+    },
+    {
+      "slug": "m6-defects-troubleshooting",
+      "intro": "Four lessons on investigation: identifying the defect correctly, explaining the mechanism, ranking the 4M causes, and proving the fix.",
+      "lessons": [
+        {
+          "slug": "identify-the-defect",
+          "title": "Identify the defect before choosing a path",
+          "minutes": 25,
+          "type": "reading",
+          "summary": "Similar-looking defects have different mechanisms. Confirming which one you have decides what evidence is relevant.",
+          "videoId": "",
+          "sections": [
+            {
+              "heading": "Look-alikes",
+              "body": "Splay and burn marks both appear as dark or silver streaks near the gate; one is moisture or volatiles, the other is trapped gas or overheating. Flow lines and weld lines both appear as lines on the surface; one is a filling pattern, the other is a meeting front. A short shot and a hesitation mark both look like incomplete fill.\n\nThe first minute of an investigation decides most of the work that follows. Confirm the defect by its distinguishing feature — location, appearance under magnification, whether it repeats on the same cavity — before choosing what to measure."
+            },
+            {
+              "heading": "Visual, dimensional and material defects",
+              "body": "Visual defects are seen: silver, burn, weld lines, jetting, gate blush. Dimensional defects are measured: oversize, undersize, warpage. Material defects are properties: brittleness, contamination, inconsistent colour. Each class needs different evidence — a borescope, a calliper, a lab test — and mixing them up wastes the shift."
+            },
+            {
+              "heading": "Frequency and pattern are data",
+              "body": "Does it occur on every shot or intermittently? On one cavity or all? At start-up or after an hour? Each pattern excludes causes. Intermittent, single-cavity, start-up-only: three facts that already narrow the list before any measurement."
+            }
+          ],
+          "keyPoints": [
+            "Confirm the defect by its distinguishing feature before measuring anything.",
+            "Visual, dimensional and material defects need different evidence.",
+            "Pattern — frequency, cavity, timing — excludes causes cheaply."
+          ],
+          "task": {
+            "title": "Classify five defects",
+            "detail": "Collect five rejected parts from your plant. Name each defect, state its distinguishing feature, and write whether it is visual, dimensional or material."
+          }
+        },
+        {
+          "slug": "mechanism",
+          "title": "Explain the mechanism",
+          "minutes": 25,
+          "type": "reading",
+          "summary": "The physical story that turns a symptom into a testable hypothesis.",
+          "videoId": "",
+          "sections": [
+            {
+              "heading": "What a mechanism sounds like",
+              "body": "'The cavity fills, then the material at the gate freezes before packing can compensate shrinkage, so the thick boss pulls material from the surrounding wall and sinks.' That sentence names the sequence and the physical cause. From it, the tests follow: hold time versus freeze, gate size, wall thickness at the boss.\n\nA mechanism does not need to be certain to be useful. It needs to be specific enough to be wrong."
+            },
+            {
+              "heading": "The four conditions as a checklist",
+              "body": "For any defect, ask what temperature, flow, pressure and cooling would have to do for this to happen. Sink: pressure and cooling. Splay: temperature and material condition. Warpage: cooling and packing. Short shot: flow and temperature. The checklist produces candidate mechanisms quickly and keeps the investigation inside physics."
+            },
+            {
+              "heading": "Confirmation, not certainty",
+              "body": "You rarely prove a mechanism directly. You confirm it by prediction: if this is the mechanism, then changing X should change the defect in a specific way. A prediction that comes true is good evidence; one that fails means the mechanism was wrong, which is equally useful."
+            }
+          ],
+          "keyPoints": [
+            "A mechanism names the physical sequence, not the parameter.",
+            "Use the four conditions as a checklist to generate candidate mechanisms.",
+            "Confirm a mechanism by prediction, not by argument."
+          ],
+          "task": {
+            "title": "Write two mechanisms",
+            "detail": "For two defects from the previous task, write the mechanism as a physical sequence. Then write the prediction that would confirm each."
+          }
+        },
+        {
+          "slug": "4m-ranking",
+          "title": "Ranking Machine, Mould, Material, Method",
+          "minutes": 28,
+          "type": "reading",
+          "summary": "The 4M framework as a way to order hypotheses by available evidence, not a list to run through.",
+          "videoId": "",
+          "sections": [
+            {
+              "heading": "Four boxes, different costs",
+              "body": "Machine causes are usually checked cheapest: pressure capability, temperature stability, sensor agreement. Method causes are next: the settings and the sequence. Material causes need a lot number or a lab. Mould causes are the most expensive to check because they often mean stopping and opening.\n\nRanking by cost-to-check is what makes an investigation efficient. It is not a claim that machine is more likely; it is a claim that the cheap evidence should be gathered first."
+            },
+            {
+              "heading": "What evidence each box needs",
+              "body": "Machine: linearity, pressure at transfer, cushion stability, barrel and mould temperature stability. Mould: cavity balance, vent condition, cooling circuit temperatures, gate condition. Material: lot number, COA, moisture measurement, regrind ratio. Method: the recorded process, the drying record, the handling between dryer and hopper.\n\nA hypothesis without the matching evidence is a guess. Writing which evidence would settle each hypothesis is the work."
+            },
+            {
+              "heading": "Beware the familiar answer",
+              "body": "Plants develop favourite causes — 'it is always the material' or 'it is always the machine'. The 4M framework is useful precisely because it forces the disfavoured boxes to be considered. If the last three investigations were material, the next one should start by asking what would have to be true for it to be something else."
+            }
+          ],
+          "keyPoints": [
+            "Rank hypotheses by cost to check, not by belief.",
+            "Each 4M box has its own evidence; name the evidence that would settle it.",
+            "Watch for the plant's favourite cause."
+          ],
+          "task": {
+            "title": "4M worksheet",
+            "detail": "Take a live defect and fill a 4M worksheet: for each box, two hypotheses and the evidence that would settle each. Mark which you can gather today."
+          }
+        },
+        {
+          "slug": "verify-and-prevent",
+          "title": "Verify the fix and prevent recurrence",
+          "minutes": 22,
+          "type": "reading",
+          "summary": "A corrective action is not finished when the part looks right; it is finished when it is verified and the condition is removed.",
+          "videoId": "",
+          "sections": [
+            {
+              "heading": "Verification is a run, not a part",
+              "body": "A fix verified on one part is a hypothesis. Verification means a production run where the defect does not return and the process stays inside its window — including across a shift change if the cause was a method or handling issue.\n\nRecord what you verified, over how many shots, and with what measurements."
+            },
+            {
+              "heading": "Symptom versus condition",
+              "body": "Raising hold pressure to hide sink is a symptom fix; the condition — an undersized gate or an under-cooled boss — remains. It will return when the material lot shifts or the season changes. Removing the condition is slower and is the only version that stays fixed."
+            },
+            {
+              "heading": "Prevention looks like a document",
+              "body": "Prevention is a change to a standard, a check, a drawing or a training note. If the lesson lives only in the engineer's head, the defect returns with the next new hire. The deliverable of a good investigation is a document somebody else can follow."
+            }
+          ],
+          "keyPoints": [
+            "Verify over a production run, not one part.",
+            "Remove the condition; hiding the symptom guarantees a return.",
+            "Prevention is a document, not a memory."
+          ],
+          "task": {
+            "title": "Close one investigation",
+            "detail": "Take a defect you fixed recently. Write what was verified, how, and what document changed. If nothing changed, write what should have."
+          }
+        }
+      ]
+    },
+    {
+      "slug": "m7-process-portability",
+      "intro": "Three lessons on moving a validated process without losing it: what makes a process portable, how to verify a transfer, and how to document so the next site can run it.",
+      "lessons": [
+        {
+          "slug": "what-makes-it-portable",
+          "title": "What makes a process portable",
+          "minutes": 25,
+          "type": "reading",
+          "summary": "A portable process is defined by conditions and a window, not by the setpoints of one machine.",
+          "videoId": "",
+          "sections": [
+            {
+              "heading": "Machine-specific is the default",
+              "body": "Most processes in most plants are machine-specific without anyone intending it. They were developed on one machine, the setpoints were recorded, and the relationship between setpoint and condition was never separated out. Move the mould and the numbers no longer produce the same result.\n\nA portable process records the conditions as the specification and the setpoints as one machine's way of achieving them. That separation is the whole idea."
+            },
+            {
+              "heading": "What travels, what is re-established",
+              "body": "Melt temperature, fill time, pressure at transfer, cushion, part weight and part temperature at ejection travel as targets. The setpoints needed to hit them are re-established on the receiving machine, guided by its linearity and its pressure capability.\n\nThis is why a portable process needs a window: the receiving machine may not hit the target point exactly, and the window is what makes a small difference acceptable rather than a failure."
+            },
+            {
+              "heading": "What usually blocks a transfer",
+              "body": "Machine capability below the required fill rate, a different screw diameter changing shear history, mould temperature control that cannot hold the same temperature, and material handling that differs. Each is checkable before the transfer, which is why a pre-transfer checklist is cheaper than a failed trial."
+            }
+          ],
+          "keyPoints": [
+            "Conditions are the specification; setpoints are one machine's means.",
+            "Targets travel, setpoints are re-established.",
+            "Check machine capability and utilities before the trial, not during it."
+          ],
+          "task": {
+            "title": "Portability audit",
+            "detail": "Take one process and mark each field on its sheet as either a condition target or a machine setpoint. If fewer than four targets exist, the process is not yet portable."
+          }
+        },
+        {
+          "slug": "verifying-a-transfer",
+          "title": "Verifying a transfer",
+          "minutes": 22,
+          "type": "reading",
+          "summary": "How to prove the process arrived intact, and how to record a deviation when it cannot be exact.",
+          "videoId": "",
+          "sections": [
+            {
+              "heading": "Verify against evidence, not appearance",
+              "body": "The first parts from a transferred process usually look acceptable — which is exactly why appearance is not the test. Compare the measurable evidence: fill time, cushion, part weight, cavity balance, part temperature. A process that arrives producing acceptable-looking parts with a 6% heavier shot has not been transferred; it has been approximated."
+            },
+            {
+              "heading": "Deviation is allowed, undocumented deviation is not",
+              "body": "A receiving machine may not reproduce one target exactly. The correct response is to adjust within the approved window, record the deviation, and state why. That record is what makes the transfer auditable and what tells the next site what tolerance the process really has."
+            },
+            {
+              "heading": "The first production week",
+              "body": "Transfers fail later as often as on day one: a temperature controller behaves differently, a dryer is shared, a shift change alters handling. Watching the four outputs across the first week catches most of it, and the record of that week is the evidence that the transfer held."
+            }
+          ],
+          "keyPoints": [
+            "Verify with measurements, not appearance.",
+            "Adjust within the window and document the deviation.",
+            "Watch the first production week; most transfers fail there."
+          ],
+          "task": {
+            "title": "Transfer verification sheet",
+            "detail": "Design a one-page sheet for verifying a transfer: targets, actuals, deviation, decision and signature. Use it on a real or simulated transfer."
+          }
+        },
+        {
+          "slug": "standardisation",
+          "title": "Standardisation and documentation",
+          "minutes": 20,
+          "type": "reading",
+          "summary": "The documents that let a process survive people, shifts and sites.",
+          "videoId": "",
+          "sections": [
+            {
+              "heading": "Three documents, three jobs",
+              "body": "The process sheet states the approved conditions and window. The setup sheet tells an operator what to enter on this machine. The development report explains how the window was established, including what was rejected.\n\nMost plants have the second and lack the first and third. That is why processes drift: the setup sheet records what to type, not what to achieve, and nobody can tell when a change has left the window."
+            },
+            {
+              "heading": "Standardising across sites",
+              "body": "A standard process means the same conditions and the same window everywhere, with the deviations documented per site. It does not mean identical setpoints — that would be a standard recipe, which is the failure mode this whole module is about."
+            },
+            {
+              "heading": "Keeping it alive",
+              "body": "A document nobody reviews decays. A periodic check — part weight, fill time, cushion against the approved targets — is what turns a document into a control. That check is also the cheapest early warning system a plant can have."
+            }
+          ],
+          "keyPoints": [
+            "Process sheet, setup sheet and development report do different jobs.",
+            "Standard conditions and window, site-specific setpoints.",
+            "A periodic comparison against approved targets is what keeps a document alive."
+          ],
+          "task": {
+            "title": "Which document are you missing?",
+            "detail": "For one process, list which of the three documents exists and which does not. Write the smallest step that would create the missing one."
+          }
+        }
+      ]
+    }
+  ]
+}

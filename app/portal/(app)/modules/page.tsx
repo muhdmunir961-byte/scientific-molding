@@ -58,7 +58,7 @@ export default async function ModulesPage() {
                     <div className="portal-progress-fill" style={{ width: `${Math.max(2, value)}%` }} />
                   </div>
                   <div className="portal-progress-label">
-                    <span>{state?.docsViewed ?? 0} of {state?.docsTotal ?? 0} documents</span>
+                    <span>{state?.lessonsDone ?? 0} of {state?.lessonsTotal ?? 0} lessons</span>
                     <span>{state?.quizPassed ? 'Quiz passed' : 'Quiz pending'}</span>
                   </div>
                 </div>
