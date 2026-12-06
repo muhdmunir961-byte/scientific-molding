@@ -144,8 +144,8 @@ export default function TrackRecord() {
         <BigStatCards />
         <HrdcCard />
         <CredentialStrip />
-        <ClientWall />
-      <ClientTypeStrip />
+        <ClientTypeStrip />
+      <ClientWall />
         <TrustStatement />
       </div>
     </section>

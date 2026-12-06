@@ -28,6 +28,7 @@ const LINKS = [
   { href: '/admin', label: 'Overview' },
   { href: '/admin/images', label: 'Images' },
   { href: '/admin/testimonials', label: 'Testimonials' },
+  { href: '/admin/clients', label: 'Clients' },
   { href: '/admin/content', label: 'Content' },
   { href: '/admin/portal', label: 'Portal' },
 ] as const;

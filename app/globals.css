@@ -5026,8 +5026,16 @@ textarea.field-input {
   list-style: none;
   margin: 0 0 var(--ds-space-6);
   padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  /*
+   * A wrapping row of chips, NOT an auto-fit grid.
+   *
+   * With `repeat(auto-fit, minmax(230px, 1fr))` a single client stretched to the
+   * full 1184px column — one name floating in the middle of a full-width box,
+   * which is what made the section look broken. A client wall is a row of
+   * objects; each one should be as wide as its name.
+   */
+  display: flex;
+  flex-wrap: wrap;
   gap: 10px;
 }
 
@@ -5036,10 +5044,13 @@ textarea.field-input {
   grid-template-columns: auto minmax(0, 1fr);
   gap: 2px 10px;
   align-items: center;
-  padding: 12px 14px;
+  padding: 12px 16px;
   border-radius: 12px;
   border: 1px solid rgba(255, 255, 255, 0.14);
   background: rgba(255, 255, 255, 0.04);
+  /* Sized by its content, capped so a long registered name still wraps. */
+  flex: 0 1 auto;
+  max-width: 100%;
 }
 
 .track-client-mark {
