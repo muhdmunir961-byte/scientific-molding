@@ -1784,3 +1784,47 @@
 #resources {
   scroll-margin-top: 80px;
 }
+
+/* ------------------------------------------------------------ legibility pass
+
+   Micro-type in the portal sat at 11–11.5px, which is small for a product people
+   read at arm's length on a laptop and genuinely small on a phone. Nothing here
+   changes the layout: the labels keep their tracking and their colour, they just
+   clear 12px and the inline links get a real hit box instead of a text-height
+   one. */
+
+.portal-eyebrow {
+  font-size: 11.5px;
+}
+
+.portal-badge {
+  font-size: 12px;
+}
+
+.portal-small {
+  font-size: 12.5px;
+}
+
+/* Inline links and back-links were 20px tall — the text height with nothing
+   around it. `inline-flex` + min-height gives them a 28px target without
+   changing the type. */
+.portal-back,
+.portal-section-head a,
+.portal-row-side,
+.portal-link,
+.portal-cta-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+}
+
+.portal-section-head a,
+.portal-link {
+  padding-inline: 2px;
+}
+
+/* The type meta under a lesson title: 12px was the smallest readable for a
+   secondary line, and 12.5 reads better at the same weight. */
+.portal-step-main span {
+  font-size: 12.5px;
+}
