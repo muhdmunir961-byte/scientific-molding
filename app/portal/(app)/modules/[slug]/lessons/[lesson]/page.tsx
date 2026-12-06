@@ -78,6 +78,18 @@ export default async function LessonPage({
                 ['--video-focus-y' as string]: `${lesson.video?.focusY ?? 50}%`,
               }}
             >
+              {/*
+                * The box is the crop; the iframe fills it exactly.
+                *
+                * No `object-fit` on an iframe: it is non-standard for replaced
+                * sub-documents and, where it does apply, it scales the whole
+                * player — the letterbox included — which distorts the video.
+                * What makes the frame honest is the SHAPE matching the source,
+                * and that is what the trainer picks in the panel. `focusX/Y` are
+                * carried as custom properties because the thumbnail preview in
+                * the panel uses them; a playing video is already centred by
+                * YouTube.
+                */}
               <iframe
                 src={embedUrl(lesson.video ?? { ...EMPTY_VIDEO, id: lesson.videoId })}
                 title={lesson.title}
