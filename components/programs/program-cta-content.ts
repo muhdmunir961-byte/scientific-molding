@@ -107,7 +107,7 @@ export const PROGRAM_CTA_FOOTERS: readonly ProgramCtaEntry[] = [
     slug: PROGRAM_M3_HERO.id,
     headline: PROGRAM_M3_CTA.headline,
     body: PROGRAM_M3_CTA.body,
-    label: 'Request M3 — Fundamental Process Development',
+    label: 'M3 — Fundamental Process Development',
   },
   {
     slug: PROGRAM_D_HERO.id,

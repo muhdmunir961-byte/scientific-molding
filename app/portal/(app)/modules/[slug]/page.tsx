@@ -115,24 +115,46 @@ export default async function ModulePage({
         </section>
       </div>
 
-      <section className="portal-section">
-        <div className="portal-section-head">
-          <h2>Module syllabus</h2>
-          <Link href="/portal/library">Full library →</Link>
-        </div>
+      {/*
+        * Lessons first, resources second.
+        *
+        * The order used to be "syllabus → resources → lessons", with the
+        * lessons buried inside a section headed by the module's paperwork. On a
+        * course whose weighting is lessons 2× documents, the thing a member
+        * does every session was the last thing on the page. Lessons are now
+        * their own section directly under the progress bar, and the paperwork
+        * follows it.
+        */}
+      {curriculum && curriculum.lessons.length > 0 && (
+        <section className="portal-section portal-section-lessons">
+          <div className="portal-section-head">
+            <h2>Lessons</h2>
+            <span className="portal-small portal-muted">
+              {state?.lessonsDone ?? 0} of {curriculum.lessons.length} done ·{' '}
+              {curriculum.lessons.reduce((sum, lesson) => sum + lesson.minutes, 0)} min
+            </span>
+          </div>
 
-        {curriculum && curriculum.lessons.length > 0 && (
-          <>
-            <p className="portal-eyebrow" style={{ margin: '0 0 10px' }}>Course lessons</p>
-            <div className="portal-syllabus" style={{ marginBottom: 26 }}>
-              {curriculum.lessons.map((lesson, index) => {
-                const done = lessonDone.has(`${slug}/${lesson.slug}`);
-                return (
+          <ol className="portal-syllabus portal-lesson-list">
+            {curriculum.lessons.map((lesson, index) => {
+              const done = lessonDone.has(`${slug}/${lesson.slug}`);
+              /*
+               * The first unfinished lesson is marked, so "where was I?" is
+               * answered on the page rather than by reading four checkmarks.
+               */
+              const isNext =
+                !done &&
+                curriculum.lessons.findIndex(
+                  (entry) => !lessonDone.has(`${slug}/${entry.slug}`),
+                ) === index;
+
+              return (
+                <li key={lesson.slug}>
                   <Link
-                    key={lesson.slug}
-                    className="portal-step"
+                    className="portal-step portal-lesson"
                     href={`/portal/modules/${slug}/lessons/${lesson.slug}`}
                     data-done={done}
+                    data-next={isNext}
                   >
                     <span className="portal-step-mark" aria-hidden="true">
                       {done ? '✓' : String(index + 1)}
@@ -144,15 +166,22 @@ export default async function ModulePage({
                         {lesson.videoId ? ' · video' : ''} · {lesson.summary.slice(0, 78)}…
                       </span>
                     </div>
-                    <span className="portal-row-side">{done ? 'Review →' : 'Start →'}</span>
+                    <span className="portal-row-side">
+                      {isNext ? 'Continue →' : done ? 'Review →' : 'Start →'}
+                    </span>
                   </Link>
-                );
-              })}
-            </div>
-          </>
-        )}
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+      )}
 
-        <p className="portal-eyebrow" style={{ margin: '0 0 10px' }}>Module resources</p>
+      <section className="portal-section" id="resources">
+        <div className="portal-section-head">
+          <h2>Module resources</h2>
+          <Link href="/portal/library">Full library →</Link>
+        </div>
 
         {documents.length === 0 && !quiz ? (
           <p className="portal-empty">
@@ -187,6 +216,7 @@ export default async function ModulePage({
 
             {quiz && (
               <Link
+                id="quiz"
                 className="portal-step"
                 href={`/portal/quiz/${quiz.slug}`}
                 data-done={Boolean(attempt?.passed)}

@@ -1749,3 +1749,38 @@
     font-size: 15.5px;
   }
 }
+
+/* ------------------------------------------------------------- lesson list
+
+   The lessons are an ordered list, so the numbers are real sequence numbers
+   rather than decorative marks — which is the one case the numbering earns its
+   place. The next lesson carries a left rule so "where was I" is answered
+   without reading four checkmarks. */
+
+.portal-lesson-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.portal-lesson-list li {
+  margin: 0;
+}
+
+.portal-lesson[data-next='true'] {
+  border-color: rgba(232, 99, 28, 0.45);
+  background: #fdf5ee;
+  box-shadow: inset 3px 0 0 var(--portal-orange);
+}
+
+.portal-lesson[data-next='true'] .portal-row-side {
+  color: var(--portal-orange);
+  font-weight: 600;
+}
+
+#quiz,
+#resources {
+  scroll-margin-top: 80px;
+}

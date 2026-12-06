@@ -241,19 +241,25 @@
   /* Orange */
   --ds-orange-50: #fff4ed;
   --ds-orange-100: #ffe6d5;
-  --ds-orange-500: #e8631c; /* primary — decorative fills and large numerals only */
-  --ds-orange-600: #c24d10; /* primary fill behind white text: 4.81:1 on white */
-  --ds-orange-700: #a8430f; /* hover / active */
+  --ds-orange-500: #c24d10; /* primary fill and orange text: 4.81:1 on white, 4.66:1 on cream, and the same for white on it */
+  --ds-orange-600: #a8430f; /* hover */
+  --ds-orange-700: #8f390c; /* active */
   /* ── Why there is a fourth orange ──────────────────────────────────────
-   * #E8631C is 3.37:1 on white and 3.26:1 on the cream section background.
-   * That passes AA for a 56px numeral (large text needs 3:1) and fails for the
-   * 12px and 14px labels it was also carrying — the programme links, the
-   * gallery category titles, the "HRDC Claimable" chips. 44 elements on the
-   * home page failed on that one value.
+   * The old #E8631C was 3.37:1 on white and 3.26:1 on the cream section
+   * background: fine for a 56px numeral (large text needs 3:1), failing for the
+   * 12px and 14px labels it was also carrying — programme links, gallery
+   * category titles, the "HRDC Claimable" chips. 44 elements failed on that one
+   * value, and white-on-orange buttons failed the same way.
    *
-   * Rather than darken the brand everywhere (the big numerals look better
-   * bright), text uses this dedicated rung: 5.49:1 on white, 5.31:1 on cream.
-   * Same hue family, so the page still reads orange. */
+   * `--ds-orange-500` moved to #C24D10 (4.81:1 on white, 4.66:1 on cream, and
+   * 4.81:1 for white text sitting on it) so a fill and a label are both honest.
+   * `--ds-orange-ink` is the darker rung used where a label needs more room to
+   * breathe: 5.49:1 on white, 5.31:1 on cream.
+   *
+   * ── On dark surfaces, neither is used ─────────────────────────────────
+   * Both rungs are darker than the near-black section background, so orange
+   * text on dark reads at 3.17:1 or worse. Those labels switch to
+   * `--ds-yellow-500` instead, which is the accent the hero already uses. */
   --ds-orange-ink: #b8420f;
 
   /* Yellow */
@@ -4942,4 +4948,30 @@ textarea.field-input {
   transform: translateY(0);
   outline: 2px solid var(--ds-yellow-500);
   outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------------ on dark
+
+   Orange is a light-background accent. On the near-black Track Record band and
+   the footer it measured 3.17:1 — both rungs of the orange are darker than the
+   surface. Yellow is the accent those sections already lean on, and it clears
+   AA at every size. */
+
+.track-section .eyebrow,
+.footer .footer-col-label,
+.footer .footer-badge,
+.program-hero .program-hero-eyebrow {
+  color: var(--ds-yellow-500);
+}
+
+/* The hero sub-headline is 18–20px, so it needs 4.5:1, not 3:1: it is not
+   "large text" until 24px. It was orange at 3.37:1. */
+.content-reveal.text-h4,
+.content-reveal .text-h4 {
+  color: var(--ds-orange-ink);
+}
+
+/* The privacy link in the footer is small text on white. */
+.underline {
+  color: var(--ds-orange-ink);
 }
