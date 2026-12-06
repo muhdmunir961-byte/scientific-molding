@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { findLesson } from '@/lib/portal/curriculum';
+import { EMPTY_VIDEO, embedUrl, SHAPE_RATIO } from '@/lib/portal/videos';
 import { currentAccess } from '@/lib/portal/guard';
 import { completedLessonKeys } from '@/lib/portal/progress';
 
@@ -53,9 +54,32 @@ export default async function LessonPage({
           <p className="lesson-summary">{lesson.summary}</p>
 
           {lesson.videoId ? (
-            <div className="lesson-video">
+            /*
+             * The frame is the trainer's crop, not a fixed 16:9.
+             *
+             * A 4:3 screen recording letterboxed inside a 16:9 player and a
+             * vertical phone clip pillarboxed in it both read as "small" beside
+             * a lesson that fills its frame. `shape` sets the box, and
+             * `focusX/focusY` decide which part of the picture survives when the
+             * box is narrower than the video — which is the crop. YouTube cannot
+             * crop an embed, so this is the only way to make a mixed course look
+             * like one course.
+             *
+             * `start`/`end` go to YouTube rather than being trimmed locally, so
+             * the scrubber still shows the real video and a member can rewind
+             * past the trim.
+             */
+            <div
+              className="lesson-video"
+              data-shape={lesson.video?.shape ?? '16:9'}
+              style={{
+                aspectRatio: `${SHAPE_RATIO[lesson.video?.shape ?? '16:9']}`,
+                ['--video-focus-x' as string]: `${lesson.video?.focusX ?? 50}%`,
+                ['--video-focus-y' as string]: `${lesson.video?.focusY ?? 50}%`,
+              }}
+            >
               <iframe
-                src={`https://www.youtube-nocookie.com/embed/${lesson.videoId}`}
+                src={embedUrl(lesson.video ?? { ...EMPTY_VIDEO, id: lesson.videoId })}
                 title={lesson.title}
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen

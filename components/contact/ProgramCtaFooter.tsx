@@ -56,7 +56,7 @@ export default function ProgramCtaFooter() {
               href={`#contact?program=${entry.slug}`}
               className="program-cta-footer-link"
             >
-              {entry.label}
+              {`Request ${entry.label}`}
               <span aria-hidden="true"> →</span>
             </a>
           </li>

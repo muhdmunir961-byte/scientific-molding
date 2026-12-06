@@ -1,17 +1,24 @@
 /**
- * GET  /api/admin/portal/videos — current lesson → video map.
- * POST /api/admin/portal/videos — attach or clear a lesson video.
+ * GET  /api/admin/portal/videos — every lesson's video and its frame.
+ * POST /api/admin/portal/videos — attach, frame, or clear one lesson's video.
  *
- * The body is `{ key: '<module>/<lesson>', url: 'https://youtu.be/…' }`. An empty
- * url clears the video. A key that does not exist in the curriculum is rejected,
- * so a typo cannot create an orphan entry nobody will ever see.
+ * The body is `{ key: '<module>/<lesson>', url: string, frame: LessonVideo }`.
+ * An empty `url` removes the video. A key that is not in the authored curriculum
+ * is rejected, so a typo cannot create an entry no page will ever read.
  */
 
 import { NextResponse } from 'next/server';
 
 import { requireSession } from '@/lib/admin/guard';
-import { parseYouTubeId, readVideos, saveVideos } from '@/lib/admin/lesson-videos';
 import { findLesson } from '@/lib/portal/curriculum';
+import {
+  EMPTY_VIDEO,
+  parseYouTubeId,
+  readVideos,
+  saveVideos,
+  type LessonVideo,
+  type VideoShape,
+} from '@/lib/portal/videos';
 
 export const runtime = 'nodejs';
 
@@ -20,6 +27,25 @@ export async function GET(): Promise<NextResponse> {
   if (denied) return denied;
 
   return NextResponse.json({ ok: true, videos: await readVideos() });
+}
+
+/** Coerce whatever the panel sent into a stored frame. */
+function toFrame(raw: unknown): LessonVideo {
+  if (!raw || typeof raw !== 'object') return { ...EMPTY_VIDEO };
+  const source = raw as Record<string, unknown>;
+  const num = (value: unknown, fallback: number) =>
+    typeof value === 'number' && Number.isFinite(value) ? Math.round(value) : fallback;
+  const shape = source.shape;
+  const isShape = shape === '16:9' || shape === '4:3' || shape === '1:1' || shape === '9:16';
+
+  return {
+    id: '',
+    shape: (isShape ? shape : '16:9') as VideoShape,
+    start: Math.max(0, num(source.start, 0)),
+    end: Math.max(0, num(source.end, 0)),
+    focusX: Math.min(100, Math.max(0, num(source.focusX, 50))),
+    focusY: Math.min(100, Math.max(0, num(source.focusY, 50))),
+  };
 }
 
 export async function POST(request: Request): Promise<NextResponse> {
@@ -42,6 +68,7 @@ export async function POST(request: Request): Promise<NextResponse> {
   }
 
   const videos = await readVideos();
+  const frame = toFrame(body.frame);
 
   if (url.trim() === '') {
     delete videos[key];
@@ -53,12 +80,12 @@ export async function POST(request: Request): Promise<NextResponse> {
         { status: 400 },
       );
     }
-    videos[key] = id;
+    videos[key] = { ...frame, id };
   }
 
   try {
     const result = await saveVideos(videos);
-    return NextResponse.json({ ok: true, ...result, videoId: videos[key] ?? null });
+    return NextResponse.json({ ok: true, ...result, video: videos[key] ?? null });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'The change was not saved.';
     return NextResponse.json({ ok: false, error: message }, { status: 502 });

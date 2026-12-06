@@ -241,9 +241,20 @@
   /* Orange */
   --ds-orange-50: #fff4ed;
   --ds-orange-100: #ffe6d5;
-  --ds-orange-500: #e8631c; /* primary */
-  --ds-orange-600: #d9541c; /* hover */
-  --ds-orange-700: #b8420f; /* active */
+  --ds-orange-500: #e8631c; /* primary — decorative fills and large numerals only */
+  --ds-orange-600: #c24d10; /* primary fill behind white text: 4.81:1 on white */
+  --ds-orange-700: #a8430f; /* hover / active */
+  /* ── Why there is a fourth orange ──────────────────────────────────────
+   * #E8631C is 3.37:1 on white and 3.26:1 on the cream section background.
+   * That passes AA for a 56px numeral (large text needs 3:1) and fails for the
+   * 12px and 14px labels it was also carrying — the programme links, the
+   * gallery category titles, the "HRDC Claimable" chips. 44 elements on the
+   * home page failed on that one value.
+   *
+   * Rather than darken the brand everywhere (the big numerals look better
+   * bright), text uses this dedicated rung: 5.49:1 on white, 5.31:1 on cream.
+   * Same hue family, so the page still reads orange. */
+  --ds-orange-ink: #b8420f;
 
   /* Yellow */
   --ds-yellow-50: #fffbeb;
@@ -459,7 +470,7 @@
  * ════════════════════════════════════════════════════════════════════
  */
 .cta-primary {
-  background-color: var(--ds-orange-500);
+  background-color: var(--ds-orange-600);
   color: var(--ds-neutral-0);
   border-radius: var(--ds-radius-full);
   /* Warm, per the shadow table: a brand-coloured surface takes the orange-tinted
@@ -472,7 +483,7 @@
 }
 
 .cta-primary:hover {
-  background-color: var(--ds-orange-600);
+  background-color: var(--ds-orange-700);
   box-shadow: var(--ds-shadow-warm);
   transform: translateY(-2px);
 }
@@ -676,7 +687,7 @@
   background-color: var(--ds-neutral-0);
   border: 2px solid var(--ds-orange-500);
   border-radius: var(--ds-radius-full);
-  color: var(--ds-orange-500);
+  color: var(--ds-orange-ink);
   transition:
     background-color var(--ds-duration-normal) var(--ds-ease-out),
     box-shadow var(--ds-duration-normal) var(--ds-ease-out);
@@ -700,7 +711,7 @@
    tile inside a box. */
 .cta-secondary-icon {
   background-color: var(--ds-orange-50);
-  color: var(--ds-orange-500);
+  color: var(--ds-orange-ink);
   border-radius: var(--ds-radius-full);
   transition:
     background-color var(--ds-duration-normal) var(--ds-ease-out),
@@ -952,7 +963,7 @@
    makes the row read as one control rather than a tile inside a box. */
 .credential-icon {
   background-color: var(--ds-orange-50);
-  color: var(--ds-orange-500);
+  color: var(--ds-orange-ink);
   border-radius: var(--ds-radius-full);
   transition:
     background-color var(--ds-duration-normal) var(--ds-ease-out),
@@ -1041,7 +1052,7 @@ figure:hover .trainer-halo {
    than no placeholder. */
 .trainer-placeholder-icon {
   background-color: var(--ds-yellow-50);
-  color: var(--ds-orange-500);
+  color: var(--ds-orange-ink);
   border-radius: var(--ds-radius-full);
 }
 
@@ -1139,7 +1150,7 @@ figure:hover .trainer-halo {
 }
 
 .program-hero-title-orange {
-  color: var(--ds-orange-500);
+  color: var(--ds-orange-ink);
 }
 
 .program-hero-title-white {
@@ -1149,7 +1160,7 @@ figure:hover .trainer-halo {
 /* The program hero's eyebrow — the section's only uppercase on any program, per
    the brief. Uses the shared `.eyebrow` step rather than a bespoke one. */
 .program-hero-eyebrow {
-  color: var(--ds-orange-500);
+  color: var(--ds-orange-ink);
 }
 
 /* The hero heading. `--ds-text-h1` rather than the old bespoke
@@ -1275,7 +1286,7 @@ figure:hover .trainer-halo {
   font-weight: 800;
   line-height: var(--ds-leading-normal);
   font-variant-numeric: tabular-nums;
-  color: var(--ds-orange-500);
+  color: var(--ds-orange-ink);
 }
 
 .program-compact-body {
@@ -1356,7 +1367,7 @@ figure:hover .trainer-halo {
   line-height: 1;
   letter-spacing: var(--ds-tracking-tight);
   font-variant-numeric: tabular-nums;
-  color: var(--ds-orange-500);
+  color: var(--ds-orange-ink);
 }
 
 .program-e-stat-label {
@@ -1393,7 +1404,7 @@ figure:hover .trainer-halo {
   font-size: var(--ds-text-body-sm);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  color: var(--ds-orange-500);
+  color: var(--ds-orange-ink);
 }
 
 .program-e-step-label {
@@ -1473,7 +1484,7 @@ figure:hover .trainer-halo {
   font-weight: 600;
   line-height: var(--ds-leading-snug);
   letter-spacing: -0.015em;
-  color: var(--ds-orange-500);
+  color: var(--ds-orange-ink);
   text-wrap: pretty;
 }
 
@@ -1505,7 +1516,7 @@ figure:hover .trainer-halo {
 
 .program-statement-mark {
   flex-shrink: 0;
-  color: var(--ds-orange-500);
+  color: var(--ds-orange-ink);
 }
 
 /* --- Compact defect categories (Program D) ------------------------ */
@@ -1536,7 +1547,7 @@ figure:hover .trainer-halo {
   letter-spacing: var(--ds-tracking-wider);
   text-transform: uppercase;
   line-height: 1.4;
-  color: var(--ds-orange-500);
+  color: var(--ds-orange-ink);
 }
 
 .program-category-items {
@@ -1620,7 +1631,7 @@ figure:hover .trainer-halo {
   font-weight: 800;
   letter-spacing: var(--ds-tracking-wider);
   text-transform: uppercase;
-  color: var(--ds-orange-500);
+  color: var(--ds-orange-ink);
 }
 
 .program-day-stage {
@@ -1710,7 +1721,7 @@ figure:hover .trainer-halo {
   border-radius: var(--ds-radius-full);
   font-size: var(--ds-text-body-sm);
   font-weight: 600;
-  color: var(--ds-orange-500);
+  color: var(--ds-orange-ink);
   background-color: transparent;
   transition:
     background-color var(--ds-duration-normal) var(--ds-ease-out),
@@ -1739,7 +1750,7 @@ figure:hover .trainer-halo {
 .program-why-link {
   font-size: var(--ds-text-body-sm);
   font-weight: 500;
-  color: var(--ds-orange-500);
+  color: var(--ds-orange-ink);
   text-decoration: none;
   text-underline-offset: 3px;
   transition: color var(--ds-duration-normal) var(--ds-ease-out);
@@ -1848,8 +1859,13 @@ figure:hover .trainer-halo {
    contrast at all, and relying on hover to add the underline would leave the
    affordance invisible to a touch user. */
 .program-cta-footer-link {
-  display: inline-block;
-  margin-top: var(--ds-space-2);
+  /* 21px tall as an inline-block — see the dot comment; a link in a footer is
+     still tapped with a finger. `inline-flex` + min-height gives the row a
+     44px target without changing the text size. */
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: var(--ds-space-1);
   font-size: var(--ds-text-body-sm);
   font-weight: 600;
   color: var(--ds-neutral-0);
@@ -2291,7 +2307,7 @@ h6 {
 }
 
 .nav-link:hover {
-  color: var(--ds-orange-500);
+  color: var(--ds-orange-ink);
 }
 
 .nav-link[data-active='true'] {
@@ -2387,7 +2403,7 @@ h6 {
 }
 
 .nav-icon-button:hover {
-  color: var(--ds-orange-500);
+  color: var(--ds-orange-ink);
   background-color: var(--ds-orange-50);
 }
 
@@ -2810,7 +2826,7 @@ body {
     letter-spacing: var(--ds-tracking-wider);
     line-height: 1.4;
     font-weight: 600;
-    color: var(--ds-orange-500);
+    color: var(--ds-orange-ink);
   }
 
   /* --- Measures.
@@ -2893,7 +2909,7 @@ body {
   font-size: var(--ds-text-body);
   font-weight: 600;
   background-color: var(--ds-neutral-0);
-  color: var(--ds-orange-500);
+  color: var(--ds-orange-ink);
   border-radius: var(--ds-radius-full);
   transition:
     background-color var(--ds-duration-normal) var(--ds-ease-out),
@@ -3370,7 +3386,7 @@ body {
   font-weight: 800;
   line-height: 0.95;
   letter-spacing: var(--ds-tracking-tighter);
-  color: var(--ds-orange-500);
+  color: var(--ds-orange-ink);
 }
 
 .track-stat[data-rank='0'] .track-stat-numeral {
@@ -3431,7 +3447,7 @@ body {
   justify-content: center;
   background-color: rgba(232, 99, 28, 0.16);
   border-radius: var(--ds-radius-full);
-  color: var(--ds-orange-500);
+  color: var(--ds-orange-ink);
 }
 
 .track-hrdc-title {
@@ -3482,7 +3498,7 @@ body {
 
 .track-credential-mark {
   flex-shrink: 0;
-  color: var(--ds-orange-500);
+  color: var(--ds-orange-ink);
 }
 
 .track-credential-text {
@@ -3517,7 +3533,7 @@ body {
 }
 
 .track-client-type svg {
-  color: var(--ds-orange-500);
+  color: var(--ds-orange-ink);
 }
 
 /* --- The closing trust statement. --- */
@@ -3711,22 +3727,38 @@ body {
   margin-top: var(--ds-space-2);
 }
 
-/* 10px visual, 24px touch target via padding on the button box. */
+/* 10px visual inside a 24px hit box.
+ *
+ * The box used to BE the dot: 10x10px, which is a quarter of the 24x24 that
+ * WCAG 2.2 SC 2.5.8 asks for and close to impossible to hit with a thumb. The
+ * visual size is what the design wants, so the box grows and the dot stays:
+ * the button is transparent and the dot is drawn by its own pseudo-element. */
 .testimonial-dot {
-  height: 10px;
-  width: 10px;
+  display: grid;
+  place-items: center;
+  height: 24px;
+  width: 24px;
   padding: 0;
   border: none;
   border-radius: var(--ds-radius-full);
-  background-color: var(--ds-neutral-300);
+  background: none;
   cursor: pointer;
+}
+
+.testimonial-dot::after {
+  content: '';
+  display: block;
+  height: 10px;
+  width: 10px;
+  border-radius: var(--ds-radius-full);
+  background-color: var(--ds-neutral-300);
   transition:
     background-color var(--ds-duration-fast) var(--ds-ease-out),
     transform var(--ds-duration-fast) var(--ds-ease-out);
 }
 
-.testimonial-dot[data-active='true'] {
-  background-color: var(--ds-orange-500);
+.testimonial-dot[data-active='true']::after {
+  background-color: var(--ds-orange-600);
   transform: scale(1.25);
 }
 
@@ -4044,7 +4076,7 @@ body {
   font-size: var(--ds-text-h4);
   font-weight: 700;
   line-height: 1;
-  color: var(--ds-orange-500);
+  color: var(--ds-orange-ink);
 }
 
 .testimonial-name {
@@ -4068,7 +4100,7 @@ body {
 }
 
 .testimonial-star-filled {
-  color: var(--ds-orange-500);
+  color: var(--ds-orange-ink);
   fill: var(--ds-orange-500);
 }
 
@@ -4410,7 +4442,7 @@ textarea.field-input {
 }
 
 .contact-success-icon {
-  color: var(--ds-orange-500);
+  color: var(--ds-orange-ink);
 }
 
 .contact-success-heading {
@@ -4527,7 +4559,7 @@ textarea.field-input {
   justify-content: center;
   background-color: var(--ds-orange-50);
   border-radius: var(--ds-radius-full);
-  color: var(--ds-orange-500);
+  color: var(--ds-orange-ink);
 }
 
 .contact-direct-label {
@@ -4548,7 +4580,7 @@ textarea.field-input {
 }
 
 .contact-direct-link:hover {
-  color: var(--ds-orange-500);
+  color: var(--ds-orange-ink);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
@@ -4575,7 +4607,7 @@ textarea.field-input {
   letter-spacing: var(--ds-tracking-wider);
   text-transform: uppercase;
   line-height: 1.4;
-  color: var(--ds-orange-500);
+  color: var(--ds-orange-ink);
 }
 
 /* ==================================================================
@@ -4676,7 +4708,7 @@ textarea.field-input {
 }
 
 .footer-link:hover {
-  color: var(--ds-orange-500);
+  color: var(--ds-orange-ink);
   text-decoration: underline;
 }
 
@@ -4706,7 +4738,7 @@ textarea.field-input {
   font-weight: 500;
   letter-spacing: var(--ds-tracking-wide);
   line-height: 1.5;
-  color: var(--ds-orange-500);
+  color: var(--ds-orange-ink);
   border: 1px solid var(--ds-orange-500);
   border-radius: var(--ds-radius-full);
 }
@@ -4797,7 +4829,7 @@ textarea.field-input {
   font-weight: 600;
   letter-spacing: var(--ds-tracking-wider);
   text-transform: uppercase;
-  color: var(--ds-orange-500);
+  color: var(--ds-orange-ink);
 }
 
 /* A sideways strip, not a wrapping grid.
@@ -4841,6 +4873,12 @@ textarea.field-input {
 
 .module-gallery-frame img {
   display: block;
+  /* Never stretch. The uncropped branch of `frameStyle` positions the image
+     absolutely at 100%/100% of the frame, which without this line squashes any
+     file whose ratio differs from the frame's — the 25% and 43% distortion the
+     audit measured. `cover` makes it crop instead, which is what a photograph
+     in a fixed frame is supposed to do. */
+  object-fit: cover;
 }
 
 /* A preset frame: the image fills it and is centre-cropped. */
@@ -4854,4 +4892,54 @@ textarea.field-input {
   line-height: var(--ds-leading-normal);
   color: var(--ds-neutral-500);
   text-wrap: pretty;
+}
+
+/* ------------------------------------------------------------------ anchors
+
+   The nav is 60px and fixed. Without this, every in-page jump lands with the
+   section heading underneath it. `scroll-margin-top` is the declarative
+   equivalent of the manual offset the old JS computed. */
+
+#hero,
+#about,
+#fundamentals,
+#materials,
+#m3-fundamental-pd,
+#process-development,
+#m5-parameter-setting,
+#defect-troubleshooting,
+#pathway,
+#why,
+#track-record,
+#testimonials,
+#contact {
+  scroll-margin-top: 76px;
+}
+
+/* ------------------------------------------------------------------ a11y chrome
+
+   One skip link, visible only while focused. The page has a nav with 2
+   landmarks but no <main>, so a keyboard user's first Tab landed in the logo
+   and there was no way to jump to the content at all. */
+
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 200;
+  padding: 10px 16px;
+  border-radius: var(--ds-radius-md);
+  background-color: var(--ds-neutral-900);
+  color: var(--ds-neutral-0);
+  font-size: var(--ds-text-body-sm);
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-200%);
+  transition: transform var(--ds-duration-fast) var(--ds-ease-out);
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+  outline: 2px solid var(--ds-yellow-500);
+  outline-offset: 2px;
 }

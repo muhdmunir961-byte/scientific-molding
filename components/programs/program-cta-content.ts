@@ -42,13 +42,40 @@ export interface ProgramCtaEntry {
   readonly headline: string;
   /** The program's own CTA body, verbatim. */
   readonly body: string;
-  /** Link text naming the programme, so five links are distinguishable. */
+  /**
+   * The programme's name as a noun ("Fundamentals"), so five links stay
+   * distinguishable. Never includes the verb "Request" — see `linkLabelFor`.
+   */
   readonly label: string;
 }
 
 /** The label for one programme, by slug. Used by the program bodies. */
 export function ctaLabelFor(slug: string): string | undefined {
   return PROGRAM_CTA_FOOTERS.find((entry) => entry.slug === slug)?.label;
+}
+
+/**
+ * The same label, phrased so it can follow the word "Request".
+ *
+ * ── Why the stored labels lost their "Request" prefix ───────────────────
+ * They used to be "Request Fundamentals", and the program body rendered
+ * `Request for {label}` — which produced "Request for Request Fundamentals" on
+ * six buttons across the page. Both shoppers of that bug blamed the copy when
+ * the fault was that one string was doing two jobs: a button that reads
+ * "Request Fundamentals" on its own, and a noun the sentence "Request for …"
+ * could complete.
+ *
+ * Resolving it by deleting the prefix at render time would mean every call site
+ * parsing prose. Instead the stored label is the NOUN, and this function adds
+ * the prefix back only for the call sites that need a standalone button. One
+ * rule, applied in one place, so the duplicate cannot come back.
+ *
+ * @param {string} slug
+ * @returns {string|undefined}
+ */
+export function linkLabelFor(slug: string): string | undefined {
+  const label = ctaLabelFor(slug);
+  return label === undefined ? undefined : `Request ${label}`;
 }
 
 /**
@@ -62,19 +89,19 @@ export const PROGRAM_CTA_FOOTERS: readonly ProgramCtaEntry[] = [
     slug: PROGRAM_A_HERO.id,
     headline: PROGRAM_A_CTA.headline,
     body: PROGRAM_A_CTA.body,
-    label: 'Request Fundamentals',
+    label: 'Fundamentals',
   },
   {
     slug: PROGRAM_B_HERO.id,
     headline: PROGRAM_B_CTA.headline,
     body: PROGRAM_B_CTA.body,
-    label: 'Request Materials',
+    label: 'Materials',
   },
   {
     slug: PROGRAM_C_HERO.id,
     headline: PROGRAM_C_CTA.headline,
     body: PROGRAM_C_CTA.body,
-    label: 'Request Process Development',
+    label: 'Process Development',
   },
   {
     slug: PROGRAM_M3_HERO.id,
@@ -86,18 +113,18 @@ export const PROGRAM_CTA_FOOTERS: readonly ProgramCtaEntry[] = [
     slug: PROGRAM_D_HERO.id,
     headline: PROGRAM_D_CTA.headline,
     body: PROGRAM_D_CTA.body,
-    label: 'Request Defect Troubleshooting',
+    label: 'Defect Troubleshooting',
   },
   {
     slug: PROGRAM_E_HERO.id,
     headline: PROGRAM_E_CTA.headline,
     body: PROGRAM_E_CTA.body,
-    label: 'Request the 7-Module Pathway',
+    label: '7-Module Pathway',
   },
   {
     slug: PROGRAM_M5_HERO.id,
     headline: PROGRAM_M5_CTA.headline,
     body: PROGRAM_M5_CTA.body,
-    label: 'Request M5 — Parameter Setting',
+    label: 'M5 — Parameter Setting',
   },
 ] as const;

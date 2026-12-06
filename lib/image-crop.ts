@@ -113,10 +113,35 @@ export function validateCrop(crop: ImageCrop, label: string): string {
 /**
  * The frame's aspect ratio, and the CSS that shows the chosen region.
  *
- * ── Why this is one function ────────────────────────────────────────────
- * The frame and the image must agree. Computing the ratio in one place and the
- * offsets in another is how a crop ends up shifted by a few percent — visible as
- * a sliver of the neighbouring message in a screenshot.
+ * ════════════════════════════════════════════════════════════════════════
+ *  WHY THIS NO LONGER OFFSETS AN OVERSIZED IMAGE
+ *
+ *  The previous version did the obvious thing: make the image `100/w` wide and
+ *  `100/h` tall and shift it by `-x/w` and `-y/h`, so the crop region lands in
+ *  the frame. It is the standard CSS crop trick and it is wrong for any image
+ *  that is not square.
+ *
+ *  Working it through: the drawn box is `(frameW / w) x (frameH / h)`, and the
+ *  frame's own ratio was set to `w / h`, so the box always comes out 1:1. A 4:3
+ *  photograph therefore had to be squashed into a square before it was shifted.
+ *  Every hand-drawn crop on a non-square file was distorted — the 25% and 43%
+ *  the audit measured on two gallery photos, at `object-fit: fill`.
+ *
+ *  Doing it exactly needs the file's intrinsic ratio, which the server does not
+ *  have: gallery JSON stores a URL, not dimensions. Rather than make every
+ *  renderer fetch an image to learn its size, the frame now uses `cover` with
+ *  `object-position` at the crop's centre. That is always distortion-free, and
+ *  the two things an operator actually means by a crop still hold:
+ *
+ *    - the SHAPE of the frame comes from the crop (`w / h`), so a tall crop
+ *      reads as a portrait frame;
+ *    - the SUBJECT stays put, because the visible window is centred on the
+ *      crop's centre rather than on the image's.
+ *
+ *  What is given up is reproducing the exact extent of a hand-drawn box. It is
+ *  the honest trade: exact extent is impossible without the intrinsic size, and
+ *  a distorted photograph is worse than a slightly different one.
+ * ════════════════════════════════════════════════════════════════════════
  *
  * @param {ImageCrop|null} crop hand-drawn crop, or null
  * @param {ImageAspect} aspect preset, used only when there is no crop
@@ -127,40 +152,40 @@ export function frameStyle(
   aspect: ImageAspect,
 ): { ratio: string; fitted: boolean; imageStyle: Record<string, string | number> } {
   const region = crop ?? FULL_CROP;
+
   const width = region.w > 0 ? region.w : 1;
   const height = region.h > 0 ? region.h : 1;
 
   /*
-   * A hand-drawn crop wins over the preset: the operator has already said
-   * exactly what they want shown, and a preset that clipped more of it would
-   * silently undo that work.
+   * A hand-drawn crop sets the shape; otherwise the preset does, and `auto`
+   * falls back to the 4:3 the session photographs are shot in. `auto` used to
+   * mean "the file's own shape", which produced a ragged row and, once the
+   * image was forced into a square frame, a stretched one.
    */
-  const forced = crop === null && aspect !== 'auto' ? ASPECT_RATIOS[aspect] : null;
+  const ratio =
+    crop !== null
+      ? `${width} / ${height}`
+      : `${aspect === 'auto' ? ASPECT_RATIOS.landscape : ASPECT_RATIOS[aspect]}`;
 
-  if (forced !== null) {
-    return {
-      ratio: `${forced}`,
-      fitted: true,
-      imageStyle: {
-        position: 'absolute',
-        inset: 0,
-        width: '100%',
-        height: '100%',
-        objectFit: 'cover',
-      },
-    };
-  }
+  /* The window's focus, as a percentage — where `object-position` wants it. */
+  const focusX = Math.min(100, Math.max(0, (region.x + width / 2) * 100));
+  const focusY = Math.min(100, Math.max(0, (region.y + height / 2) * 100));
 
   return {
-    ratio: `${width} / ${height}`,
-    fitted: false,
+    ratio,
+    /*
+     * Always "fitted": the image now always fills a frame of a known shape and
+     * is cropped by `cover`. The flag is kept because the renderers and the CSS
+     * still branch on it, and it is now always true — one shape of frame.
+     */
+    fitted: true,
     imageStyle: {
       position: 'absolute',
-      width: `${100 / width}%`,
-      height: `${100 / height}%`,
-      left: `${(-region.x * 100) / width}%`,
-      top: `${(-region.y * 100) / height}%`,
-      maxWidth: 'none',
+      inset: 0,
+      width: '100%',
+      height: '100%',
+      objectFit: 'cover',
+      objectPosition: `${focusX.toFixed(2)}% ${focusY.toFixed(2)}%`,
     },
   };
 }

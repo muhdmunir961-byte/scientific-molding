@@ -15,6 +15,7 @@
 
 import lessonsRaw from '@/content/portal/lessons.json';
 import videosRaw from '@/content/portal/videos.json';
+import { EMPTY_VIDEO, type LessonVideo } from './videos';
 
 export type LessonType = 'reading' | 'video' | 'practical';
 
@@ -30,6 +31,9 @@ export interface Lesson {
   type: LessonType;
   summary: string;
   videoId: string;
+  /** The frame and trim, when a video is attached. Optional: the authored
+   *  JSON has no video, so a lesson literally may not have one. */
+  video?: LessonVideo;
   sections: LessonSection[];
   keyPoints: string[];
   task: { title: string; detail: string };
@@ -46,11 +50,26 @@ interface LessonsFile {
 }
 
 interface VideosFile {
-  videos: Record<string, string>;
+  videos: Record<string, string | LessonVideo>;
 }
 
-const FILE = lessonsRaw as LessonsFile;
+const FILE = lessonsRaw as unknown as LessonsFile;
 const VIDEOS = (videosRaw as VideosFile).videos ?? {};
+
+/**
+ * Normalise a stored video entry.
+ *
+ * `videos.json` started as `key -> id` and now carries the frame as well. Both
+ * shapes are read, so a lesson attached before the frame existed keeps playing
+ * instead of losing its video on the next deploy.
+ * @param {string|LessonVideo|undefined} entry
+ * @returns {LessonVideo}
+ */
+function videoFor(entry: string | LessonVideo | undefined): LessonVideo {
+  if (typeof entry === 'string') return { ...EMPTY_VIDEO, id: entry };
+  if (!entry || typeof entry !== 'object') return { ...EMPTY_VIDEO };
+  return { ...EMPTY_VIDEO, ...entry };
+}
 
 /**
  * Curriculum for one module, with any admin-set video id applied.
@@ -66,7 +85,8 @@ export function curriculumFor(slug: string): ModuleCurriculum | null {
     ...found,
     lessons: found.lessons.map((lesson) => ({
       ...lesson,
-      videoId: VIDEOS[`${slug}/${lesson.slug}`] ?? lesson.videoId ?? '',
+      videoId: videoFor(VIDEOS[`${slug}/${lesson.slug}`]).id || lesson.videoId || '',
+      video: videoFor(VIDEOS[`${slug}/${lesson.slug}`]),
     })),
   };
 }

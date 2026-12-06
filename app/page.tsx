@@ -104,11 +104,28 @@ export default function HomePage() {
 
   return (
     <>
+      {/*
+        * The skip link, and the `<main>` it targets.
+        *
+        * ── Why both, together ─────────────────────────────────────────────
+        * A skip link that points at an element which is not a landmark is a
+        * link to nowhere: the browser moves focus but a screen reader still
+        * has no "main content" region to jump to. The audit found zero `<main>`
+        * elements and no skip link, so a keyboard user's first Tab landed in
+        * the logo and the only way down 28,000px was the Tab key, 300 times.
+        *
+        * The nav sits OUTSIDE `<main>` so the landmark means what it says; the
+        * footer is outside it for the same reason.
+        */}
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
       <EntranceLoader>
         <Hero />
       </EntranceLoader>
       <Banner content={banner} />
       <NavChrome />
+      <main id="main" tabIndex={-1}>
       <About />
       <ProgramFundamentals />
       <ProgramMaterials />
@@ -121,6 +138,7 @@ export default function HomePage() {
       <TrackRecord />
       <Testimonials />
       <Contact />
+      </main>
       <Footer />
     </>
   );

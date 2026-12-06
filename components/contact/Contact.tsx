@@ -121,11 +121,41 @@ export default function Contact() {
       }
     };
 
+    /*
+     * ── Why the scroll is done by hand ───────────────────────────────────
+     * The CTA links are `#contact?program=<slug>`. A browser resolves a
+     * fragment by looking for an element with that exact id, and there is no
+     * element called `contact?program=fundamentals` — so the URL changed, the
+     * checkbox ticked, and the page did not move. Measured: click landed at
+     * y=4836 with §5.6 still 21,553px below.
+     *
+     * Two cases, and both need this:
+     *   - a click on the CTA while already on the page fires `hashchange`;
+     *   - arriving from another route with the hash already set fires nothing,
+     *     so it is called once on mount too.
+     *
+     * `scrollIntoView` rather than `location.hash = …` because the id is not
+     * the hash, and `behavior: 'smooth'` degrades to an instant jump under
+     * `prefers-reduced-motion` in the browsers this ships to. The section is
+     * read from the DOM, not from `document.getElementById(hash)`.
+     */
+    const goToForm = () => {
+      const section = document.getElementById('contact');
+      if (!section) return;
+      const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      section.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    };
+
+    const onHashChange = () => {
+      read();
+      if (window.location.hash.startsWith('#contact')) goToForm();
+    };
+
     read();
-    // The hash changes on an in-page navigation to the CTA link, which does not
-    // remount this component.
-    window.addEventListener('hashchange', read);
-    return () => window.removeEventListener('hashchange', read);
+    if (window.location.hash.startsWith('#contact')) goToForm();
+
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
 
   /**

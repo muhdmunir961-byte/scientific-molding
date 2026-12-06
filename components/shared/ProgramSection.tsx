@@ -569,7 +569,7 @@ export default function ProgramSection({
               href={`#contact?program=${cta.programSlug}`}
               className="program-request-button"
             >
-              Request for {cta.label}
+              {`Request ${cta.label}`}
             </a>
           )}
 

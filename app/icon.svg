@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Scientific Molding Training Series">
+  <!-- The mark is the four plastic conditions as one column: material, mould,
+       machine, process. Four bars, descending weight, in the brand orange on
+       the off-white the site uses. A wordmark would be illegible at 16px. -->
+  <rect width="64" height="64" rx="14" fill="#FDFBF7"/>
+  <rect x="14" y="16" width="36" height="6" rx="3" fill="#B8420F"/>
+  <rect x="14" y="27" width="28" height="6" rx="3" fill="#E8631C"/>
+  <rect x="14" y="38" width="20" height="6" rx="3" fill="#E8631C"/>
+  <rect x="14" y="49" width="12" height="4" rx="2" fill="#FFC93C"/>
+</svg>

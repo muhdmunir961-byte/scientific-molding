@@ -628,7 +628,17 @@ function FeedbackScreenshot({
    * exactly what they want shown, and a preset that clipped more of it would
    * silently undo that work.
    */
-  const forced = image.crop === null && image.aspect !== 'auto' ? ASPECT_RATIOS[image.aspect] : null;
+  /*
+   * One shape for every card, even with no crop and no preset.
+   *
+   * `auto` used to leave the frame at the screenshot's own ratio, so five
+   * testimonial captures produced a row of mismatched rectangles and, before
+   * the fix, a stretched one. A testimonial is a set; a set shares a shape.
+   */
+  const forced =
+    image.crop === null
+      ? ASPECT_RATIOS[image.aspect === 'auto' ? 'square' : image.aspect]
+      : null;
 
   const frame = (
     <div

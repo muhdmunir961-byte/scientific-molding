@@ -17,7 +17,7 @@
 import ScrollReveal from '../about/ScrollReveal';
 import ProgramHero from './ProgramHero';
 import LevelBadge from './LevelBadge';
-import { ctaLabelFor } from './program-cta-content';
+import { linkLabelFor } from './program-cta-content';
 import { withOverrides } from '@/lib/admin/overrides';
 import {
   PROGRAM_E_CTA as PROGRAM_E_CTA_RAW,
@@ -225,7 +225,7 @@ function ClosingCta() {
           href={`#contact?program=${PROGRAM_E_CTA.programSlug}`}
           className="program-request-button"
         >
-          Request for {ctaLabelFor(PROGRAM_E_HERO.id)?.replace('Request the ', '')}
+          {linkLabelFor(PROGRAM_E_HERO.id) ?? 'Request the 7-Module Pathway'}
         </a>
 
         <a href="#why" className="program-why-link">

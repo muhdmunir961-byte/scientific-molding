@@ -29,10 +29,73 @@ const inter = Inter({
   variable: '--font-inter',
 });
 
+/**
+ * Site metadata.
+ *
+ * ── What was missing, and why it mattered ───────────────────────────────
+ * The page shipped a title and a description and nothing else: no canonical, no
+ * Open Graph, no Twitter card, no structured data, no `metadataBase`. Every
+ * share of the link on WhatsApp or LinkedIn — which is how a Malaysian training
+ * provider is actually shared — rendered as a bare grey row with no image,
+ * while the page itself carries fifteen photographs.
+ *
+ * `metadataBase` is the piece that made the rest impossible to add correctly:
+ * relative image paths need an absolute origin, and without it Next.js warns
+ * and emits an unusable relative URL.
+ */
 export const metadata: Metadata = {
-  title: 'Scientific Molding Training Series',
+  metadataBase: new URL('https://scientificmoldings.com'),
+  title: {
+    default: 'Scientific Molding Training Series',
+    template: '%s | Scientific Molding Training Series',
+  },
   description:
     '7 structured modules. One stronger moulding organisation. Build capability, improve consistency, strengthen technical decision-making.',
+  applicationName: 'Scientific Molding Training Series',
+  alternates: { canonical: '/' },
+  openGraph: {
+    type: 'website',
+    url: '/',
+    siteName: 'Scientific Molding Training Series',
+    title: 'Scientific Molding Training Series',
+    description:
+      'A seven-module injection moulding programme built on the four plastic conditions: material, mould, machine and process. HRDC claimable.',
+    locale: 'en_MY',
+    /*
+     * The absolute R2 URL, not `/images/hero.jpg`.
+     *
+     * There is no `public/` directory in this project — every photograph lives
+     * in Cloudflare R2 behind `assets.scientificmoldings.com`. A root-relative
+     * path would have been resolved against the site origin and 404'd, which
+     * for an Open Graph image means no preview at all: the platform does not
+     * fall back, it just renders a bare link.
+     */
+    images: [
+      {
+        url: 'https://assets.scientificmoldings.com/images/hero.jpg',
+        width: 1080,
+        height: 810,
+        alt: 'Technician reviewing process parameters on an injection moulding machine',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Scientific Molding Training Series',
+    description:
+      'A seven-module injection moulding programme built on the four plastic conditions.',
+    images: ['https://assets.scientificmoldings.com/images/hero.jpg'],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, 'max-image-preview': 'large' },
+  },
+  /*
+   * Icons are file-based: `app/icon.svg` is picked up by the framework and
+   * emitted as both the favicon and the touch icon. Declaring paths here for
+   * files that do not exist would have produced two more 404s.
+   */
 };
 
 /**
@@ -89,7 +152,57 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="antialiased">{children}</body>
+      <body className="antialiased">
+        {/*
+          * Structured data for the course itself.
+          *
+          * This is the machine-readable version of what the page says: a
+          * provider, a course, and its modules. It is what lets Google show the
+          * programme rather than only the homepage, and it costs one script tag
+          * because every string here is already the page's own copy.
+          *
+          * `Course` rather than `Product`: nothing is sold on this page, the
+          * action is a proposal request. Writing it as a product would be a
+          * structured-data claim the site cannot honour.
+          */}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              '@context': 'https://schema.org',
+              '@type': 'EducationalOrganization',
+              name: 'Scientific Molding Training Series',
+              url: 'https://scientificmoldings.com',
+              description:
+                'Injection moulding training built on the four plastic conditions: material, mould, machine and process.',
+              areaServed: 'MY',
+              founder: {
+                '@type': 'Person',
+                name: 'Ts. Mohd Hafiedzzul Bin Malek Riduan',
+              },
+              telephone: '+60124885247',
+              email: 'hafiedzzul@gmail.com',
+              hasOfferCatalog: {
+                '@type': 'OfferCatalog',
+                name: 'Scientific Moulding programmes',
+                itemListElement: [
+                  'Scientific Moulding Fundamentals',
+                  'Processability of Thermoplastics',
+                  'Fundamental of Scientific Moulding: Process Development',
+                  'Scientific Moulding Process Development',
+                  'Systematic Parameter Setting',
+                  'Defect Troubleshooting',
+                  'Process Portability',
+                ].map((name) => ({
+                  '@type': 'Offer',
+                  itemOffered: { '@type': 'Course', name, provider: { '@type': 'EducationalOrganization', name: 'Scientific Molding Training Series' } },
+                })),
+              },
+            }),
+          }}
+        />
+        {children}
+      </body>
     </html>
   );
 }

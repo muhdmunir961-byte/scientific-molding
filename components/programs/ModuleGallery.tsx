@@ -19,11 +19,21 @@
  *  structured and how someone choosing a programme wants to see it. Flattening
  *  them into one list would lose the grouping the panel is built around.
  *
- *  ── Why a figure per photo, not an `ImageSlot` ──────────────────────────
- *  `ImageSlot` reserves a fixed aspect ratio from declared dimensions, which is
- *  right for the hero and the portrait — their layout depends on the ratio being
- *  stable before the file arrives. Gallery photos come from an operator's camera
- *  at unknown dimensions, so the frame adapts to each file instead.
+ *  ── Why every frame is the same 4:3, and why nothing is stretched ───────
+ *  The frame used to take its ratio from each file (`auto`), which produced a
+ *  row of mismatched tiles: a 4:3 camera photo next to a 16:9 screenshot. And
+ *  because the image was positioned absolutely with `width/height: 100%` and no
+ *  `object-fit`, `auto` also STRETCHED it — measured at 25% and 43% distortion
+ *  on two real module photos.
+ *
+ *  Two rules now, and they are separate:
+ *    - the frame is uniform (a 4:3 landscape by default), so a row lines up;
+ *    - the image is `object-fit: cover`, so it is cropped, never stretched.
+ *
+ *  A hand-drawn crop still wins: `frameStyle` returns the crop's own ratio and
+ *  an offset oversized image, which is the whole point of the crop editor. What
+ *  changed is only the no-crop default, which is now a real frame rather than
+ *  "whatever shape the file is, squashed into a square".
  * ════════════════════════════════════════════════════════════════════════
  */
 
@@ -72,7 +82,13 @@ export default function ModuleGallery({ moduleSlug, moduleTitle }: ModuleGallery
             */}
           <ul className="module-gallery-strip">
             {category.images.map((image) => {
-              const frame = frameStyle(image.crop ?? null, image.aspect ?? 'auto');
+              /*
+               * `landscape` rather than `auto`: a gallery is a set, and a set
+               * with per-file shapes does not line up. 4:3 is the shape the
+               * session photographs are shot in.
+               */
+              const aspect = image.aspect && image.aspect !== 'auto' ? image.aspect : 'landscape';
+              const frame = frameStyle(image.crop ?? null, aspect);
 
               return (
                 <li className="module-gallery-slide" key={image.key}>

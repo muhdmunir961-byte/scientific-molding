@@ -1164,11 +1164,25 @@
 
 .lesson-video {
   position: relative;
+  /* The aspect is set inline from the trainer's chosen shape. 16:9 is the
+     fallback for a browser that ignores the inline value. */
   aspect-ratio: 16 / 9;
   border-radius: 14px;
   overflow: hidden;
   background: #1c1917;
   margin-bottom: 28px;
+  /* A vertical or square frame at full column width would be taller than the
+     viewport. Capping the height keeps it watchable and centres it. */
+  max-height: min(72vh, 620px);
+  margin-inline: auto;
+  width: fit-content;
+  min-width: min(100%, 420px);
+}
+
+.lesson-video[data-shape='16:9'],
+.lesson-video[data-shape='4:3'] {
+  width: 100%;
+  min-width: 0;
 }
 
 .lesson-video iframe {
