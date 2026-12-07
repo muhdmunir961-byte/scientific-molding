@@ -1635,6 +1635,13 @@
   font-size: 11px;
 }
 
+.key-hint {
+  margin: 6px 0 0;
+  font-size: 9.5px;
+  line-height: 1.45;
+  color: var(--portal-muted);
+}
+
 .key-add,
 .key-reset {
   width: 100%;
@@ -2265,6 +2272,10 @@
   border-bottom: 1px solid var(--portal-line);
   font-variant-numeric: tabular-nums;
   vertical-align: top;
+  /* A cell may hold a sentence ("Thin wall, long flow, engineering plastics").
+     Without this it refuses to wrap in a narrow column and pushes the table
+     wider than the page. */
+  overflow-wrap: anywhere;
 }
 
 .calc-table th {

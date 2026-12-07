@@ -461,13 +461,20 @@ export default function ClampCalculator() {
               value={Math.round(input.safetyMargin * 100)}
               onChange={(value) => patch({ safetyMargin: Math.max(0, value ?? 0) / 100 })}
             />
+            {/*
+              * Both of these are editable *ranges*, not overrides dressed up as
+              * inputs. The class supplies the default (4.5 ton/in² for Medium),
+              * and typing here replaces it for this sheet only — a plant whose
+              * validated factor is 5.2 should not have to argue with a fixed
+              * band, and the sheet must show what was actually used.
+              */}
             <Row
               id="factor-override"
-              label="Factor override"
+              label="Factor"
               unit="ton/in²"
               step={0.1}
               value={input.factorOverride}
-              placeholder={`${difficultyClass(input.difficulty).factor}`}
+              placeholder={`${difficultyClass(input.difficulty).factor} auto`}
               onChange={(value) => patch({ factorOverride: value })}
             />
             <Row
@@ -475,9 +482,14 @@ export default function ClampCalculator() {
               label="Cavity pressure"
               unit="bar"
               value={input.pressureOverride}
-              placeholder="measured"
+              placeholder={`${Math.round(difficultyClass(input.difficulty).pressureBar)} auto`}
               onChange={(value) => patch({ pressureOverride: value })}
             />
+
+            <p className="key-hint">
+              Leave blank to use the class. Type a number to use yours — the sheet
+              prints whichever it used.
+            </p>
 
             <button
               type="button"
