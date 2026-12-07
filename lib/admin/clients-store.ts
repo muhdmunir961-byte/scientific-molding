@@ -127,6 +127,20 @@ export async function saveClients(clients: readonly ClientRecord[]): Promise<Sav
       throw new Error(`GitHub commit failed (${response.status}). ${detail.slice(0, 200)}`);
     }
 
+    /*
+     * Write the file here as well as committing it.
+     *
+     * The panel READS this file from the running container, and a commit only
+     * changes the repository. Without this line a save looked like it had been
+     * undone: the PUT returned ok, the operator hit refresh, and the old list
+     * came back because the container's copy was never touched. The next deploy
+     * replaces the file with the identical committed content, so writing it
+     * twice is harmless — and it is the difference between "saved" and "did not
+     * save" in the only view the operator has.
+     */
+    await mkdir(CONTENT_ROOT, { recursive: true });
+    await writeFile(join(CONTENT_ROOT, 'clients.json'), source, 'utf8');
+
     return {
       storage: 'git',
       commit: ((await response.json()) as { commit?: { sha?: string } }).commit?.sha ?? '',
