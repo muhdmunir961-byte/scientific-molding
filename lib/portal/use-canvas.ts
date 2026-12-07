@@ -8,9 +8,17 @@
  * Adding React to it would make the one file that can be checked in isolation
  * depend on a renderer. So the drawing stays pure and the plumbing lives here.
  *
- * The width is read from the parent box and the canvas is never told its own
- * width in CSS — that mistake caused a resize loop in an earlier revision where
- * the canvas grew the parent that it was measuring.
+ * The width is read from the canvas's own box and the canvas is never told its
+ * own width in CSS — that mistake caused a resize loop in an earlier revision
+ * where the canvas grew the parent that it was measuring.
+ *
+ * ── Why `canvas.clientWidth` and not the parent's ───────────────────────
+ * The parent is `.sheet-chart`, which has 10px of horizontal padding. Reading
+ * `parentElement.clientWidth` therefore reports the content box PLUS the
+ * padding — 331px for a 311px canvas — and every chart drew 20px wider than the
+ * paper it was printed on. The symptom was subtle and real: tick labels and
+ * legend keys ran past the right edge of their panel, and on A4 the last tick
+ * sat outside the card. The canvas knows its own width; ask it.
  *
  * ── Why the height may be a function of the width ───────────────────────
  * A wrapped legend needs more room on a narrow sheet than on a wide one. The
@@ -38,7 +46,7 @@ export function useCanvas(
   const paint = useCallback(() => {
     const canvas = ref.current;
     if (!canvas) return;
-    const width = canvas.parentElement?.clientWidth ?? 0;
+    const width = canvas.clientWidth || canvas.parentElement?.clientWidth || 0;
     if (width <= 0) return;
 
     /*
@@ -56,7 +64,9 @@ export function useCanvas(
   useEffect(() => {
     paint();
     const observer = new ResizeObserver(paint);
-    const parent = ref.current?.parentElement;
+    const node = ref.current;
+    if (node) observer.observe(node);
+    const parent = node?.parentElement;
     if (parent) observer.observe(parent);
     return () => observer.disconnect();
   }, [paint]);
