@@ -33,7 +33,6 @@ import {
   calculateClampForce,
   defaultInput,
   difficultyClass,
-  DIFFICULTY_CLASSES,
   emptyPart,
   forceCurve,
   loadMachines,
@@ -43,14 +42,19 @@ import {
   type PartInput,
 } from '@/lib/portal/clamp';
 import {
+  areaStackHeight,
+  compareHeight,
+  curveHeight,
   drawAreaStack,
   drawForceCurve,
   drawMachineLadder,
   drawMethodComparison,
+  ladderHeight,
 } from '@/lib/portal/clamp-chart';
 import { useCanvas } from '@/lib/portal/use-canvas';
 import BrandMark from '@/components/shared/BrandMark';
 
+import DifficultyPicker from './DifficultyPicker';
 import PhotoAttachments, { type SheetPhoto } from './PhotoAttachments';
 
 const MACHINES = loadMachines();
@@ -163,6 +167,15 @@ export default function ClampCalculator() {
    * document rather than a submission, so there is nothing to store.
    */
   const [photos, setPhotos] = useState<readonly SheetPhoto[]>([]);
+  /*
+   * The x axis of the force curve, in cm². `null` means "follow the part":
+   * 2.2× the current projected area, which is the window that shows the next
+   * press size without the interesting part being squashed into the left fifth
+   * of the chart. Once the engineer types a value it is theirs and stops
+   * following, because a range that jumps while you are reading it is worse
+   * than a range that is wrong.
+   */
+  const [rangeOverride, setRangeOverride] = useState<number | null>(null);
 
   const result = useMemo(() => calculateClampForce(input, MACHINES), [input]);
   const verdict = methodVerdict(result);
@@ -179,6 +192,25 @@ export default function ClampCalculator() {
   const capacities = MACHINES.filter((machine) => machine.active).map((machine) => machine.shortTon);
 
   /* ---- charts ------------------------------------------------------- */
+  /* The slices are derived once so the stack chart can measure its own legend. */
+  const slices = useMemo(
+    () => [
+      { label: 'Parts', value: result.partsAreaCm2, colour: '#c24d10' },
+      { label: 'Runners', value: result.runnerAreaCm2, colour: '#e8631c' },
+      { label: 'Sprue', value: Math.max(0, input.sprueAreaCm2), colour: '#ffc93c' },
+      { label: 'Other', value: Math.max(0, input.otherAreaCm2), colour: '#8a8377' },
+    ],
+    [result.partsAreaCm2, result.runnerAreaCm2, input.sprueAreaCm2, input.otherAreaCm2],
+  );
+
+  /* The window the curve is drawn over. Always at least big enough to hold
+     the part itself, so a typed range smaller than the part does not hide it. */
+  const curveRange = Math.max(
+    rangeOverride ?? Math.max(result.totalAreaCm2 * 2.2, 100),
+    result.totalAreaCm2 * 1.05,
+    1,
+  );
+
   const ladder = useCanvas(
     (ctx, width, height) =>
       drawMachineLadder(ctx, {
@@ -188,7 +220,7 @@ export default function ClampCalculator() {
         width,
         height,
       }),
-    74,
+    ladderHeight(),
   );
 
   const compare = useCanvas(
@@ -199,34 +231,32 @@ export default function ClampCalculator() {
         width,
         height,
       }),
-    74,
+    compareHeight(),
   );
 
-  const stack = useCanvas(
-    (ctx, width, height) =>
-      drawAreaStack(ctx, {
-        slices: [
-          { label: 'Parts', value: result.partsAreaCm2, colour: '#c24d10' },
-          { label: 'Runners', value: result.runnerAreaCm2, colour: '#e8631c' },
-          { label: 'Sprue', value: Math.max(0, input.sprueAreaCm2), colour: '#ffc93c' },
-          { label: 'Other', value: Math.max(0, input.otherAreaCm2), colour: '#8a8377' },
-        ],
-        width,
-        height,
-      }),
-    56,
-  );
+  /*
+   * The stack measures its own legend. A 1×1 scratch context is enough to
+   * measure text: `measureText` does not care about the canvas size, and this
+   * keeps the height honest before the real canvas exists.
+   */
+  const stack = useCanvas((ctx, width, height) =>
+    drawAreaStack(ctx, { slices, width, height }), (width) => {
+    const scratch = document.createElement('canvas').getContext('2d');
+    if (!scratch) return 60;
+    return areaStackHeight(scratch, slices, width);
+  });
 
   const curve = useCanvas(
     (ctx, width, height) =>
       drawForceCurve(ctx, {
-        points: forceCurve(result, Math.max(result.totalAreaCm2 * 2.2, 100)),
+        points: forceCurve(result, curveRange),
         marker: { areaCm2: result.totalAreaCm2, shortTon: result.requirementShortTon },
         capacities,
+        rangeCm2: curveRange,
         width,
         height,
       }),
-    168,
+    curveHeight(),
   );
 
   const print = useCallback(() => window.print(), []);
@@ -407,20 +437,20 @@ export default function ClampCalculator() {
 
             {/* ---- difficulty ------------------------------------------ */}
             <div className="key-divider">Difficulty</div>
-            <div className="key-select">
-              <label htmlFor="difficulty">Class</label>
-              <select
-                id="difficulty"
-                value={input.difficulty}
-                onChange={(event) => patch({ difficulty: event.target.value })}
-              >
-                {DIFFICULTY_CLASSES.map((entry) => (
-                  <option key={entry.label} value={entry.label}>
-                    {entry.label} — {entry.factor} ton/in²
-                  </option>
-                ))}
-              </select>
-            </div>
+            {/*
+              * Our own list, not a `<select>`.
+              *
+              * A native select popup is drawn by the operating system: grey and
+              * full-screen on Android, a blue-ripple sheet, a translucent menu on
+              * macOS. In the middle of a branded sheet it reads as somebody
+              * else's form. It also cannot show why each class exists — the two
+              * columns below (factor and the kind of part) are the whole reason
+              * to choose one.
+              */}
+            <DifficultyPicker
+              value={input.difficulty}
+              onChange={(next) => patch({ difficulty: next })}
+            />
 
             {/* ---- assumptions ---------------------------------------- */}
             <div className="key-divider">Assumptions</div>
@@ -539,6 +569,13 @@ export default function ClampCalculator() {
           <div className="sheet-section">
             <h3>Inputs</h3>
             <table className="sheet-table">
+              <thead>
+                <tr>
+                  <th scope="col">Item</th>
+                  <th scope="col">Basis</th>
+                  <th scope="col" className="num">Area</th>
+                </tr>
+              </thead>
               <tbody>
                 {input.parts.map((part, index) => (
                   <tr key={index}>
@@ -581,6 +618,13 @@ export default function ClampCalculator() {
           <div className="sheet-section">
             <h3>Calculation</h3>
             <table className="sheet-table">
+              <thead>
+                <tr>
+                  <th scope="col">Step</th>
+                  <th scope="col">Basis</th>
+                  <th scope="col" className="num">Value</th>
+                </tr>
+              </thead>
               <tbody>
                 <tr>
                   <th>Difficulty class</th>
@@ -618,7 +662,7 @@ export default function ClampCalculator() {
 
           <PhotoAttachments photos={photos} onChange={setPhotos} />
 
-          <div className="sheet-section sheet-charts">
+            <div className="sheet-section sheet-charts">
             <div className="sheet-chart">
               <h4>Press selection</h4>
               <canvas ref={ladder} role="img" aria-label={`Requirement ${Math.ceil(result.requirementShortTon)} short ton; press ${chosen?.shortTon ?? 'none'}.`} />
@@ -632,7 +676,33 @@ export default function ClampCalculator() {
               <canvas ref={stack} role="img" aria-label={`Parts ${result.partsAreaCm2.toFixed(1)} cm²; runners ${result.runnerAreaCm2.toFixed(1)} cm².`} />
             </div>
             <div className="sheet-chart sheet-chart-wide">
-              <h4>Requirement against projected area</h4>
+              <div className="sheet-chart-head">
+                <h4>Requirement against projected area</h4>
+                {/**
+                  * The x range is a field because the question "where does the
+                  * next press start" only has an answer if you can look further
+                  * than twice this part. Typing a number pins it; emptying the
+                  * field returns it to following the part, which is the useful
+                  * default and never hides the current marker.
+                  */}
+                <label className="sheet-range no-print">
+                  <span>range</span>
+                  <input
+                    type="number"
+                    inputMode="numeric"
+                    min={1}
+                    step={50}
+                    value={rangeOverride === null ? '' : Math.round(rangeOverride)}
+                    placeholder={`${Math.round(Math.max(result.totalAreaCm2 * 2.2, 100))}`}
+                    aria-label="Chart range in square centimetres"
+                    onChange={(event) => {
+                      const raw = event.target.value;
+                      setRangeOverride(raw === '' ? null : Math.max(1, Number(raw)));
+                    }}
+                  />
+                  <span>cm²</span>
+                </label>
+              </div>
               <canvas ref={curve} role="img" aria-label="Clamp requirement rising with projected area." />
             </div>
           </div>
@@ -663,6 +733,24 @@ export default function ClampCalculator() {
             Model and training material: <strong>Ts. Mohd Hafiedzzul Bin Malek Riduan</strong>
             {' · '}Scientific Molding Training Series
           </p>
+
+          {/*
+            * The closing block. It prints as the last line of the document, so
+            * the sheet says what it is and who issued it even when only page
+            * two survives a photocopier — which is why the credit is repeated
+            * here rather than only at the top.
+            */}
+          <footer className="sheet-foot">
+            <span className="sheet-foot-mark">
+              <BrandMark size={16} />
+              Scientific Molding Training Series
+            </span>
+            <span className="sheet-foot-meta">
+              Clamp force calculation · {job.part || 'no job number'} ·{' '}
+              {job.machine || new Date().toISOString().slice(0, 10)}
+            </span>
+            <span className="sheet-foot-line" aria-hidden="true" />
+          </footer>
         </section>
       </div>
 

@@ -1474,8 +1474,7 @@
 
 /* one quantity per row, label left, field right — the calculator idiom */
 
-.key-row,
-.key-select {
+.key-row {
   display: grid;
   grid-template-columns: 1fr 116px;
   align-items: center;
@@ -1483,8 +1482,20 @@
   padding: 3px 0;
 }
 
-.key-row label,
-.key-select label {
+/* The class picker is its own row shape: a full-width control under its label,
+   because the trigger carries two lines of text (class name and its factor). */
+.key-row-select {
+  grid-template-columns: 1fr;
+  gap: 4px;
+  align-items: stretch;
+}
+
+.key-row-label {
+  font-size: 11.5px;
+  color: var(--portal-muted);
+}
+
+.key-row label {
   font-size: 11.5px;
   color: var(--portal-muted);
   cursor: pointer;
@@ -1496,8 +1507,7 @@
   align-items: center;
 }
 
-.key-field input,
-.key-select select {
+.key-field input {
   width: 100%;
   padding: 6px 8px;
   padding-right: 30px;
@@ -1511,13 +1521,7 @@
   color: var(--portal-ink);
 }
 
-.key-select select {
-  padding-right: 8px;
-  text-align: left;
-}
-
-.key-field input:focus,
-.key-select select:focus {
+.key-field input:focus {
   outline: none;
   border-color: var(--portal-orange);
   background: #fff;
@@ -1859,6 +1863,21 @@
   font-weight: 600;
 }
 
+.sheet-table thead th {
+  padding: 0 8px 4px 0;
+  border-bottom: 1px solid #2b2723;
+  font-size: 7.5pt;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--portal-muted);
+  width: auto;
+}
+
+.sheet-table thead th.num {
+  text-align: right;
+}
+
 .sheet-total th,
 .sheet-total td {
   border-bottom: 0;
@@ -1892,9 +1911,82 @@
   font-weight: 600;
 }
 
+.sheet-chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.sheet-chart-head h4 {
+  margin: 0;
+}
+
+/* The chart range field. Deliberately small and quiet: it is an adjustment to a
+   chart, not a quantity in the calculation, so it must not look like one of the
+   inputs on the left. */
+.sheet-range {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--portal-muted);
+}
+
+.sheet-range input {
+  width: 58px;
+  padding: 2px 4px;
+  border: 1px solid #e6e0d6;
+  border-radius: 5px;
+  background: #fff;
+  font: inherit;
+  font-size: 10px;
+  letter-spacing: 0;
+  text-transform: none;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: #2b2723;
+}
+
+.sheet-range input:focus {
+  outline: none;
+  border-color: var(--portal-orange);
+  box-shadow: 0 0 0 2px rgba(194, 77, 16, 0.12);
+}
+
 .sheet-chart canvas {
   width: 100%;
   display: block;
+}
+
+/* The closing block of the document. Hidden on screen — the sheet already has
+   a brand block at the top and repeating it directly underneath is noise — and
+   shown when printing, where a second page needs to be identifiable. */
+.sheet-foot {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
+  padding-top: 10px;
+  border-top: 1px solid var(--portal-line);
+  font-size: 8pt;
+  color: var(--portal-muted);
+}
+
+.sheet-foot-mark {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: #2b2723;
+}
+
+.sheet-foot-meta {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
 }
 
 .sheet-sign {
@@ -1954,9 +2046,21 @@
    screenshot" — it is the only thing on the page. */
 
 @media print {
+  /*
+   * ── The page ────────────────────────────────────────────────────────
+   * A4 portrait with a 14mm margin and no browser header or footer. The
+   * margins are ours because a browser's default footer prints the URL and the
+   * date from the machine — "https://scientificmoldings.com/portal/tools/…"
+   * across the bottom of a customer report is the single clearest sign that a
+   * document was printed from a web page rather than issued.
+   *
+   * The practice cannot remove the browser's own furniture by CSS alone (the
+   * user can still switch headers on), but it can print a footer of its own
+   * inside the content box, which is what the `.sheet-foot` rule below does.
+   */
   @page {
-    margin: 12mm;
     size: A4 portrait;
+    margin: 14mm 13mm 16mm;
   }
 
   .portal-header,
@@ -1971,12 +2075,20 @@
   .portal-section,
   .portal-progress,
   .site-footer,
-  .announce-banner {
+  .announce-banner,
+  .no-print,
+  .crop-backdrop {
     display: none !important;
   }
 
+  html,
   body {
     background: #fff !important;
+    /* Print the palette we chose. Without this the dark display band and the
+       orange numbers are washed to grey by the printer's ink-saving default,
+       which is the difference between a sheet and a photocopy of a sheet. */
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 
   .portal-shell,
@@ -1995,20 +2107,96 @@
     box-shadow: none;
     padding: 0;
     border-radius: 0;
+    /* No `break-inside: avoid` here: the sheet must be allowed to flow onto a
+       second page. Forbidding the break is what forces a single over-long page
+       or a blank first page. Sections protect themselves instead. */
+    font-size: 10pt;
+  }
+
+  /* Tables and charts never split across a page boundary. */
+  .sheet-section,
+  .sheet-chart,
+  .sheet-photos-block,
+  .sheet-hero,
+  .sheet-verdict,
+  .sheet-sign,
+  .sheet-note,
+  .sheet-credit {
     break-inside: avoid;
   }
 
-  .sheet-chart,
-  .sheet-section {
-    break-inside: avoid;
+  .sheet-head {
+    break-after: avoid;
+  }
+
+  .sheet-table {
+    /* Fixed layout so a long basis string cannot squeeze the numbers column off
+       the sheet; the widths below are proportions of the content box. */
+    table-layout: fixed;
+    font-size: 9pt;
+  }
+
+  .sheet-table col,
+  .sheet-table .col-basis {
+    width: auto;
+  }
+
+  .sheet-table th {
+    width: 30%;
+  }
+
+  .sheet-table .num {
+    width: 26mm;
   }
 
   .sheet-meta input {
     border-bottom-color: #b5ac9d;
   }
 
+  /* Charts print at the height their drawing code asked for, scaled with the
+     column — so the aspect ratio is preserved instead of being squashed by a
+     fixed `max-height`, which is what distorted the first PDF. */
+  .sheet-chart {
+    padding: 5mm 5mm 4mm;
+    break-inside: avoid;
+  }
+
   .sheet-chart canvas {
-    max-height: 46mm;
+    max-width: 100%;
+    height: auto !important;
+  }
+
+  .sheet-charts {
+    grid-template-columns: 1fr 1fr;
+    gap: 4mm;
+  }
+
+  .sheet-photos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4mm;
+  }
+
+  .sheet-photo {
+    break-inside: avoid;
+  }
+
+  /*
+   * The footer, repeated at the end of the document.
+   *
+   * A running footer on every page would need `position: fixed`, which in print
+   * means "repeat on each page" in Chrome but "once, possibly over the content"
+   * in Safari — so the safer choice is one closing block that states what the
+   * document is and who issued it.
+   */
+  .sheet-foot {
+    display: flex !important;
+    break-inside: avoid;
+  }
+
+  /* Links print as text, not as blue underlines with URLs after them. */
+  .clamp-sheet a {
+    color: inherit;
+    text-decoration: none;
   }
 }
 
@@ -2050,9 +2238,12 @@
     font-size: 40px;
   }
 
-  .key-row,
-  .key-select {
+  .key-row {
     grid-template-columns: 1fr 100px;
+  }
+
+  .key-row-select {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -2152,12 +2343,32 @@
   background: #fdfbf7;
 }
 
-.sheet-photo img {
-  display: block;
+/* The frame is the crop window. The image inside is deliberately larger than
+   the box and offset by inline geometry (see `cropStyle` in PhotoAttachments),
+   because a background-image crop would not print — browsers omit background
+   graphics by default, and a report with four empty frames is worse than a
+   report with no photos at all. */
+.sheet-photo-frame {
+  position: relative;
   width: 100%;
-  height: 120px;
-  object-fit: cover;
+  /*
+   * The height comes from the inline `aspect-ratio`, never from a fixed value.
+   *
+   * A fixed 120px box with a 4:3 crop in it is fine, but the printed box was
+   * 38mm and the column is 89mm — a different ratio — so the same crop was
+   * silently stretched on paper. The frame and the crop must be the same
+   * rectangle or the photo lies about what the mould looks like.
+   */
+  height: auto;
+  overflow: hidden;
   background: #f4f1ea;
+}
+
+.sheet-photo-frame img {
+  position: absolute;
+  display: block;
+  max-width: none;
+  object-fit: fill;
 }
 
 .sheet-photo-tools {
@@ -2263,22 +2474,9 @@
    whole point of attaching it is inspection. */
 
 @media print {
-  .sheet-photos {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6mm;
-  }
-
   .sheet-photo {
     border: 1px solid #d8d1c4;
     border-radius: 2mm;
-  }
-
-  .sheet-photo img {
-    height: 42mm;
-  }
-
-  .no-print {
-    display: none !important;
   }
 
   /* The caption stays, in its own line, without the input chrome. */
@@ -2287,5 +2485,430 @@
     padding: 1.5mm 2mm;
     font-size: 8pt;
     color: #5c554b;
+  }
+}
+
+/* ------------------------------------------------------- the class picker
+
+   A listbox we own, not the operating system's `<select>` popup.
+
+   The native popup is drawn by the platform: a full-screen white sheet on
+   Android, a translucent menu on macOS, a grey scroll list on Windows. In the
+   middle of a branded calculation sheet that reads as somebody else's form —
+   which is exactly what the old screenshot showed. This also lets each row
+   carry the two things that actually decide the choice: the factor, and the
+   kind of part the band is for.
+
+   The list is in the flow of the page rather than absolutely positioned or in
+   a portal. It pushes the fields below it down while open, which costs a little
+   layout and buys two things: it can never be clipped by a scrolling ancestor,
+   and it needs no collision maths against the viewport. */
+
+.diff-picker {
+  position: relative;
+}
+
+.diff-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 9px;
+  border: 1px solid var(--portal-line);
+  border-radius: 7px;
+  background: #fdfbf7;
+  font: inherit;
+  color: var(--portal-ink);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.diff-trigger:hover {
+  border-color: var(--portal-line-strong);
+  background: #fff;
+}
+
+.diff-trigger:focus-visible,
+.diff-trigger[data-open='true'] {
+  outline: none;
+  border-color: var(--portal-orange);
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(194, 77, 16, 0.12);
+}
+
+.diff-trigger-body {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+  flex: 1;
+}
+
+.diff-trigger-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.diff-trigger-meta {
+  font-size: 9.5px;
+  color: var(--portal-muted);
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.diff-trigger-caret {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  color: var(--portal-muted);
+  flex-shrink: 0;
+  transition: transform 0.18s ease;
+}
+
+.diff-trigger[data-open='true'] .diff-trigger-caret {
+  transform: rotate(180deg);
+  color: var(--portal-orange);
+}
+
+/* The list itself. */
+
+.diff-menu {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 4px;
+  border: 1px solid var(--portal-line-strong);
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 18px 34px -22px rgba(36, 31, 27, 0.5);
+  max-height: 260px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.diff-option {
+  position: relative;
+  display: grid;
+  gap: 1px;
+  padding: 7px 9px 7px 22px;
+  border-radius: 7px;
+  cursor: pointer;
+  /* 44px is the smallest comfortable touch target; the two lines of text
+     already exceed it, so this is a floor rather than a stretch. */
+  min-height: 44px;
+}
+
+.diff-option[data-active='true'] {
+  background: #fdf3ec;
+}
+
+.diff-option[aria-selected='true'] {
+  background: #2a2a2a;
+}
+
+.diff-option[aria-selected='true'] .diff-option-name,
+.diff-option[aria-selected='true'] .diff-option-factor {
+  color: #fff;
+}
+
+.diff-option[aria-selected='true'] .diff-option-use,
+.diff-option[aria-selected='true'] .diff-option-pressure {
+  color: rgba(255, 255, 255, 0.68);
+}
+
+/* A tick on the chosen row, so selection is not carried by colour alone. */
+.diff-option[aria-selected='true']::before {
+  content: '';
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border-radius: 50%;
+  background: #ffc93c;
+}
+
+.diff-option-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.diff-option-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--portal-ink);
+}
+
+.diff-option-factor {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--portal-orange);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.diff-option-use {
+  font-size: 10px;
+  line-height: 1.35;
+  color: var(--portal-muted);
+}
+
+.diff-option-pressure {
+  font-size: 9.5px;
+  color: var(--portal-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 620px) {
+  .diff-menu {
+    max-height: 220px;
+  }
+}
+
+/* --------------------------------------------------------- the crop editor
+
+   A dialog over the sheet, because cropping is a separate task from filling in
+   the calculation and deserves the whole width. It is fixed to the viewport so
+   it lands in the same place whether you came from the top or the bottom of a
+   long page, and the body is locked while it is open (see CropEditor). */
+
+.crop-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(24, 20, 17, 0.72);
+  backdrop-filter: blur(2px);
+}
+
+.crop-dialog {
+  width: min(560px, 100%);
+  max-height: calc(100vh - 32px);
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 32px 70px -30px rgba(0, 0, 0, 0.7);
+  overflow: hidden;
+}
+
+.crop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-bottom: 1px solid #eee9e0;
+}
+
+.crop-head h4 {
+  margin: 0;
+  font-family: var(--font-poppins), sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: #2b2723;
+}
+
+.crop-close {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: #f4f1ea;
+  color: #6b645a;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.crop-close:hover {
+  background: #f6dede;
+  color: #b3261e;
+}
+
+/* The stage holds the whole photo, letterboxed, with the crop window over it. */
+.crop-stage {
+  position: relative;
+  height: min(46vh, 320px);
+  margin: 12px;
+  border-radius: 10px;
+  background: #1c1917;
+  overflow: hidden;
+  /* The pointer drags the picture, so the browser must not also scroll or
+     select text while it does. */
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+
+.crop-stage:active {
+  cursor: grabbing;
+}
+
+.crop-shade {
+  position: absolute;
+  inset: 0;
+  background: rgba(12, 10, 9, 0.62);
+  pointer-events: none;
+}
+
+.crop-window {
+  position: absolute;
+  border: 1.5px solid #fff;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+/* Thirds, drawn as a faint cross so the window is easy to compose in. */
+.crop-window::before,
+.crop-window::after {
+  content: '';
+  position: absolute;
+  border-color: rgba(255, 255, 255, 0.32);
+  border-style: solid;
+}
+
+.crop-window::before {
+  left: 33.33%;
+  right: 33.33%;
+  top: 0;
+  bottom: 0;
+  border-width: 0 1px;
+}
+
+.crop-window::after {
+  top: 33.33%;
+  bottom: 33.33%;
+  left: 0;
+  right: 0;
+  border-width: 1px 0;
+}
+
+.crop-controls {
+  display: grid;
+  gap: 10px;
+  padding: 0 14px 4px;
+}
+
+.crop-aspects {
+  display: flex;
+  gap: 6px;
+}
+
+.crop-aspects button {
+  flex: 1;
+  padding: 6px 8px;
+  border: 1px solid #e0d9cd;
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+  font-size: 11px;
+  color: #6b645a;
+  cursor: pointer;
+}
+
+.crop-aspects button[data-active='true'] {
+  background: #2a2a2a;
+  border-color: #2a2a2a;
+  color: #fff;
+}
+
+.crop-zoom {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 10px;
+  font-size: 10.5px;
+  color: #6b645a;
+}
+
+.crop-zoom input[type='range'] {
+  width: 100%;
+  accent-color: #c24d10;
+}
+
+.crop-zoom-value {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.crop-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  border-top: 1px solid #eee9e0;
+}
+
+.crop-hint {
+  flex: 1;
+  min-width: 120px;
+  font-size: 10px;
+  color: #8a8377;
+}
+
+.crop-button {
+  padding: 7px 12px;
+  border: 1px solid #e0d9cd;
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+  font-size: 11.5px;
+  color: #4a443c;
+  cursor: pointer;
+}
+
+.crop-button:hover {
+  border-color: #c2bbae;
+}
+
+.crop-button[data-variant='primary'] {
+  background: #2a2a2a;
+  border-color: #2a2a2a;
+  color: #fff;
+}
+
+.crop-button[data-variant='primary']:hover {
+  background: #111;
+}
+
+/* The crop button on the photo tile. */
+
+.sheet-photo-crop {
+  display: grid;
+  place-items: center;
+  color: #8a8377;
+  background: #f0ece4;
+}
+
+.sheet-photo-crop:hover {
+  background: #fdf3ec;
+  color: #c24d10;
+}
+
+@media (max-width: 620px) {
+  .crop-stage {
+    height: 210px;
+    margin: 10px;
+  }
+
+  .crop-hint {
+    display: none;
+  }
+
+  .crop-actions {
+    justify-content: flex-end;
   }
 }

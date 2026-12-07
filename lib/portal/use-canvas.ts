@@ -12,8 +12,16 @@
  * width in CSS — that mistake caused a resize loop in an earlier revision where
  * the canvas grew the parent that it was measuring.
  *
+ * ── Why the height may be a function of the width ───────────────────────
+ * A wrapped legend needs more room on a narrow sheet than on a wide one. The
+ * stack chart packs its labels into lines that fit the measured width, so the
+ * number of lines — and therefore the height — is only known after measuring.
+ * Passing a function lets the caller ask the drawing code how tall it wants to
+ * be, at the width it is actually going to be, instead of guessing a constant
+ * and clipping the overflow.
+ *
  * @param {(ctx: CanvasRenderingContext2D, width: number, height: number) => void} draw
- * @param {number} height CSS height in pixels
+ * @param {number|((width: number) => number)} height CSS height in pixels
  * @returns {React.RefObject<HTMLCanvasElement|null>}
  */
 
@@ -23,7 +31,7 @@ import { setupCanvas } from './clamp-chart';
 
 export function useCanvas(
   draw: (ctx: CanvasRenderingContext2D, width: number, height: number) => void,
-  height: number,
+  height: number | ((width: number) => number),
 ) {
   const ref = useRef<HTMLCanvasElement | null>(null);
 
@@ -32,8 +40,17 @@ export function useCanvas(
     if (!canvas) return;
     const width = canvas.parentElement?.clientWidth ?? 0;
     if (width <= 0) return;
-    const ctx = setupCanvas(canvas, width, height);
-    if (ctx) draw(ctx, width, height);
+
+    /*
+     * Measure with a scratch 1×1 context first when the height depends on the
+     * width, so the canvas buffer is allocated at the size the drawing needs
+     * rather than being resized after the fact.
+     */
+    let resolved = typeof height === 'function' ? height(width) : height;
+    if (!Number.isFinite(resolved) || resolved <= 0) resolved = 60;
+
+    const ctx = setupCanvas(canvas, width, resolved);
+    if (ctx) draw(ctx, width, resolved);
   }, [draw, height]);
 
   useEffect(() => {
