@@ -4346,6 +4346,13 @@
     border: 0;
     border-radius: 0;
     padding: 0;
+    /*
+     * 240 mm of content on a 273 mm usable A4 page, so one practical prints on
+     * one sheet with room for a signature that is written rather than typed.
+     * The `@page` box for this route is set below; the two numbers are kept
+     * together on purpose.
+     */
+    font-size: 10pt;
   }
 
   .jobsheet-meta input,
@@ -4360,5 +4367,23 @@
 
   .jobsheet-head {
     break-after: avoid;
+  }
+
+  .jobsheet-meta,
+  .jobsheet-sign {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .jobsheet-table {
+    font-size: 9pt;
+  }
+}
+
+/* The page box for a printed jobsheet. Kept beside the rules above because the
+   content height was measured against these margins: 297 mm − 24 mm = 273 mm. */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
   }
 }
