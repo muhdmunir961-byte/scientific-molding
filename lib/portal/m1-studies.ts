@@ -63,18 +63,22 @@ export interface Study {
 }
 
 /**
- * Machine validation — nine studies, in the START tab's left column.
+ * Machine validation — the five studies in the START tab's left column.
  *
- * ── Why the order matters ───────────────────────────────────────────────
- * This is not a syllabus order, it is a dependency order. Speed linearity has
- * to be known before load sensitivity because a set speed that is not delivered
- * makes the pressure reading meaningless; the check ring has to be proven
- * before any short-shot weight is believed; platen and mould deflection are
- * checked before clamp force is trusted because a deflecting platen is a
- * clamp force that is not reaching the mould. The `prerequisite` field is the
- * edge in that graph, and the lesson order follows it.
+ * `START!C4` labels that column "Machine Validation" and lists exactly these
+ * five, in this order. Four further studies that read like validation — melt
+ * temperature, water flow, platen's partner mould deflection, and cavity
+ * imbalance — are in the workbook's right-hand column under "Process
+ * Development", and are filed there below. Following the source's own split
+ * matters: a course that renames the columns cannot be checked against the tab.
+ *
+ * ── Why the order still differs slightly from the menu ──────────────────
+ * The menu lists speed linearity first. This file lists the check ring first,
+ * because every downstream study measures a weight and a leaking ring makes
+ * that weight wrong — the `prerequisite` field is the edge in that graph, and
+ * the lessons follow it.
  */
-export const VALIDATION_STUDIES: readonly Study[] = [
+export const ALL_STUDIES: readonly Study[] = [
   {
     slug: 'injection-speed-linearity',
     tab: 'Inj. Speed Linearity',
@@ -163,36 +167,6 @@ export const VALIDATION_STUDIES: readonly Study[] = [
       'A leaking check ring makes every short-shot study downstream meaningless, because the shot size the machine reports is not the shot size it delivered. Fix the ring before trusting any weight.',
   },
   {
-    slug: 'cavity-imbalance',
-    tab: 'Cavity Imbalance',
-    title: 'Dynamic cavity imbalance',
-    group: 'validation',
-    purpose: 'To determine the amount of imbalance within a multi-cavity mould.',
-    target: 'Percent variation < 6.00%.',
-    targetNote: '\u201cSuggested target percent variation: less than 6.00%.\u201d',
-    produces:
-      'Each cavity weighed separately at fast, medium and slow speed, and the fastest speed with an acceptable spread.',
-    prerequisite: 'Check ring proven, so a weight difference is the mould and not the machine.',
-    equipment: [
-      'Injection moulding machine with closed-loop, first-stage injection',
-      'Part weighing scale accurate within 1% of total part weight',
-    ],
-    steps: [
-      'Determine a fast, medium, and slow injection speed.',
-      'Set up the machine to run a standard DECOUPLED MOLDING\u00ae II process, starting at a fast speed.',
-      'Turn off pack and hold (pressure and time).',
-      'Produce a fill-only short shot.',
-      'Weigh and record each cavity\u2019s part weight individually. Do not include the weight of gates or runners.',
-      'Repeat the process for the selected medium and slow injection speeds.',
-      'Insert the recorded values into the equations and calculate the results.',
-      'Use the results to help determine an optimal injection speed.',
-    ],
-    formula:
-      'Percent variation across cavities = (heaviest \u2212 lightest) / average \u00d7 100, computed at each of the three speeds.',
-    decision:
-      '\u201cSuggested optimal injection speed is the fastest speed with an acceptable imbalance.\u201d Speed is the lever: imbalance usually closes as the fill is driven faster, so long as it stays inside the linear range.',
-  },
-  {
     slug: 'pressure-response',
     tab: 'Pressure Response',
     title: 'Pressure response',
@@ -244,10 +218,40 @@ export const VALIDATION_STUDIES: readonly Study[] = [
       'Deflection at the platen centre is the difference between the clamp force the machine reports and the clamp force the mould receives. It belongs beside the clamp study, not in a separate folder.',
   },
   {
+    slug: 'cavity-imbalance',
+    tab: 'Cavity Imbalance',
+    title: 'Dynamic cavity imbalance',
+    group: 'development',
+    purpose: 'To determine the amount of imbalance within a multi-cavity mould.',
+    target: 'Percent variation < 6.00%.',
+    targetNote: '\u201cSuggested target percent variation: less than 6.00%.\u201d',
+    produces:
+      'Each cavity weighed separately at fast, medium and slow speed, and the fastest speed with an acceptable spread.',
+    prerequisite: 'Check ring proven, so a weight difference is the mould and not the machine.',
+    equipment: [
+      'Injection moulding machine with closed-loop, first-stage injection',
+      'Part weighing scale accurate within 1% of total part weight',
+    ],
+    steps: [
+      'Determine a fast, medium, and slow injection speed.',
+      'Set up the machine to run a standard DECOUPLED MOLDING\u00ae II process, starting at a fast speed.',
+      'Turn off pack and hold (pressure and time).',
+      'Produce a fill-only short shot.',
+      'Weigh and record each cavity\u2019s part weight individually. Do not include the weight of gates or runners.',
+      'Repeat the process for the selected medium and slow injection speeds.',
+      'Insert the recorded values into the equations and calculate the results.',
+      'Use the results to help determine an optimal injection speed.',
+    ],
+    formula:
+      'Percent variation across cavities = (heaviest \u2212 lightest) / average \u00d7 100, computed at each of the three speeds.',
+    decision:
+      '\u201cSuggested optimal injection speed is the fastest speed with an acceptable imbalance.\u201d Speed is the lever: imbalance usually closes as the fill is driven faster, so long as it stays inside the linear range.',
+  },
+  {
     slug: 'mould-deflection',
     tab: 'Mold Deflection',
     title: 'Mould deflection',
-    group: 'validation',
+    group: 'development',
     purpose:
       'To determine the amount of mould deflection (flex) during pack and hold. This test should be performed whenever mould integrity is in question.',
     target: 'Recorded, not judged: the reading goes into the tool records.',
@@ -271,7 +275,7 @@ export const VALIDATION_STUDIES: readonly Study[] = [
     slug: 'melt-temperature',
     tab: 'Melt Temp',
     title: 'Melt temperature',
-    group: 'validation',
+    group: 'development',
     purpose: 'To determine if the actual melt temperature is within target range.',
     target: 'The measured melt sits inside the range the material supplier specifies.',
     targetNote:
@@ -294,7 +298,7 @@ export const VALIDATION_STUDIES: readonly Study[] = [
     slug: 'water-flow',
     tab: 'Water Flow',
     title: 'Water flow: laminar or turbulent',
-    group: 'validation',
+    group: 'development',
     purpose: 'To determine whether the flow within the cooling system yields laminar or turbulent flow.',
     target: 'Turbulent flow. A Reynolds number over 4,000 is generally accepted as turbulent.',
     targetNote:
@@ -318,16 +322,6 @@ export const VALIDATION_STUDIES: readonly Study[] = [
     decision:
       'A laminar circuit removes roughly half the heat a turbulent one does at the same flow. Before adding chillers or dropping the setpoint, check whether the water is actually moving the way it needs to.',
   },
-];
-
-/**
- * Process development — the START tab's right column.
- *
- * The clamp force study is not in this list: it has its own page in the portal
- * (`/portal/tools/clamp-force`) with the full model ported from the trainer's
- * own calculator, so the lesson links to it rather than restating it badly.
- */
-export const DEVELOPMENT_STUDIES: readonly Study[] = [
   {
     slug: 'clamp-force-study',
     tab: 'Clamp Force',
@@ -504,8 +498,15 @@ export const DEVELOPMENT_STUDIES: readonly Study[] = [
   },
 ];
 
-/** Every study, validation first, in dependency order. */
-export const ALL_STUDIES: readonly Study[] = [...VALIDATION_STUDIES, ...DEVELOPMENT_STUDIES];
+/** The five in the workbook's Machine Validation column (`START!C4`). */
+export const VALIDATION_STUDIES: readonly Study[] = ALL_STUDIES.filter(
+  (entry) => entry.group === 'validation',
+);
+
+/** The nine under Process Development (`START!F4`), plus In-Mould Rheology. */
+export const DEVELOPMENT_STUDIES: readonly Study[] = ALL_STUDIES.filter(
+  (entry) => entry.group === 'development',
+);
 
 /** Look a study up by lesson slug. */
 export function studyFor(slug: string): Study | null {

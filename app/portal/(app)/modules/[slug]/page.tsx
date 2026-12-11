@@ -79,8 +79,8 @@ export default async function ModulePage({
     } as const;
     const blurbs = {
       foundation: 'read first',
-      validation: 'nine studies, in dependency order',
-      development: 'six studies, each producing a process sheet value',
+      validation: 'five studies, in dependency order',
+      development: 'ten studies, each producing a process sheet value',
       signoff: 'twenty points',
     } as const;
 

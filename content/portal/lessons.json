@@ -3,7 +3,7 @@
   "modules": [
     {
       "slug": "m1-fundamental",
-      "intro": "Module 1 is fifteen studies and one check sheet, not fifteen topics. Nine studies test whether the machine and the tool can be trusted at all; six turn a trusted machine into a process sheet; the check sheet is the twenty-point sign-off that says the process is finished. Every procedure, target, tolerance and formula here is taken from the Master Molder I validation and development workbook, and each lesson opens the study it describes.",
+      "intro": "Module 1 is fifteen studies — fourteen on the workbook menu, plus one tab the menu leaves off — and one twenty-point check sheet. The workbook splits them itself: five under Machine Validation, nine under Process Development. The five ask whether the machine and the tool can be trusted at all; the nine turn a trusted machine into a process sheet; the check sheet is the sign-off that says the process is finished. Every procedure, target, tolerance and formula here is transcribed from the Master Molder I workbook, and each lesson opens the study it describes. The one extra tab, In-Mould Rheology, sits with the development studies because that is what it is.",
       "lessons": [
         {
           "slug": "the-moulding-system",
@@ -15,11 +15,11 @@
           "sections": [
             {
               "heading": "Why the four are taught together",
-              "body": "A part comes out short. Is the material too cold, the gate too small, the machine too slow, or the hold pressure too low? Every one of those is a plausible answer, and each belongs to a different part of the system.\n\nTeach material in one session, mould in another and process in a third, and you deliver four vocabularies and no way to choose between them. So this module teaches them together — and it does it the only way that survives contact with a real plant: by measuring.\n\nThe tool for that is the validation and development workbook (Master Molder I). It contains fifteen studies, each of which isolates one of the four inputs so the others are held still."
+              "body": "A part comes out short. Is the material too cold, the gate too small, the machine too slow, or the hold pressure too low? Every one of those is a plausible answer, and each belongs to a different part of the system.\n\nTeach material in one session, mould in another and process in a third, and you deliver four vocabularies and no way to choose between them. So this module teaches them together — and it does it the only way that survives contact with a real plant: by measuring.\n\nThe tool for that is the validation and development workbook (Master Molder I). It contains fifteen studies — fourteen on its own menu, plus an In-Mould Rheology tab the menu omits — each of which isolates one of the four inputs so the others are held still."
             },
             {
               "heading": "What each of the fifteen studies actually isolates",
-              "body": "The nine machine validation studies ask one question: can this machine deliver what it is told? Speed linearity, load sensitivity, check ring repeatability, pressure response, melt temperature, water flow, platen deflection, mould deflection and cavity imbalance are all tests of the machine and the tool, not of the process.\n\nThe six development studies ask a different question: given a machine that can be trusted, what is the process? Minimum clamp force, in-mould rheology, fill flow, pressure loss, gate seal and cooling optimisation each produce a number that goes on the process sheet.\n\nThe split matters commercially. A machine that fails validation cannot be fixed by a better process — you are tuning against a moving target. So validation comes first, and this module is ordered that way rather than by topic."
+              "body": "The five machine validation studies ask one question: can this machine deliver what it is told? Speed linearity, load sensitivity, check ring repeatability, pressure response and platen deflection are all tests of the machine, not of the process.\n\nThe nine process development studies ask a different question: given a machine that can be trusted, what is the process? Minimum clamp force, melt temperature, in-mould rheology, fill flow, pressure loss, cavity balance, gate seal, cooling optimisation and water flow each produce a number that goes on the process sheet.\n\nThe split matters commercially. A machine that fails validation cannot be fixed by a better process — you are tuning against a moving target. So validation comes first, and this module is ordered that way rather than by topic."
             },
             {
               "heading": "The habit to build",
@@ -35,7 +35,8 @@
           "task": {
             "title": "Map your machine against the nine validation studies",
             "detail": "Take the machine you run most. For each of the nine validation studies, write one line: was it done on this machine, do you have the record, and what was the result. Most plants find three or four with no record at all. Bring the list — it tells you which studies to run first."
-          }
+          },
+          "group": "foundation"
         },
         {
           "slug": "four-plastic-conditions",
@@ -67,7 +68,8 @@
           "task": {
             "title": "Find one setpoint/condition disagreement on your press",
             "detail": "Record the set injection speed and the actual fill time on three consecutive shots. If the actual fill time moves while the setpoint does not, you have found the disagreement this lesson is about. Note the numbers — you will use them in the speed linearity study."
-          }
+          },
+          "group": "foundation"
         },
         {
           "slug": "decoupled-molding",
@@ -87,7 +89,7 @@
             },
             {
               "heading": "The sequence the module follows, and why",
-              "body": "The workbook's START tab is a menu, not a syllabus: it lists nine validation studies on the left and six development studies on the right with no ordering. This module imposes one, and the order is the dependency graph.\n\nCheck ring first, because every weight downstream depends on it. Speed linearity next, because a set speed that is not delivered makes pressure readings meaningless. Load sensitivity and pressure response then describe how the machine behaves when the load changes. Melt temperature and water flow establish what the plastic and the tool actually are. Deflection before clamp force, because a deflecting platen is clamp force that never reaches the mould. Cavity imbalance before the development studies, because it decides the speed they are written at.\n\nOnly then does the process get designed."
+              "body": "The workbook's START tab is a menu, not a syllabus: it lists five machine validation studies on the left and nine process development studies on the right with no ordering. This module imposes one, and the order is the dependency graph. The two columns are kept as the workbook draws them; only the order inside them is ours.\n\nCheck ring first, because every weight downstream depends on it. Speed linearity next, because a set speed that is not delivered makes pressure readings meaningless. Load sensitivity and pressure response then describe how the machine behaves when the load changes. Melt temperature and water flow establish what the plastic and the tool actually are. Deflection before clamp force, because a deflecting platen is clamp force that never reaches the mould. Cavity imbalance before the development studies, because it decides the speed they are written at.\n\nOnly then does the process get designed."
             }
           ],
           "keyPoints": [
@@ -99,7 +101,8 @@
           "task": {
             "title": "Reproduce a fill-only short shot",
             "detail": "On a machine you can work with: turn off pack and hold, set a short shot that fills roughly 95% of the cavity, and produce five shots. Weigh each one. Report the five weights, their average and the variation percentage — that is the check ring test, and it is your first data point for this module."
-          }
+          },
+          "group": "foundation"
         },
         {
           "slug": "screw-speed-recovery-cushion",
@@ -260,128 +263,34 @@
           ]
         },
         {
-          "slug": "melt-temperature",
-          "title": "Melt temperature — the number that goes on the process sheet",
+          "slug": "platen-deflection",
+          "title": "Platen deflection — clamp force that never reaches the mould",
           "minutes": 20,
           "type": "practical",
-          "summary": "Barrel setpoints are a request. A fast-acting pyrometer in a purged pool is the answer. Two machines at the same setpoints deliver different melts, which is why this is the only temperature worth documenting.",
+          "summary": "A dial indicator on the centre of the stationary platen, five cycles, one reading. The force on the display is what the machine applies to its own platens; deflection is the part that never arrives at the parting line.",
           "videoId": "",
           "sections": [
             {
-              "heading": "Why the setpoint is not the temperature",
-              "body": "The barrel heats the plastic, and so does shear in the screw and nozzle. A zone set at 230 °C can deliver a melt at 238 °C at one screw speed and 245 °C at another, because the extra energy came from work, not from the heater.\n\nSo the melt temperature is measured once, at the moment the machine is running the process you intend to document. The procedure is specific for a reason: cycle at least thirty minutes so residence time has contributed, purge onto something that does not conduct heat away fast — corrugated cardboard, not steel — and put the probe into the centre of the pool without pushing through it."
+              "heading": "The reading, and what explains it",
+              "body": "The clamp force on the controller is the force the machine applies to its platens. What the mould receives is that force minus whatever the platen absorbs by bending. A platen that deflects at the centre gives the middle of the mould less clamp than the edges.\n\nThat is where flash appears first on a large multi-cavity tool — in the middle, not at the rim — and it is why adding tonnage sometimes makes the flash worse rather than better: more force, more deflection, the same gap in the same place.\n\nThe procedure is four lines. Run a standard process, attach the magnetic base to the machine and put the dial indicator on the stationary platen near the centre, zero it, run five cycles and read the deflection during pack and hold."
             },
             {
-              "heading": "The one measurement habit worth keeping",
-              "body": "Wipe the probe immediately. Plastic that cools on it insulates the next reading and hardens into a job you did not want.\n\nAnd note what the study does not give you: a pass figure. The workbook's purpose is \"to determine if the actual melt temperature is within target range\" — the range comes from the material supplier's data sheet, not from the workbook. Measuring against an invented range is worse than not measuring."
+              "heading": "No target, and who sets it",
+              "body": "The workbook sets no pass figure for this study. Its own note on the results block says the acceptable value should be determined by the tool designer, which is the right answer: how much a platen may deflect depends on the mould it is carrying, its size, its support pillars and the tolerance of the part.\n\nSo the study produces a number and the tool designer sets the limit. Both go into the tool records, and the value of the reading is in comparison — this mould on this machine against the same mould after a repair, or on a different press."
             }
           ],
           "keyPoints": [
-            "Shear heating means the melt temperature is not the barrel setpoint.",
-            "Cycle at least 30 minutes before measuring, so residence time has contributed.",
-            "Purge onto cardboard, not steel, and probe the centre of the pool without pushing through.",
-            "The pass range comes from the material supplier, not from the workbook."
+            "Machine clamp force is not the force the mould receives; platen deflection is the difference.",
+            "Deflection at the centre gives the middle of the mould less clamp, which is where flash appears first.",
+            "More tonnage on a deflecting platen can make flash worse, not better.",
+            "The acceptable value is set by the tool designer, not by the workbook."
           ],
           "task": {
-            "title": "Measure your melt",
-            "detail": "On a machine that has run your process for at least 30 minutes, take three melt temperature readings by purge probe. Record all three, the spread, and the supplier recommendation for that grade. Then state whether the barrel setpoints are telling you the truth."
+            "title": "Take the reading at two clamp settings",
+            "detail": "If you have a dial indicator and magnetic base, take the platen reading at two clamp settings, five cycles each, and report both. If you do not, pick a mould where flash sits in the centre of the tool and note the clamp force on the display — that is the case this study exists to explain."
           },
           "studySlugs": [
-            "melt-temperature"
-          ]
-        },
-        {
-          "slug": "water-flow",
-          "title": "Water flow — laminar or turbulent, and why it decides your cycle",
-          "minutes": 25,
-          "type": "practical",
-          "summary": "A cooling circuit that flows smoothly along the wall removes about half the heat of one that tumbles. The study computes a Reynolds number from temperature, velocity and channel diameter, and reads which regime you are in.",
-          "videoId": "",
-          "sections": [
-            {
-              "heading": "Two kinds of flow, very different heat transfer",
-              "body": "In laminar flow the coolant moves in parallel layers, so the layer touching the steel is nearly stationary and heat has to cross it by conduction. In turbulent flow the fluid mixes across the channel and heat is carried away from the wall directly.\n\nSame pump, same setpoint, roughly half the cooling. That is why the workbook asks for coolant temperature, velocity and channel diameter rather than just \"is the water on\"."
-            },
-            {
-              "heading": "Why viscosity appears in the calculation",
-              "body": "Reynolds number is velocity times diameter over kinematic viscosity, and viscosity depends on temperature. Cold water is more viscous and more likely to stay laminar at a given flow; a 50/50 glycol mix is more viscous again.\n\nSo the sheet carries two viscosity columns and asks you to pick the one matching your coolant at the temperature you measured. Choosing plain water for a glycol circuit produces a Reynolds number that says turbulent when the circuit is not."
-            }
-          ],
-          "keyPoints": [
-            "Laminar flow cools through a near-stationary boundary layer; turbulent flow mixes.",
-            "Reynolds number = velocity × diameter / kinematic viscosity.",
-            "Viscosity depends on coolant temperature, so the temperature is measured, not assumed.",
-            "Use the glycol column for a glycol mix. Plain water gives a falsely healthy result."
-          ],
-          "task": {
-            "title": "Check your hottest circuit",
-            "detail": "Pick the circuit feeding the hottest part of a mould you run. Measure the coolant temperature and the flow, note the channel diameter, look up the viscosity, and compute the Reynolds number. Report the regime and, if it is laminar, what would have to change to make it turbulent."
-          },
-          "studySlugs": [
-            "water-flow"
-          ]
-        },
-        {
-          "slug": "deflection",
-          "title": "Platen and mould deflection — clamp force that never reaches the mould",
-          "minutes": 25,
-          "type": "practical",
-          "summary": "Two dial indicator readings, five cycles each: how far the stationary platen moves, and how far the mould moves, during pack and hold. There is no pass figure. The numbers are evidence, and they explain a flash you cannot tune out.",
-          "videoId": "",
-          "sections": [
-            {
-              "heading": "Two deflections, one consequence",
-              "body": "The clamp force on the display is the force the machine applies to its platens. What the mould receives is that force minus whatever the platens and the mould absorb by bending. A platen that deflects at the centre gives the middle of the mould less clamp than the edges — which is where flash appears first, and why it appears on the inside of a multi-cavity tool and not at the rim.\n\nThe platen study puts the indicator on the stationary platen near the centre. The mould study puts it on the injection unit, clamps under full force and applies full nozzle force, then measures across five cycles."
-            },
-            {
-              "heading": "Why neither has a target",
-              "body": "Because they are not tests you pass. They are readings that belong in the tool or process records, and their value is in comparison: this reading against the reading after a mould repair, or against the same mould on a different machine.\n\nThe workbook says so directly for mould deflection: perform it \"whenever mould integrity is in question\". That is a judgement, and the reading is what turns the judgement into evidence."
-            }
-          ],
-          "keyPoints": [
-            "Machine clamp force is not the force the mould receives; deflection is the difference.",
-            "Platen deflection at the centre explains flash that appears in the middle of a tool.",
-            "Mould deflection is read under full clamp and full nozzle force, across five cycles.",
-            "Neither study has a pass figure. They are readings for the tool records."
-          ],
-          "task": {
-            "title": "Plot deflection against clamp force",
-            "detail": "If you have a dial indicator and magnetic base, take the platen reading at two clamp settings, five cycles each, and report both. If you do not, list the moulds where flash has resisted tuning, and note which would be worth this test before the next parameter change."
-          },
-          "studySlugs": [
-            "platen-deflection",
-            "mould-deflection"
-          ]
-        },
-        {
-          "slug": "cavity-imbalance",
-          "title": "Dynamic cavity imbalance — which cavity is the odd one out",
-          "minutes": 30,
-          "type": "practical",
-          "summary": "Every cavity weighed separately, at fast, medium and slow speed. Under 6% variation. The result is not just a number: it is the fastest speed at which the mould is still balanced.",
-          "videoId": "",
-          "sections": [
-            {
-              "heading": "What imbalance really is",
-              "body": "In a multi-cavity mould the plastic does not arrive at every cavity at the same moment or the same pressure. Gates differ by a few hundredths of a millimetre, runners have different lengths, and cooling is never perfectly even. Weighing each cavity on a fill-only short shot turns that into a number per cavity.\n\nThe workbook computes variation across cavities and sets the target below 6.00%. It also asks for the test at three speeds, and that is the part that makes it useful: imbalance is usually worst at slow fill and closes as the fill is driven faster."
-            },
-            {
-              "heading": "The decision it drives",
-              "body": "The workbook's own instruction is to use the result to determine an optimal injection speed, and its note says the suggested optimum is the fastest speed with an acceptable imbalance.\n\nSo this study is not only a quality check — it is where the process sheet's injection speed comes from, alongside the rheology curve. That is why it sits before the development studies in this module."
-            }
-          ],
-          "keyPoints": [
-            "Weigh every cavity separately on a fill-only short shot, without gates or runners.",
-            "Target is under 6.00% variation across cavities.",
-            "Imbalance usually closes as fill speed rises — so test fast, medium and slow.",
-            "The optimum speed is the fastest one with an acceptable imbalance."
-          ],
-          "task": {
-            "title": "Find your worst cavity",
-            "detail": "Run a fill-only short shot at your current speed and weigh each cavity separately. Report every weight, the percentage spread, and which cavity is the outlier. Then repeat at one faster speed and say whether the spread closed."
-          },
-          "studySlugs": [
-            "cavity-imbalance"
+            "platen-deflection"
           ]
         },
         {
@@ -413,6 +322,68 @@
           },
           "studySlugs": [
             "clamp-force-study"
+          ]
+        },
+        {
+          "slug": "mould-deflection",
+          "title": "Mould deflection — when the tool itself is the gap",
+          "minutes": 20,
+          "type": "practical",
+          "summary": "The injection unit in contact, full clamp and full nozzle force, the indicator on the unit, five cycles. This is the test to run when mould integrity is in question — before changing another parameter.",
+          "videoId": "",
+          "sections": [
+            {
+              "heading": "A different measurement from the platen",
+              "body": "The platen study measures the machine bending. This one measures the mould moving under the combination of clamp force and nozzle force, with the indicator in contact with the injection unit rather than the platen.\n\nThe sequence is what makes it valid: set up the process, move the injection unit forward until it contacts the sprue bushing, install the indicator, then clamp the mould under full clamp force and apply full nozzle forward force before zeroing. Five cycles, and the deflection during pack and hold is the reading.\n\nZeroing before those forces are applied would measure the machine's approach, not its flex."
+            },
+            {
+              "heading": "When to run it",
+              "body": "The workbook is unusually direct about the trigger: this test \"should be performed whenever mould integrity is in question\". That is a judgement call rather than a schedule, and it is the right one — a mould is a heavy steel assembly held shut by force and pushed by another force at the sprue, and how much it moves is a property of that tool, not of a maintenance calendar.\n\nTwo symptoms point here. Flash that will not tune out no matter which parameter moves. And a hold pressure that behaves inconsistently from shot to shot, which is what packing through a moving wall looks like.\n\nAs with the platen, the acceptable value is determined by the tool designer, and the reading belongs in the tool records."
+            }
+          ],
+          "keyPoints": [
+            "Mould deflection is measured with the injection unit in contact, under full clamp and full nozzle force.",
+            "Zero the indicator after both forces are applied, or you measure the machine approach instead of its flex.",
+            "Run it whenever mould integrity is in question — a judgement, not a schedule.",
+            "Flash that will not tune out and a hold pressure that wanders are both reasons to run it."
+          ],
+          "task": {
+            "title": "List the moulds that would justify this test",
+            "detail": "Write down every mould in your plant where flash has resisted tuning, or where hold pressure behaves differently shot to shot. For each, note whether a deflection reading has ever been taken. That list is the case for the study, and it is usually longer than expected."
+          },
+          "studySlugs": [
+            "mould-deflection"
+          ]
+        },
+        {
+          "slug": "melt-temperature",
+          "title": "Melt temperature — the number that goes on the process sheet",
+          "minutes": 20,
+          "type": "practical",
+          "summary": "Barrel setpoints are a request. A fast-acting pyrometer in a purged pool is the answer. Two machines at the same setpoints deliver different melts, which is why this is the only temperature worth documenting.",
+          "videoId": "",
+          "sections": [
+            {
+              "heading": "Why the setpoint is not the temperature",
+              "body": "The barrel heats the plastic, and so does shear in the screw and nozzle. A zone set at 230 °C can deliver a melt at 238 °C at one screw speed and 245 °C at another, because the extra energy came from work, not from the heater.\n\nSo the melt temperature is measured once, at the moment the machine is running the process you intend to document. The procedure is specific for a reason: cycle at least thirty minutes so residence time has contributed, purge onto something that does not conduct heat away fast — corrugated cardboard, not steel — and put the probe into the centre of the pool without pushing through it."
+            },
+            {
+              "heading": "The one measurement habit worth keeping",
+              "body": "Wipe the probe immediately. Plastic that cools on it insulates the next reading and hardens into a job you did not want.\n\nAnd note what the study does not give you: a pass figure. The workbook's purpose is \"to determine if the actual melt temperature is within target range\" — the range comes from the material supplier's data sheet, not from the workbook. Measuring against an invented range is worse than not measuring."
+            }
+          ],
+          "keyPoints": [
+            "Shear heating means the melt temperature is not the barrel setpoint.",
+            "Cycle at least 30 minutes before measuring, so residence time has contributed.",
+            "Purge onto cardboard, not steel, and probe the centre of the pool without pushing through.",
+            "The pass range comes from the material supplier, not from the workbook."
+          ],
+          "task": {
+            "title": "Measure your melt",
+            "detail": "On a machine that has run your process for at least 30 minutes, take three melt temperature readings by purge probe. Record all three, the spread, and the supplier recommendation for that grade. Then state whether the barrel setpoints are telling you the truth."
+          },
+          "studySlugs": [
+            "melt-temperature"
           ]
         },
         {
@@ -509,6 +480,37 @@
           ]
         },
         {
+          "slug": "cavity-imbalance",
+          "title": "Dynamic cavity imbalance — which cavity is the odd one out",
+          "minutes": 30,
+          "type": "practical",
+          "summary": "Every cavity weighed separately, at fast, medium and slow speed. Under 6% variation. The result is not just a number: it is the fastest speed at which the mould is still balanced.",
+          "videoId": "",
+          "sections": [
+            {
+              "heading": "What imbalance really is",
+              "body": "In a multi-cavity mould the plastic does not arrive at every cavity at the same moment or the same pressure. Gates differ by a few hundredths of a millimetre, runners have different lengths, and cooling is never perfectly even. Weighing each cavity on a fill-only short shot turns that into a number per cavity.\n\nThe workbook computes variation across cavities and sets the target below 6.00%. It also asks for the test at three speeds, and that is the part that makes it useful: imbalance is usually worst at slow fill and closes as the fill is driven faster."
+            },
+            {
+              "heading": "The decision it drives",
+              "body": "The workbook's own instruction is to use the result to determine an optimal injection speed, and its note says the suggested optimum is the fastest speed with an acceptable imbalance.\n\nSo this study is not only a quality check — it is where the process sheet's injection speed comes from, alongside the rheology curve. That is why it sits before the development studies in this module."
+            }
+          ],
+          "keyPoints": [
+            "Weigh every cavity separately on a fill-only short shot, without gates or runners.",
+            "Target is under 6.00% variation across cavities.",
+            "Imbalance usually closes as fill speed rises — so test fast, medium and slow.",
+            "The optimum speed is the fastest one with an acceptable imbalance."
+          ],
+          "task": {
+            "title": "Find your worst cavity",
+            "detail": "Run a fill-only short shot at your current speed and weigh each cavity separately. Report every weight, the percentage spread, and which cavity is the outlier. Then repeat at one faster speed and say whether the spread closed."
+          },
+          "studySlugs": [
+            "cavity-imbalance"
+          ]
+        },
+        {
           "slug": "hold-time-study",
           "title": "Gate seal and hold time",
           "minutes": 30,
@@ -571,11 +573,42 @@
           ]
         },
         {
+          "slug": "water-flow",
+          "title": "Water flow — laminar or turbulent, and why it decides your cycle",
+          "minutes": 25,
+          "type": "practical",
+          "summary": "A cooling circuit that flows smoothly along the wall removes about half the heat of one that tumbles. The study computes a Reynolds number from temperature, velocity and channel diameter, and reads which regime you are in.",
+          "videoId": "",
+          "sections": [
+            {
+              "heading": "Two kinds of flow, very different heat transfer",
+              "body": "In laminar flow the coolant moves in parallel layers, so the layer touching the steel is nearly stationary and heat has to cross it by conduction. In turbulent flow the fluid mixes across the channel and heat is carried away from the wall directly.\n\nSame pump, same setpoint, roughly half the cooling. That is why the workbook asks for coolant temperature, velocity and channel diameter rather than just \"is the water on\"."
+            },
+            {
+              "heading": "Why viscosity appears in the calculation",
+              "body": "Reynolds number is velocity times diameter over kinematic viscosity, and viscosity depends on temperature. Cold water is more viscous and more likely to stay laminar at a given flow; a 50/50 glycol mix is more viscous again.\n\nSo the sheet carries two viscosity columns and asks you to pick the one matching your coolant at the temperature you measured. Choosing plain water for a glycol circuit produces a Reynolds number that says turbulent when the circuit is not."
+            }
+          ],
+          "keyPoints": [
+            "Laminar flow cools through a near-stationary boundary layer; turbulent flow mixes.",
+            "Reynolds number = velocity × diameter / kinematic viscosity.",
+            "Viscosity depends on coolant temperature, so the temperature is measured, not assumed.",
+            "Use the glycol column for a glycol mix. Plain water gives a falsely healthy result."
+          ],
+          "task": {
+            "title": "Check your hottest circuit",
+            "detail": "Pick the circuit feeding the hottest part of a mould you run. Measure the coolant temperature and the flow, note the channel diameter, look up the viscosity, and compute the Reynolds number. Report the regime and, if it is laminar, what would have to change to make it turbulent."
+          },
+          "studySlugs": [
+            "water-flow"
+          ]
+        },
+        {
           "slug": "process-sign-off",
           "title": "The check sheet — what a finished process has to satisfy",
           "minutes": 35,
           "type": "practical",
-          "summary": "Twenty points. Nine settings with tolerances, five documents to hand in, three machine tests to explain. This is the grade for the module, and its items are what the eighteen preceding lessons were for.",
+          "summary": "Twenty points. Nine settings with tolerances, five documents to hand in, three machine tests to explain. This is the grade for the module, and its items are what the nineteen preceding lessons were for.",
           "videoId": "",
           "group": "signoff",
           "sections": [
