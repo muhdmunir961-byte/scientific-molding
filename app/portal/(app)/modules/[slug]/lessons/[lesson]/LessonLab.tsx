@@ -158,6 +158,11 @@ export default function LessonLab({
     return true;
   });
 
+  /* The head of a panel says which tab it belongs to, and the number has to be
+     the one printed on the tab — not the index in TABS, which has holes once an
+     unavailable tab is dropped. */
+  const stepOf = (id: Tab) => available.findIndex((entry) => entry.id === id) + 1;
+
   return (
     <div className="lab">
       <div className="lab-tabs" role="tablist" aria-label="Lab sections">
@@ -186,6 +191,17 @@ export default function LessonLab({
       {/* ============================================================ basics */}
       {tab === 'basics' && (
         <section className="lab-panel" role="tabpanel" id="lab-panel-basics" aria-labelledby="lab-tab-basics">
+          <LabHead
+            step={stepOf('basics')}
+            kicker="Reading"
+            title={study ? 'The idea, before the machine' : 'The idea, in order'}
+            lead={
+              study
+                ? `What ${study.title.toLowerCase()} measures, where it sits in the sequence, and what it proves.`
+                : 'The four parts of this module, and why the order is the order.'
+            }
+          />
+
           {lesson.sections.map((section) => (
             <div className="lab-basics" key={section.heading}>
               <h2>{section.heading}</h2>
@@ -220,6 +236,13 @@ export default function LessonLab({
       {/* =============================================================== sop */}
       {tab === 'sop' && study && (
         <section className="lab-panel" role="tabpanel" id="lab-panel-sop" aria-labelledby="lab-tab-sop">
+          <LabHead
+            step={stepOf('sop')}
+            kicker="Practical"
+            title="Confirm each step on the machine"
+            lead={`${steps.length} steps · ${confirmed.size} confirmed · saved to your profile, so you can stop and pick it up later.`}
+          />
+
           <div className="sop">
             <ol className="sop-list">
               {steps.map((step, index) => {
@@ -308,6 +331,13 @@ export default function LessonLab({
       {/* ========================================================= simulator */}
       {tab === 'simulator' && study && sim && (
         <section className="lab-panel" role="tabpanel" id="lab-panel-simulator" aria-labelledby="lab-tab-simulator">
+          <LabHead
+            step={stepOf('simulator')}
+            kicker="Simulator"
+            title="Enter the readings you took"
+            lead="Results update as you type. Nothing here leaves this device."
+          />
+
           <Simulator spec={sim} values={values} onChange={(id, value) => setValues((c) => ({ ...c, [id]: value }))} result={result} />
         </section>
       )}
@@ -315,11 +345,12 @@ export default function LessonLab({
       {/* ========================================================= exercises */}
       {tab === 'exercises' && (
         <section className="lab-panel" role="tabpanel" id="lab-panel-exercises" aria-labelledby="lab-tab-exercises">
-          <div className="lab-task">
-            <p className="portal-eyebrow" style={{ margin: 0 }}>Practice task</p>
-            <h2>{lesson.task.title}</h2>
-            <p>{lesson.task.detail}</p>
-          </div>
+          <LabHead
+            step={stepOf('exercises')}
+            kicker="Practice"
+            title={lesson.task.title}
+            lead={lesson.task.detail}
+          />
 
           {quizHref && (
             <div className="lab-quiz">
@@ -354,6 +385,10 @@ export default function LessonLab({
 
       {/* ========================================================== jobsheet */}
       {tab === 'jobsheet' && study && (
+        /*
+         * No LabHead on this panel: the jobsheet is already a titled document,
+         * and a second heading stacked above it would print twice.
+         */
         <section className="lab-panel" role="tabpanel" id="lab-panel-jobsheet" aria-labelledby="lab-tab-jobsheet">
           <Jobsheet
             lesson={lesson}
@@ -371,6 +406,38 @@ export default function LessonLab({
 }
 
 /* ============================================================= simulator */
+
+/**
+ * The head of a panel.
+ *
+ * Before this, each tab began with whatever it happened to contain first — an
+ * <h2>, a numbered list, a grid of inputs — so the five sections had no common
+ * shape and read as a pile rather than as a sequence. One header per panel, same
+ * three lines every time: which tab, what you do here, and the one sentence that
+ * tells you what to expect.
+ */
+function LabHead({
+  step,
+  kicker,
+  title,
+  lead,
+}: {
+  step: number;
+  kicker: string;
+  title: string;
+  lead: string;
+}) {
+  return (
+    <header className="lab-head">
+      <p className="lab-head-kicker">
+        <span aria-hidden="true">{step}</span>
+        {kicker}
+      </p>
+      <h2>{title}</h2>
+      <p className="lab-head-lead">{lead}</p>
+    </header>
+  );
+}
 
 function Simulator({
   spec,
