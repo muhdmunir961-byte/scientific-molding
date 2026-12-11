@@ -38,12 +38,20 @@ import type { Verdict } from '@/lib/portal/m1-calc';
 
 type Tab = 'basics' | 'sop' | 'simulator' | 'exercises' | 'jobsheet';
 
+/**
+ * The tabs, without their numbers.
+ *
+ * The numbers are applied after the unavailable ones are dropped, so a lesson
+ * that is reading only shows "1. Basics & SOP" and "2. Exercises & Quiz"
+ * instead of "1" followed by "4" — a numbering with holes in it reads as
+ * something broken or something hidden.
+ */
 const TABS: { id: Tab; label: string }[] = [
-  { id: 'basics', label: '1. Basics & SOP' },
-  { id: 'sop', label: '2. Run the SOP' },
-  { id: 'simulator', label: '3. Simulator' },
-  { id: 'exercises', label: '4. Exercises & Quiz' },
-  { id: 'jobsheet', label: '5. Jobsheet' },
+  { id: 'basics', label: 'Basics & SOP' },
+  { id: 'sop', label: 'Run the SOP' },
+  { id: 'simulator', label: 'Simulator' },
+  { id: 'exercises', label: 'Exercises & Quiz' },
+  { id: 'jobsheet', label: 'Jobsheet' },
 ];
 
 /** Where the device keeps working numbers. One key per lesson. */
@@ -139,17 +147,21 @@ export default function LessonLab({
   const steps = study?.steps ?? [];
   const progress = steps.length > 0 ? Math.round((confirmed.size / steps.length) * 100) : 0;
 
+  /*
+   * A lesson with no study has no procedure, no simulator and no jobsheet —
+   * showing three empty tabs would be a promise it cannot keep, so they are
+   * dropped rather than disabled.
+   */
+  const available = TABS.filter((entry) => {
+    if (!study) return entry.id === 'basics' || entry.id === 'exercises';
+    if (entry.id === 'simulator' && !sim) return false;
+    return true;
+  });
+
   return (
     <div className="lab">
       <div className="lab-tabs" role="tablist" aria-label="Lab sections">
-        {TABS.filter((entry) => {
-          /* A lesson with no study has no procedure, no simulator and no
-             jobsheet — showing three empty tabs would be a promise it cannot
-             keep, so they are hidden rather than disabled. */
-          if (!study) return entry.id === 'basics' || entry.id === 'exercises';
-          if (entry.id === 'simulator' && !sim) return false;
-          return true;
-        }).map((entry) => (
+        {available.map((entry, position) => (
           <button
             key={entry.id}
             type="button"
@@ -160,7 +172,7 @@ export default function LessonLab({
             data-active={tab === entry.id}
             onClick={() => setTab(entry.id)}
           >
-            {entry.label}
+            {position + 1}. {entry.label}
           </button>
         ))}
 
