@@ -4237,19 +4237,18 @@
 /* The verdict is a sentence, not a number, so it gets the full width and normal
    weight — right-aligned bold text over two lines is the least readable thing
    on a printed sheet. */
-.jobsheet-table tr[data-kind='verdict'] th {
-  width: 100%;
+.jobsheet-table tr[data-kind='verdict'] th,
+.jobsheet-table tr[data-kind='verdict'] td {
   padding-top: 9px;
   border-top: 1.5px solid #2b2723;
+  border-bottom: 0;
 }
 
 .jobsheet-table tr[data-kind='verdict'] td {
-  display: block;
-  width: 100%;
-  padding: 0 0 4px;
   text-align: left;
   font-weight: 400;
   color: #3f3a33;
+  line-height: 1.45;
 }
 
 .jobsheet-blank {
