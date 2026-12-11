@@ -84,6 +84,35 @@ function writeStore(key: string, value: unknown): void {
   }
 }
 
+/**
+ * A value the device keeps.
+ *
+ * Read in an effect, never in the initial state. Reading localStorage while
+ * rendering means the browser's first render can disagree with the HTML the
+ * server sent — the server has no device, so it rendered an empty form and the
+ * client immediately rendered a full one. That is a hydration mismatch, and now
+ * that a tab survives a reload through the URL it happens on every reload of the
+ * simulator or the jobsheet, not only when a tab is clicked.
+ *
+ * `ready` exists so the first, empty value is never written back over what is
+ * already stored.
+ */
+function useDeviceStore(key: string) {
+  const [value, setValue] = useState<Record<string, string>>({});
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    setValue(readStore<Record<string, string>>(key, {}));
+    setReady(true);
+  }, [key]);
+
+  useEffect(() => {
+    if (ready) writeStore(key, value);
+  }, [key, ready, value]);
+
+  return [value, setValue, ready] as const;
+}
+
 export default function LessonLab({
   lesson,
   moduleSlug,
@@ -131,24 +160,12 @@ export default function LessonLab({
   );
 
   /* ---- simulator readings (device) ----------------------------------- */
-  const [values, setValues] = useState<Record<string, string>>(() =>
-    readStore<Record<string, string>>(storageKey(lesson.slug, 'sim'), {}),
-  );
-
-  useEffect(() => {
-    writeStore(storageKey(lesson.slug, 'sim'), values);
-  }, [lesson.slug, values]);
+  const [values, setValues] = useDeviceStore(storageKey(lesson.slug, 'sim'));
 
   const result = sim ? sim.compute(values) : null;
 
   /* ---- jobsheet fields (device) -------------------------------------- */
-  const [sheet, setSheet] = useState<Record<string, string>>(() =>
-    readStore<Record<string, string>>(storageKey(lesson.slug, 'sheet'), {}),
-  );
-
-  useEffect(() => {
-    writeStore(storageKey(lesson.slug, 'sheet'), sheet);
-  }, [lesson.slug, sheet]);
+  const [sheet, setSheet] = useDeviceStore(storageKey(lesson.slug, 'sheet'));
 
   const patchSheet = (id: string, value: string) => setSheet((current) => ({ ...current, [id]: value }));
 
