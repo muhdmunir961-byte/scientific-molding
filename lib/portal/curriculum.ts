@@ -39,6 +39,14 @@ export interface Lesson {
   keyPoints: string[];
   task: { title: string; detail: string };
   /**
+   * Which block of the module this lesson belongs to.
+   *
+   * Set explicitly when a lesson is not about a workbook study — the sign-off
+   * lesson has no study record, and without this it would fall into the
+   * foundation block by default and read as an introduction.
+   */
+  group?: 'foundation' | 'validation' | 'development' | 'signoff';
+  /**
    * The workbook studies this lesson is about, resolved from
    * `studySlugs` in the authored JSON.
    *

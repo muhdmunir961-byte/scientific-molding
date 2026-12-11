@@ -100,7 +100,7 @@ export const VALIDATION_STUDIES: readonly Study[] = [
       'For shots #2\u201310, produce part(s) at each selected speed, and record the corresponding Actual Fill Times.',
     ],
     formula:
-      'Actual fill time falls as set speed rises. Deviations are read as a percentage of the setpoint, shot by shot.',
+      'Percent deviation = [(actual average speed \u2212 set speed) \u00f7 set speed] \u00d7 100, computed shot by shot \u2014 the workbook\u2019s own cell. Actual average speed comes from the measured fill time and the stroke, not from the controller.',
     decision:
       'Any setting outside the linear range is unavailable, whatever the controller accepts. Process sheets are written inside the range the machine actually delivered.',
   },
@@ -228,9 +228,9 @@ export const VALIDATION_STUDIES: readonly Study[] = [
     group: 'validation',
     purpose:
       'To determine the amount of stationary platen deflection during the moulding cycle. The results should be retained in the tool or process records.',
-    target: 'Recorded, not judged: the reading goes into the tool records.',
+    target: 'No fixed figure: \u201cacceptable value should be determined by the tool designer\u201d.',
     targetNote:
-      'The workbook sets no pass figure here. The number is evidence, and what matters is that it was taken on this machine with this mould.',
+      'That is the workbook\u2019s own cell, and it is the right answer: a platen\u2019s acceptable deflection depends on the mould it carries. The study produces the reading; the tool designer sets the limit; the records hold both.',
     produces: 'The deflection reading at the centre of the stationary platen during pack and hold.',
     prerequisite: 'A dial indicator on a magnetic base with an adjustable arm.',
     equipment: ['Injection moulding machine with a mould', 'Dial indicator on a magnetic base with an adjustable arm'],
@@ -296,9 +296,9 @@ export const VALIDATION_STUDIES: readonly Study[] = [
     title: 'Water flow: laminar or turbulent',
     group: 'validation',
     purpose: 'To determine whether the flow within the cooling system yields laminar or turbulent flow.',
-    target: 'Turbulent flow. Laminar flow cools the wall, not the part.',
+    target: 'Turbulent flow. A Reynolds number over 4,000 is generally accepted as turbulent.',
     targetNote:
-      'The workbook computes a Reynolds number from coolant temperature, velocity and channel diameter, and reads which regime the number falls in.',
+      '\u201cA Reynolds Number over 4,000 is generally accepted to be turbulent, providing optimum cooling efficiency\u201d \u2014 the workbook\u2019s own note. Its second note is the one people miss: \u201cup to three times the flow rate is needed for 50/50 water/ethylene glycol than water for turbulent flow (Re > 5000)\u201d. A glycol circuit that was fine as water is not fine as glycol.',
     produces:
       'Pipe diameter, coolant temperature and velocity, the kinematic viscosity at that temperature, and the resulting flow regime.',
     prerequisite: 'The coolant temperature and the flow at the channel, measured rather than assumed.',
@@ -314,7 +314,7 @@ export const VALIDATION_STUDIES: readonly Study[] = [
       'Read the resulting flow regime.',
     ],
     formula:
-      'Reynolds number Re = velocity \u00d7 diameter / kinematic viscosity, from which the regime follows. Turbulent flow is the target; the transition figure depends on the table used, so read the sheet\u2019s own chart rather than a remembered number.',
+      'Reynolds number Re = velocity \u00d7 diameter / kinematic viscosity, using the viscosity at the measured coolant temperature. Over 4,000 is turbulent; the workbook\u2019s glycol note uses Re > 5,000 because a 50/50 mix needs more flow to get there.',
     decision:
       'A laminar circuit removes roughly half the heat a turbulent one does at the same flow. Before adding chillers or dropping the setpoint, check whether the water is actually moving the way it needs to.',
   },
@@ -337,7 +337,7 @@ export const DEVELOPMENT_STUDIES: readonly Study[] = [
       'To determine the minimum amount of clamp force (tonnage) required to properly clamp a particular injection mould.',
     target: 'The smallest clamp that holds the mould shut, with no flash, at the validated pack pressure.',
     targetNote:
-      'The workbook computes a requirement and the press proves it: the calculated figure sizes the booking, and a clamp reduction study on the press finds the floor. The two are different numbers and both are needed.',
+      'The workbook computes a requirement and the press proves it: the calculated figure sizes the booking, and a clamp reduction study on the press finds the floor. The two are different numbers and both are needed. On the tonnage factor itself the sheet is explicit: \u201cit can be obtained from the material supplier or from existing production criteria (calculated average cavity pressure)\u201d.',
     produces:
       'Total projected area, the tonnage factor for the material, and the minimum required clamp force.',
     prerequisite:
@@ -372,7 +372,9 @@ export const DEVELOPMENT_STUDIES: readonly Study[] = [
     targetNote:
       'The answer is a range that spans machines, not one machine\u2019s best number \u2014 which is the whole point of the study being run on the set.',
     produces:
-      'Ten speeds from fast to slow with transfer pressure, fill time and part quality, and the min/max volumetric flow rate that produced quality.',
+      'A Table of Target Machines (machine name, screw diameter, maximum linear speed, maximum volumetric flow rate, maximum system pressure, intensification ratio, maximum specific pressure), then ten speeds with transfer pressure, fill time and part quality, then the min/max volumetric flow rate that produced quality.',
+    formula:
+      'Volumetric flow rate = linear fill speed \u00d7 screw area, or = percent of maximum linear speed \u00d7 maximum linear speed \u00d7 screw area. Screw area = diameter\u00b2 \u00d7 0.7854. Maximum specific pressure = intensification ratio \u00d7 maximum hydraulic pressure.',
     prerequisite:
       'Speed linearity known on every target machine, so a flow rate quoted in volumetric terms means the same thing on each.',
     equipment: ['Injection moulding machine with closed-loop, first-stage injection'],
@@ -456,7 +458,7 @@ export const DEVELOPMENT_STUDIES: readonly Study[] = [
     targetNote:
       '\u201cIf gate seal is desirable, suggested Optimal Hold Time is one second longer than the Gate Seal Time.\u201d The qualifier matters: a deliberately unsealed gate is a legitimate choice, and this study is how you know which one you have.',
     produces:
-      'Part weight against second-stage time, the point at which weight stops climbing, and the chosen hold time.',
+      'Part weight against second-stage time, the percent change between consecutive shots, and a \u201cgate sealed between\u201d shot number \u2014 the sheet reports the seal as falling between two shots rather than at one.',
     prerequisite: 'Parts weighed without gates or runners.',
     equipment: [
       'Injection moulding machine with closed-loop, first-stage injection',
@@ -481,9 +483,9 @@ export const DEVELOPMENT_STUDIES: readonly Study[] = [
     title: 'Cooling optimisation',
     group: 'development',
     purpose: 'To determine optimal cooling time.',
-    target: 'The hottest section of the part at ejection inside the target range.',
+    target: 'The hottest section of the part at ejection inside the target range for that material and tolerance.',
     targetNote:
-      'The workbook measures the hottest, or least cooled, section \u2014 not an average. The average part is always cooler than the part\u2019s worst spot, and the worst spot is what warps.',
+      'The workbook measures the hottest, or least cooled, section \u2014 not an average. The average part is always cooler than the part\u2019s worst spot, and the worst spot is what warps. The target range is not left to the supplier here: the sheet carries its own table of part temperature at ejection for 30 polymers, each in high, medium and low tolerance bands. Read it with care \u2014 the columns are labelled \u00b0C but the magnitudes are Fahrenheit (ABS is listed at 95\u2013194, which as Celsius would be above its melt). The numbers are in the reference table below this module, with that warning attached.',
     produces:
       'Part temperature at ejection against cooling time, the optimised temperature, and the optimised cooling time.',
     prerequisite: 'The machine running in full-automatic mode, so the cycle is the cycle.',
@@ -532,3 +534,329 @@ export const PASS_CRITERIA: readonly { study: string; criterion: string; tab: st
   { study: 'Water flow', criterion: 'Turbulent, not laminar', tab: 'Water Flow' },
   { study: 'Gate seal', criterion: 'Hold time = gate seal + 1 s', tab: 'Hold Time' },
 ];
+
+/* ============================================================ the sign-off */
+
+/**
+ * The DECOUPLED MOLDING® II Process Development Check Sheet (`D2` tab).
+ *
+ * ── Why this is not "one more study" ────────────────────────────────────
+ * The fifteen studies are instruments. This sheet is the grade. Its own header
+ * calls it "Master Molder I", it totals `AP59 = 20` points, and every line is a
+ * judgement a trainer signs. Without it the course teaches fifteen procedures
+ * and never says what a finished process looks like.
+ *
+ * ── What is transcribed and what is repaired ────────────────────────────
+ * The criterion, the tolerance and the point value are the workbook's. Three
+ * words are corrected because they are typos, not terminology: "Funcioning" →
+ * functioning, "busines card" → business card, "Cusion" → cushion. Nothing else
+ * is changed, and the tolerances are quoted exactly as the cells print them.
+ */
+export type CheckPoint = {
+  /** The workbook's criterion, in its own words. */
+  readonly criterion: string;
+  /** What satisfies it, including the tolerance the sheet states. */
+  readonly requirement: string;
+  /** The single reading or record the sheet asks for. */
+  readonly evidence: string;
+  /** `AP` column, as printed. */
+  readonly points: number;
+};
+
+export interface CheckSection {
+  readonly title: string;
+  /** Why this block is graded as a block, in the sheet's own framing. */
+  readonly note: string;
+  readonly items: readonly CheckPoint[];
+}
+
+export const CHECK_SHEET: readonly CheckSection[] = [
+  {
+    title: 'Process settings',
+    note: 'Twelve of the twenty points. Each one is a setting that has a number attached and a tolerance you can fail.',
+    items: [
+      {
+        criterion: 'Barrel temperature settings and melt temperature to \u00b110\u00b0',
+        requirement: 'Every zone setting recorded, and the measured melt within 10\u00b0 of the target melt range.',
+        evidence: 'Zone 1\u2013nozzle settings, target melt range, actual melt temperature.',
+        points: 0.5,
+      },
+      {
+        criterion: 'Mould temperature settings to \u00b110\u00b0',
+        requirement: 'Target mould temperature range stated, and both sides measured inside 10\u00b0 of it.',
+        evidence: 'Target range, A-side and B-side mould temperature.',
+        points: 0.5,
+      },
+      {
+        criterion: 'Appropriate first-stage back-up setting (injection high pressure limit)',
+        requirement:
+          'The high-pressure limit is set above the specific pressure at transfer, so the limit protects the tool without limiting the fill. The sheet records the specific pressure at transfer (or peak injection pressure).',
+        evidence: 'Specific pressure at transfer, first-stage backup pressure setting.',
+        points: 2,
+      },
+      {
+        criterion: 'Screw RPM set so recovery is complete 1\u20132 seconds before mould open',
+        requirement: 'Recovery finishes with 1\u20132 s of cycle left. Finishing early wastes cycle time; finishing late means the next shot starts from an incomplete recovery.',
+        evidence: 'Screw RPM, recovery time, cycle time.',
+        points: 1,
+      },
+      {
+        criterion: 'Cushion is 5\u201310% of shot size',
+        requirement: 'Cushion size \u00f7 shot size (shot size without decompression) lands between 0.05 and 0.10.',
+        evidence: 'Cushion size, shot size without decompression, the ratio.',
+        points: 2,
+      },
+      {
+        criterion: 'Cycle time to \u00b10.5 seconds',
+        requirement: 'Target cycle time stated and the actual cycle within half a second of it, shot after shot.',
+        evidence: 'Cycle time target, actual, and the difference.',
+        points: 2,
+      },
+      {
+        criterion: 'Mould protect functioning properly',
+        requirement: 'Mould protect stops the press on a single business card. Not on two, not on none.',
+        evidence: 'A mould protect test, performed and recorded.',
+        points: 1,
+      },
+      {
+        criterion: 'V\u2192P transfer position achieves 95\u201399% fill-only weight',
+        requirement:
+          'The part at transfer weighs 95\u201399% of a 100% visually filled but unpacked part. Below 95% the process is short-shot dependent; above 99% there is no fill margin left.',
+        evidence: 'Weight of fill-only at V\u2192P transfer, weight of 100% visually filled unpacked part, and the percentage.',
+        points: 2,
+      },
+      {
+        criterion: 'Proper hold pressure \u2014 no screw bounce',
+        requirement: 'Hold pressure low enough that the screw does not bounce at the end of hold, and high enough that the part is packed.',
+        evidence: 'A hold pressure and a cushion trace showing no bounce.',
+        points: 1,
+      },
+    ],
+  },
+  {
+    title: 'Process documentation',
+    note: 'Five points, one per document. The sheet asks you to explain purpose and interpret results, not to hand in a filled file.',
+    items: [
+      {
+        criterion: 'Process set-up sheet',
+        requirement: 'A sheet a second engineer could run the job from, carrying conditions rather than only setpoints.',
+        evidence: 'The process set-up sheet.',
+        points: 1,
+      },
+      {
+        criterion: 'Clamp force (tonnage) calculation',
+        requirement: 'Total projected area, the tonnage factor and its source, and the minimum required clamp force.',
+        evidence: 'The calculation, and the press it booked.',
+        points: 1,
+      },
+      {
+        criterion: 'Fill flow study',
+        requirement: 'A volumetric flow rate at which every target machine produces a quality part.',
+        evidence: 'The sweep and the selected flow rate.',
+        points: 1,
+      },
+      {
+        criterion: 'Dynamic cavity imbalance study',
+        requirement: 'Every cavity weighed at fast, medium and slow speed, with the imbalance inside 6%.',
+        evidence: 'Per-cavity weights and the variation at each speed.',
+        points: 1,
+      },
+      {
+        criterion: 'Hold time (gate seal) study',
+        requirement: 'Gate seal time identified from a weight plateau, and the hold time chosen against it.',
+        evidence: 'Part weight against second-stage time, and the gate seal shot.',
+        points: 1,
+      },
+    ],
+  },
+  {
+    title: 'Machine performance tests',
+    note: 'Three points. These are the validation studies that decide whether the other twelve points are measurable at all.',
+    items: [
+      {
+        criterion: 'Injection speed linearity study',
+        requirement: 'Set speed against actual fill time across ten shots, and the linear range stated.',
+        evidence: 'The ten shots and the plotted line.',
+        points: 1,
+      },
+      {
+        criterion: 'Load sensitivity study',
+        requirement: 'In-mould and open shot compared at the same speed, inside the unit-correct tolerance.',
+        evidence: 'Both pressure and fill-time pairs, and the percent change.',
+        points: 1,
+      },
+      {
+        criterion: 'Dynamic check ring repeatability study',
+        requirement: 'Ten fill-only short shots with variation of 3% or less.',
+        evidence: 'The ten weights and the calculated variation.',
+        points: 1,
+      },
+    ],
+  },
+];
+
+/** The sheet's own total, so the page can check the parts add up. */
+export const CHECK_SHEET_TOTAL = CHECK_SHEET.reduce(
+  (sum, section) => sum + section.items.reduce((inner, item) => inner + item.points, 0),
+  0,
+);
+
+/* ========================================================== screw speed */
+
+/**
+ * One row of the `Screw Speed` reference tab.
+ *
+ * ── Why the surface speed matters more than the RPM ─────────────────────
+ * The sheet gives every material a lower, optimum and maximum *screw surface
+ * speed* in mm/s, and then converts that to RPM for nine screw diameters. The
+ * surface speed is the material property — how much shear the polymer will take
+ * at the barrel wall. The RPM is only what that means on a particular screw.
+ *
+ * That is why the same job on a 22 mm screw and a 44 mm screw has different RPM
+ * for the same material and the same result, and why copying RPM between presses
+ * with different screw diameters is a change to the process, not a copy of it.
+ */
+export interface ScrewSpeedRow {
+  readonly material: string;
+  /** Drying, as the sheet states it. "N/A" where it states that. */
+  readonly drying: string;
+  /** Screw surface speed, mm/s: `D`, `E`, `F`. */
+  readonly lower: number;
+  readonly optimum: number;
+  readonly maximum: number;
+}
+
+/**
+ * The reference rows, transcribed.
+ *
+ * ── The warning belongs with the numbers ────────────────────────────────
+ * The tab's own last line is "This table is for reference only. Always check
+ * against material supplier technical data sheets and processing guides for
+ * exact grade specific information." Printing the table without that sentence
+ * would turn a prompt into an instruction.
+ */
+export const SCREW_SPEEDS: readonly ScrewSpeedRow[] = [
+  { material: 'ABS', drying: '4 hrs at 80 °C', lower: 450, optimum: 550, maximum: 650 },
+  { material: 'ASA', drying: '2–4 hrs at 85 °C', lower: 500, optimum: 600, maximum: 650 },
+  { material: 'BDS', drying: '1–1.5 hrs at 60 °C', lower: 600, optimum: 700, maximum: 750 },
+  { material: 'EVA', drying: '8 hrs at 55 °C', lower: 400, optimum: 500, maximum: 550 },
+  { material: 'GPPS', drying: 'N/A', lower: 700, optimum: 800, maximum: 950 },
+  { material: 'HDPE', drying: 'N/A', lower: 650, optimum: 750, maximum: 800 },
+  { material: 'HIPS', drying: '3–4 hrs at 70 °C', lower: 750, optimum: 850, maximum: 900 },
+  { material: 'HIPS F/C', drying: '3–4 hrs at 70 °C', lower: 850, optimum: 950, maximum: 1000 },
+  { material: 'LDPE', drying: 'N/A', lower: 600, optimum: 700, maximum: 750 },
+  { material: 'LLDPE', drying: 'N/A', lower: 600, optimum: 700, maximum: 750 },
+  { material: 'Nylon 11', drying: '2–4 hrs at 80 °C', lower: 300, optimum: 400, maximum: 500 },
+  { material: 'Nylon 6', drying: '2–4 hrs at 80 °C', lower: 300, optimum: 400, maximum: 500 },
+  { material: 'Nylon 66', drying: '2–4 hrs at 80 °C', lower: 300, optimum: 400, maximum: 500 },
+  { material: 'PBT', drying: '3–5 hrs at 120 °C', lower: 250, optimum: 300, maximum: 350 },
+  { material: 'PC', drying: '4 hrs at 120 °C', lower: 300, optimum: 400, maximum: 500 },
+  { material: 'PC/ABS', drying: '2–4 hrs at 110 °C', lower: 350, optimum: 450, maximum: 550 },
+  { material: 'PEEK', drying: '3 hrs at 150 °C', lower: 250, optimum: 300, maximum: 400 },
+  { material: 'PEI', drying: '4 hrs at 150 °C', lower: 300, optimum: 400, maximum: 500 },
+  { material: 'PETP', drying: '2–4 hrs at 135 °C', lower: 150, optimum: 200, maximum: 250 },
+  { material: 'PES', drying: '3–4 hrs at 135 °C', lower: 150, optimum: 200, maximum: 250 },
+  { material: 'PETB', drying: '2–4 hrs at 150 °C', lower: 250, optimum: 300, maximum: 400 },
+  { material: 'PMMA', drying: '2–4 hrs at 75 °C', lower: 250, optimum: 350, maximum: 400 },
+  { material: 'POM (CO)', drying: '2–4 hrs at 110 °C', lower: 150, optimum: 300, maximum: 450 },
+  { material: 'POM (HO)', drying: '2–4 hrs at 110 °C', lower: 100, optimum: 200, maximum: 300 },
+  { material: 'PP', drying: 'N/A', lower: 650, optimum: 750, maximum: 800 },
+  { material: 'PPEPDM', drying: '2–4 hrs at 70 °C', lower: 450, optimum: 550, maximum: 650 },
+  { material: 'PPO-M', drying: '2 hrs at 100 °C', lower: 300, optimum: 400, maximum: 500 },
+  { material: 'PPS', drying: '3–6 hrs at 150 °C', lower: 150, optimum: 200, maximum: 300 },
+  { material: 'PPVC', drying: '2 hrs at 65 °C', lower: 125, optimum: 150, maximum: 250 },
+  { material: 'PSU', drying: '3–4 hrs at 135 °C', lower: 125, optimum: 150, maximum: 200 },
+  { material: 'SAN', drying: '3–4 hrs at 70 °C', lower: 300, optimum: 400, maximum: 450 },
+  { material: 'UPVC', drying: 'N/A', lower: 125, optimum: 150, maximum: 200 },
+] as const;
+
+/** The sheet's own warning, verbatim apart from its two typos. */
+export const SCREW_SPEED_WARNING =
+  'This table is for reference only. Always check against material supplier technical data sheets and processing guides for exact grade specific information.';
+
+/** The screw diameters the RPM columns are built for, mm. */
+export const SCREW_DIAMETERS = [18, 22, 25, 28, 30, 32, 35, 44, 55] as const;
+
+/**
+ * RPM from a screw surface speed.
+ *
+ *     RPM = surface speed (mm/s) \u00f7 (0.0524 \u00d7 diameter (mm))
+ *
+ * `0.0524` is \u03c0/60 written to four figures, so the expression is surface speed
+ * divided by the circumference, converted from per-second to per-minute:
+ *
+ *     550 mm/s \u00f7 (\u03c0 \u00d7 18 mm) \u00d7 60 = 583 rpm
+ *
+ * The sheet's own cells are `=E5/18/0.0524` and so on, one per diameter column.
+ */
+export function rpmFor(surfaceSpeedMmS: number, diameterMm: number): number {
+  if (diameterMm <= 0) return 0;
+  return surfaceSpeedMmS / diameterMm / 0.0524;
+}
+
+/* ======================================================= cooling targets */
+
+/**
+ * Part temperature at ejection, per the `Cooling Optimization` tab.
+ *
+ * ── The unit warning is the point ───────────────────────────────────────
+ * The sheet labels these columns `\u00b0C`. The magnitudes are Fahrenheit: it lists
+ * ABS at 95\u2013194, and ABS cannot be ejected above its own melt. Read as \u00b0F the
+ * same numbers are 35\u201390 \u00b0C, which is what an ABS part is actually ejected
+ * at. So the table is filed here with `unitAsPrinted` and `unitSuspect` rather
+ * than silently converted: converting would be inventing, and printing the
+ * label as fact would be teaching a number that cannot be right.
+ *
+ * ── Why it is worth carrying anyway ─────────────────────────────────────
+ * Even with the unit in doubt, the *structure* is the lesson: three tolerance
+ * bands per polymer, and a high-tolerance part pulled colder than a low-tolerance
+ * one. That relationship is correct in either unit.
+ */
+export interface CoolingTarget {
+  readonly material: string;
+  /** Min/max for each tolerance band, as printed. */
+  readonly high: readonly [number, number];
+  readonly medium: readonly [number, number];
+  readonly low: readonly [number, number];
+}
+
+export const COOLING_TARGETS: readonly CoolingTarget[] = [
+  { material: 'ABS', high: [95, 131], medium: [131, 176], low: [176, 194] },
+  { material: 'CA', high: [95, 122], medium: [122, 149], low: [149, 176] },
+  { material: 'CAB', high: [86, 113], medium: [113, 140], low: [140, 167] },
+  { material: 'CP', high: [86, 104], medium: [104, 131], low: [131, 158] },
+  { material: 'ETFE', high: [284, 302], medium: [302, 320], low: [320, 356] },
+  { material: 'FEP', high: [320, 356], medium: [356, 392], low: [392, 428] },
+  { material: 'LCP', high: [140, 212], medium: [212, 284], low: [284, 356] },
+  { material: 'PA 11', high: [140, 176], medium: [176, 220], low: [220, 266] },
+  { material: 'PA 12', high: [104, 140], medium: [140, 176], low: [176, 212] },
+  { material: 'PA 6', high: [122, 158], medium: [158, 194], low: [194, 230] },
+  { material: 'PA 6.10', high: [104, 131], medium: [131, 158], low: [158, 185] },
+  { material: 'PA 6.6', high: [167, 194], medium: [194, 248], low: [248, 302] },
+  { material: 'PAEK', high: [248, 293], medium: [293, 320], low: [320, 356] },
+  { material: 'PAI', high: [392, 428], medium: [428, 446], low: [446, 464] },
+  { material: 'PAR', high: [248, 284], medium: [284, 320], low: [320, 366] },
+  { material: 'PBT', high: [140, 167], medium: [167, 194], low: [194, 248] },
+  { material: 'PC', high: [140, 185], medium: [185, 230], low: [230, 266] },
+  { material: 'PC/ABS', high: [95, 131], medium: [131, 176], low: [176, 194] },
+  { material: 'PE Rigid', high: [104, 122], medium: [122, 140], low: [140, 167] },
+  { material: 'PE Soft', high: [86, 104], medium: [104, 122], low: [122, 149] },
+  { material: 'PEI', high: [275, 302], medium: [302, 338], low: [338, 374] },
+  { material: 'PES', high: [266, 294], medium: [294, 330], low: [330, 374] },
+  { material: 'PET', high: [167, 203], medium: [203, 248], low: [248, 302] },
+  { material: 'PMMA', high: [122, 158], medium: [158, 194], low: [194, 230] },
+  { material: 'POM', high: [140, 176], medium: [176, 212], low: [212, 266] },
+  { material: 'PP', high: [113, 131], medium: [131, 149], low: [149, 176] },
+  { material: 'PPE mod', high: [149, 176], medium: [176, 203], low: [203, 230] },
+  { material: 'PPS', high: [248, 293], medium: [293, 338], low: [338, 374] },
+  { material: 'PS', high: [68, 95], medium: [95, 113], low: [113, 140] },
+  { material: 'PSU', high: [212, 266], medium: [266, 320], low: [320, 374] },
+];
+
+/** How the sheet labels the unit, and that it disagrees with its own numbers. */
+export const COOLING_TARGET_UNIT = {
+  asPrinted: '\u00b0C',
+  suspect: true,
+  note:
+    'The sheet labels these columns \u00b0C, but ABS at 95\u2013194 cannot be a Celsius ejection temperature \u2014 that is above its melt. Read as Fahrenheit the same figures are 35\u201390 \u00b0C, which is what ABS is ejected at. Confirm the unit with the trainer before writing a target on a process sheet.',
+} as const;

@@ -2,6 +2,16 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { findLesson } from '@/lib/portal/curriculum';
+import {
+  CHECK_SHEET,
+  CHECK_SHEET_TOTAL,
+  COOLING_TARGETS,
+  COOLING_TARGET_UNIT,
+  rpmFor,
+  SCREW_DIAMETERS,
+  SCREW_SPEED_WARNING,
+  SCREW_SPEEDS,
+} from '@/lib/portal/m1-studies';
 import { EMPTY_VIDEO, embedUrl, SHAPE_RATIO } from '@/lib/portal/video-frame';
 import { currentAccess } from '@/lib/portal/guard';
 import { completedLessonKeys } from '@/lib/portal/progress';
@@ -190,6 +200,144 @@ export default async function LessonPage({
               </div>
             </section>
           ))}
+
+          {lesson.slug === 'process-sign-off' && (
+            <section className="check-sheet" aria-label="DECOUPLED MOLDING II process development check sheet">
+              <header className="check-head">
+                <div>
+                  <p className="study-kicker">DECOUPLED MOLDING&reg; II &middot; Master Molder I</p>
+                  <h2>Process Development Check Sheet</h2>
+                </div>
+                <div className="check-total">
+                  <strong>{CHECK_SHEET_TOTAL}</strong>
+                  <span>points</span>
+                </div>
+              </header>
+
+              {CHECK_SHEET.map((section) => (
+                <div className="check-section" key={section.title}>
+                  <div className="check-section-head">
+                    <h3>{section.title}</h3>
+                    <span>
+                      {section.items.reduce((sum, item) => sum + item.points, 0)} points
+                    </span>
+                  </div>
+                  <p className="check-note">{section.note}</p>
+
+                  <ul className="check-list">
+                    {section.items.map((item) => (
+                      <li key={item.criterion}>
+                        <span className="check-points">{item.points}</span>
+                        <div className="check-body">
+                          <strong>{item.criterion}</strong>
+                          <p>{item.requirement}</p>
+                          <span className="check-evidence">Evidence: {item.evidence}</span>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </section>
+          )}
+
+          {lesson.slug === 'screw-speed-recovery-cushion' && (
+            <section className="ref-table-block" aria-label="Screw surface speed reference">
+              <div className="ref-head">
+                <h2>Screw surface speed by material</h2>
+                <span>mm/s &middot; the tab&rsquo;s RPM columns are derived from the optimum</span>
+              </div>
+
+              <p className="ref-warning">{SCREW_SPEED_WARNING}</p>
+
+              <div className="ref-scroll">
+                <table className="ref-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Material</th>
+                      <th scope="col">Drying</th>
+                      <th scope="col" className="num">Lower</th>
+                      <th scope="col" className="num">Optimum</th>
+                      <th scope="col" className="num">Maximum</th>
+                      <th scope="col" className="num">RPM @ 30 mm</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {SCREW_SPEEDS.map((row) => (
+                      <tr key={row.material}>
+                        <th scope="row">{row.material}</th>
+                        <td>{row.drying}</td>
+                        <td className="num">{row.lower}</td>
+                        <td className="num">{row.optimum}</td>
+                        <td className="num">{row.maximum}</td>
+                        <td className="num">{Math.round(rpmFor(row.optimum, 30))}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <p className="ref-foot">
+                RPM shown for a 30 mm screw, computed with{' '}
+                <code>RPM = surface speed &divide; (0.0524 &times; diameter)</code>. The workbook
+                carries columns for {SCREW_DIAMETERS.join(', ')} mm; the formula above replaces
+                the need to look them up.
+              </p>
+            </section>
+          )}
+
+          {lesson.slug === 'cooling-optimisation' && (
+            <section className="ref-table-block" aria-label="Part temperature at ejection targets">
+              <div className="ref-head">
+                <h2>Part temperature at ejection by material</h2>
+                <span>three tolerance bands, as the workbook tab prints them</span>
+              </div>
+
+              <p className="ref-warning" data-tone="warn">
+                <strong>Check the unit.</strong> {COOLING_TARGET_UNIT.note}
+              </p>
+
+              <div className="ref-scroll">
+                <table className="ref-table">
+                  <thead>
+                    <tr>
+                      <th scope="col" rowSpan={2}>Material</th>
+                      <th scope="col" colSpan={2}>High tolerance</th>
+                      <th scope="col" colSpan={2}>Medium</th>
+                      <th scope="col" colSpan={2}>Low tolerance</th>
+                    </tr>
+                    <tr>
+                      <th scope="col" className="num">min</th>
+                      <th scope="col" className="num">max</th>
+                      <th scope="col" className="num">min</th>
+                      <th scope="col" className="num">max</th>
+                      <th scope="col" className="num">min</th>
+                      <th scope="col" className="num">max</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {COOLING_TARGETS.map((row) => (
+                      <tr key={row.material}>
+                        <th scope="row">{row.material}</th>
+                        <td className="num">{row.high[0]}</td>
+                        <td className="num">{row.high[1]}</td>
+                        <td className="num">{row.medium[0]}</td>
+                        <td className="num">{row.medium[1]}</td>
+                        <td className="num">{row.low[0]}</td>
+                        <td className="num">{row.low[1]}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <p className="ref-foot">
+                Values transcribed from the Cooling Optimization tab. The sheet labels them{' '}
+                {COOLING_TARGET_UNIT.asPrinted}; read the warning above before using any of them
+                on a process sheet.
+              </p>
+            </section>
+          )}
 
           <div className="lesson-body">
             {lesson.sections.map((section) => (

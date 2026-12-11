@@ -1,8 +1,8 @@
 {
   "$comment": "Module 1 check, rebuilt from the Master Molder I workbook. Every answer below is a fact stated in the workbook procedure or its target cell — the pass figures, the order the studies have to run in, and the traps that make a valid test invalid. Correct answers are spread across all four positions on purpose: with every answer at the same index, guessing one letter scores 67% and the exam measures nothing. Written as a separate file so a trainer can correct a question without touching the seed code, and so the questions can be reviewed in a diff beside the study data they test.",
   "slug": "m1-fundamental-quiz",
-  "title": "M1 — Machine validation and process development",
-  "description": "Twelve questions on the fifteen studies: the pass criteria, the order they must run in, and what invalidates a study before it starts.",
+  "title": "M1 — Machine validation, process development and sign-off",
+  "description": "Eighteen questions on the fifteen studies, the twenty-point check sheet, and the traps that make a valid test invalid.",
   "passScore": 75,
   "questions": [
     {
@@ -136,6 +136,72 @@
       ],
       "answerIndex": 1,
       "explanation": "Neither study is a test you pass. The readings belong in the records so this machine and this mould can be compared against themselves after a repair, or against the same mould on another press. The workbook's own wording for mould deflection is \"whenever mould integrity is in question\" — a judgement, supported by evidence."
+    },
+    {
+      "prompt": "The check sheet grades a cushion of 5–10%. 5–10% of what?",
+      "options": [
+        "Of the shot size measured without decompression",
+        "Of the barrel capacity",
+        "Of the recovery time",
+        "Of the part weight"
+      ],
+      "answerIndex": 0,
+      "explanation": "Cushion size divided by shot size, where shot size is the total shot without decompression. Below 5% there is no fill margin; above 10% hold pressure is compressing the barrel rather than packing the part."
+    },
+    {
+      "prompt": "Two presses run the same material and job, one with a 22 mm screw and one with a 44 mm screw. What is the same on both?",
+      "options": [
+        "The RPM",
+        "The recovery time",
+        "The shot size in grams",
+        "The screw surface speed in mm/s"
+      ],
+      "answerIndex": 3,
+      "explanation": "Surface speed is the material property — the shear the polymer takes at the barrel wall. RPM is only what that becomes on a given screw diameter: RPM = surface speed ÷ (0.0524 × diameter), where 0.0524 is π/60."
+    },
+    {
+      "prompt": "The workbook's water flow tab says a Reynolds number over 4,000 is turbulent. What does it say about a 50/50 water/glycol mix?",
+      "options": [
+        "The same 4,000 figure applies",
+        "Up to three times the flow rate is needed to reach turbulent flow",
+        "Glycol is always turbulent and needs no check",
+        "The figure drops to 2,000 because glycol is more viscous"
+      ],
+      "answerIndex": 1,
+      "explanation": "Up to three times the flow rate is needed for 50/50 water/ethylene glycol than for water to reach turbulent flow, which the tab states against Re > 5,000. A circuit that was fine as water is not fine as glycol."
+    },
+    {
+      "prompt": "The platen and mould deflection studies have no fixed pass figure. Who sets the acceptable value?",
+      "options": [
+        "The machine manufacturer",
+        "The material supplier",
+        "The tool designer",
+        "The workbook's default target"
+      ],
+      "answerIndex": 2,
+      "explanation": "The workbook's own cell: \"Acceptable value should be determined by the tool designer.\" The study produces the reading, the tool designer sets the limit, and the records hold both."
+    },
+    {
+      "prompt": "On the check sheet, mould protect is graded against which test?",
+      "options": [
+        "Two business cards must stop the press",
+        "The press must complete a full cycle without stopping",
+        "A dial indicator reading under 0.1 mm",
+        "One business card must stop the press, and two must not be needed"
+      ],
+      "answerIndex": 3,
+      "explanation": "\"Mould protect functioning properly (single business card)\". One card stops it. If two cards are needed the protection is too slow to protect anything; if one card does not stop it, nothing is protected."
+    },
+    {
+      "prompt": "A process signs off on the check sheet but the part still varies. Which tab addresses what the check sheet does not?",
+      "options": [
+        "D3, DECOUPLED MOLDING III, which separates gate packing from cavity packing",
+        "ROI, which recalculates the part cost",
+        "Screw Speed, which is only a reference table",
+        "PROGRAM, which carries the macro settings"
+      ],
+      "answerIndex": 0,
+      "explanation": "D3 records a pack flow rate, pack time, and peak post-gate and end-of-cavity pressures. It separates the packing of the gate from the packing of the cavity, which is the extra control a II process does not have."
     }
   ]
 }

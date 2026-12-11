@@ -70,22 +70,24 @@ export default async function ModulePage({
    * what an author expects.
    */
   const lessonGroups = (() => {
-    const order = ['foundation', 'validation', 'development'] as const;
+    const order = ['foundation', 'validation', 'development', 'signoff'] as const;
     const titles = {
       foundation: 'How this course thinks',
       validation: 'Machine validation — can the machine be trusted?',
       development: 'Process development — what is the process?',
+      signoff: 'The sign-off — is the process finished?',
     } as const;
     const blurbs = {
       foundation: 'read first',
       validation: 'nine studies, in dependency order',
       development: 'six studies, each producing a process sheet value',
+      signoff: 'twenty points',
     } as const;
 
     type Row = { lesson: NonNullable<typeof curriculum>['lessons'][number]; index: number };
     const buckets = new Map<(typeof order)[number], Row[]>();
     (curriculum?.lessons ?? []).forEach((lesson, index) => {
-      const key = lesson.studies[0]?.group ?? 'foundation';
+      const key = lesson.group ?? lesson.studies[0]?.group ?? 'foundation';
       const list = buckets.get(key) ?? [];
       list.push({ lesson, index } satisfies Row);
       buckets.set(key, list);

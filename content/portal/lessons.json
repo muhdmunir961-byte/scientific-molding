@@ -3,7 +3,7 @@
   "modules": [
     {
       "slug": "m1-fundamental",
-      "intro": "Module 1 is fifteen studies, not fifteen topics. Nine of them test whether the machine and the tool can be trusted at all; six of them turn a trusted machine into a process sheet. Every procedure, target and formula here is taken from the Master Molder I validation and development workbook, and each lesson opens the study it describes.",
+      "intro": "Module 1 is fifteen studies and one check sheet, not fifteen topics. Nine studies test whether the machine and the tool can be trusted at all; six turn a trusted machine into a process sheet; the check sheet is the twenty-point sign-off that says the process is finished. Every procedure, target, tolerance and formula here is taken from the Master Molder I validation and development workbook, and each lesson opens the study it describes.",
       "lessons": [
         {
           "slug": "the-moulding-system",
@@ -99,6 +99,40 @@
           "task": {
             "title": "Reproduce a fill-only short shot",
             "detail": "On a machine you can work with: turn off pack and hold, set a short shot that fills roughly 95% of the cavity, and produce five shots. Weigh each one. Report the five weights, their average and the variation percentage — that is the check ring test, and it is your first data point for this module."
+          }
+        },
+        {
+          "slug": "screw-speed-recovery-cushion",
+          "title": "Screw surface speed, recovery and cushion",
+          "minutes": 25,
+          "type": "reading",
+          "summary": "The workbook’s Screw Speed tab gives each material a surface speed in mm/s and converts it to RPM for nine screw diameters. The surface speed is the material property; the RPM is only what it means on your screw. This is why the same job runs at different RPM on a 22 mm and a 44 mm barrel.",
+          "videoId": "",
+          "group": "foundation",
+          "sections": [
+            {
+              "heading": "RPM is not portable; surface speed is",
+              "body": "Two presses, same material, same job. One has a 22 mm screw, the other a 44 mm. The correct RPM for the 22 mm screw is roughly double the 44 mm — because the plastic at the barrel wall travels the circumference once per revolution, and the small screw's circumference is half the size.\n\nThe number the material cares about is the surface speed in mm/s: how much shear the polymer is being asked to take at the wall. Every material has a lower, optimum and maximum, and the workbook's Screw Speed tab lists all three for 32 materials alongside the drying condition.\n\nThe conversion is one line: RPM = surface speed ÷ (0.0524 × screw diameter). The 0.0524 is π/60, so what the formula really says is surface speed divided by the circumference, converted from per second to per minute. For ABS at 550 mm/s on an 18 mm screw that is 583 rpm; on a 44 mm screw, 238 rpm."
+            },
+            {
+              "heading": "Why 0.0524 and not something simpler",
+              "body": "Because the same expression has to give both numbers in the reference tab, and the tab was built by one engineer for one plant. It is worth knowing where the constant comes from rather than treating it as magic: any surface-speed conversion has π in it, and any per-second to per-minute conversion has 60. If you are ever handed a different constant, you now know what it is supposed to be.\n\nCheck it on the tab itself: ABS optimum 550 mm/s, 18 mm column, 583.1 rpm. 550 ÷ 18 ÷ 0.0524 = 583.1. And one cell does not agree: the ABS row at 55 mm shows 242.9, which is the BDS surface speed of 700 converted, not ABS's 550 (which would be 190.8). The cell's formula points at `$E$7` instead of `$E5`. That is a real defect in the workbook, it is the only one in that column, and it is the third of its kind found in this project."
+            },
+            {
+              "heading": "Recovery and cushion, which the check sheet grades",
+              "body": "The sheet's sign-off grades two things about the screw that are easy to get wrong and easy to measure.\n\nRecovery must finish 1–2 seconds before mould open. Finishing much earlier gives away cycle time on every shot; finishing late leaves the next shot starting from an incomplete recovery, which is a shot size that varies. The remedy is RPM, within the material's surface-speed window.\n\nCushion must be 5–10% of shot size, where shot size is measured without decompression. Cushion is the plastic left in front of the screw at the end of hold — it is what proves the cavity was full before hold began. Below 5% there is no margin and the shot is transfer-limited; above 10% the cushion is so large that hold pressure is being spent compressing the barrel rather than packing the part."
+            }
+          ],
+          "keyPoints": [
+            "Surface speed in mm/s is the material property. RPM is what it becomes on your screw.",
+            "RPM = surface speed ÷ (0.0524 × diameter), where 0.0524 is π/60.",
+            "Copying RPM between presses with different screw diameters is a change to the process.",
+            "Recovery finishes 1–2 s before mould open; cushion is 5–10% of shot size without decompression.",
+            "One cell of the reference tab is wrong: the ABS row at 55 mm uses BDS’s speed."
+          ],
+          "task": {
+            "title": "Set RPM from surface speed, not habit",
+            "detail": "Take the material and screw diameter you run. Look up its optimum surface speed in the reference table, convert it to RPM, and compare with the RPM you are actually using. Report both, and the surface speed your current RPM implies. Then measure your cushion as a percentage of shot size without decompression and say whether it is inside 5–10%."
           }
         },
         {
@@ -535,6 +569,40 @@
           "studySlugs": [
             "cooling-optimisation"
           ]
+        },
+        {
+          "slug": "process-sign-off",
+          "title": "The check sheet — what a finished process has to satisfy",
+          "minutes": 35,
+          "type": "practical",
+          "summary": "Twenty points. Nine settings with tolerances, five documents to hand in, three machine tests to explain. This is the grade for the module, and its items are what the eighteen preceding lessons were for.",
+          "videoId": "",
+          "group": "signoff",
+          "sections": [
+            {
+              "heading": "Why the course ends on a check sheet",
+              "body": "Fifteen studies and a hundred numbers could still leave a member asking what a finished process actually looks like. The workbook answers that with one sheet: the DECOUPLED MOLDING® II Process Development Check Sheet, on the tab named D2, subtitled Master Molder I, totalling twenty points.\n\nEvery line is a judgement someone signs. Nine are settings with a tolerance attached — melt within 10°, mould within 10°, cycle time within half a second, cushion between 5 and 10%, transfer at 95–99% of fill-only weight, no screw bounce, mould protect working on a single business card, recovery finishing 1–2 seconds before open, and a first-stage high-pressure limit that protects the tool without limiting the fill.\n\nFive are documents you present: the set-up sheet, the clamp force calculation, the fill flow study, the cavity imbalance study, the gate seal study. Three are machine tests you explain: speed linearity, load sensitivity, check ring repeatability."
+            },
+            {
+              "heading": "The tolerances are the lesson, not the paperwork",
+              "body": "A pass mark of twenty points sounds like a formality until you read the tolerances. \"Melt temperature to ±10°\" is a measurement requirement, not a setting requirement — you cannot sign it from a barrel profile, you have to have purged and probed. \"Cushion is 5–10% of shot size\" is a ratio between two measured numbers. \"V→P transfer at 95–99% fill-only weight\" requires having weighed both a fill-only part and a fully filled unpacked part.\n\nThat is the whole design of the sheet: none of the twelve setting points can be signed without doing the measurement the corresponding study taught. The sheet is where the fifteen studies stop being exercises.\n\nTwo items are vocabulary traps worth naming. \"Mould protect functioning properly (single business card)\" means exactly that: one card stops it, two do not. And \"no screw bounce\" is a hold-pressure finding — if the screw bounces at the end of hold, the cavity is not full when hold begins, which sends you back to transfer position and cushion rather than to hold pressure."
+            },
+            {
+              "heading": "What the D3 tab adds",
+              "body": "The same workbook carries a second sheet, D3, for DECOUPLED MOLDING® III. It is hidden, and it is not part of this module's grade. Where II separates fill from pack, III additionally separates the packing of the gate from the packing of the cavity: it records a pack flow rate, a pack time, and two pressures the II sheet does not have — peak post-gate pressure and peak end-of-cavity pressure.\n\nIf a mould needs III, the difference shows up as a part that still varies after a II process has been signed. Knowing the second sheet exists, and what it adds, is enough for this module."
+            }
+          ],
+          "keyPoints": [
+            "Twenty points: twelve on settings, five on documents, three on machine tests.",
+            "The setting points cannot be signed without measuring, which is what the studies were for.",
+            "Mould protect: one business card stops it, two do not.",
+            "No screw bounce is a fill finding — go back to transfer position and cushion, not hold pressure.",
+            "D3 separates gate packing from cavity packing and adds post-gate and end-of-cavity pressure."
+          ],
+          "task": {
+            "title": "Score yourself against the twenty points",
+            "detail": "Work through every line of the check sheet in this lesson against a real job. For each, write either the evidence you have or \"no measurement\". Count your points honestly. Most first attempts score on the settings they can read off the controller and lose everything that requires a weigh scale — that gap is the next thing to fix."
+          }
         }
       ]
     },
