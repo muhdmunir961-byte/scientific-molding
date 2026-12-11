@@ -4318,6 +4318,39 @@
   color: var(--portal-muted);
 }
 
+/* The ruled space a blank printed sheet leaves for a pen: ten lines for ten
+   shots, or five for a five-row study. Fixed height so the page still fills one
+   sheet rather than collapsing to a short strip. */
+.jobsheet-blank[aria-hidden='true'] {
+  min-height: 168px;
+  padding: 0;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 27px,
+    rgba(42, 42, 42, 0.16) 27px,
+    rgba(42, 42, 42, 0.16) 28px
+  );
+  background-position: 0 6px;
+}
+
+/* The toolbar's two print actions sit together at the right edge. */
+.sheet-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 640px) {
+  .sheet-actions {
+    width: 100%;
+  }
+
+  .sheet-actions .portal-button {
+    flex: 1 1 auto;
+  }
+}
+
 /* Ruled lines, so a printed sheet has somewhere to write. */
 .jobsheet-lines {
   display: grid;

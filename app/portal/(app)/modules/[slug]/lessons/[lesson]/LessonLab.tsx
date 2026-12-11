@@ -26,9 +26,18 @@
  *  record, not something the trainer needs in a database, and keeping them local
  *  means a member can type a customer's part weight without it being stored on
  *  a server.
+ *
+ *  ── Each tab is an address ─────────────────────────────────────────────
+ *  `?tab=simulator`, `?tab=jobsheet`. A tab held only in component state
+ *  cannot be linked to, so a trainer could not send a member straight to the
+ *  simulator, and the back button left the lab instead of the previous tab.
+ *  The parameter is a presentation detail, not a second route: every tab is
+ *  still the same server-rendered lesson, and an unknown or unavailable value
+ *  falls back to the first tab.
  * ════════════════════════════════════════════════════════════════════════
  */
 
+import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import type { Lesson } from '@/lib/portal/curriculum';
@@ -94,7 +103,6 @@ export default function LessonLab({
    */
   children?: React.ReactNode;
 }) {
-  const [tab, setTab] = useState<Tab>('basics');
   const study: Study | null = lesson.studies[0] ?? null;
   const sim = useMemo(() => (study ? simulatorFor(study.slug) : null), [study]);
 
@@ -163,6 +171,41 @@ export default function LessonLab({
      unavailable tab is dropped. */
   const stepOf = (id: Tab) => available.findIndex((entry) => entry.id === id) + 1;
 
+  /*
+   * The open tab lives in the URL, so it can be linked to.
+   *
+   * Without this, a tab is component state: a trainer cannot send a member a
+   * link that opens the simulator, and the browser's back button leaves the lab
+   * instead of returning to the previous tab. `?tab=simulator` makes each tab an
+   * address, the way the virtual-lab pages do it, without adding a route.
+   */
+  const searchParams = useSearchParams();
+  const requested = searchParams.get('tab');
+  const initialTab: Tab = TABS.some((entry) => entry.id === requested) ? (requested as Tab) : 'basics';
+  const [tab, setTab] = useState<Tab>(initialTab);
+
+  /*
+   * A link can ask for a tab this lesson does not have — `?tab=simulator` on a
+   * reading-only lesson, or a stale link after a study is renamed. Fall back to
+   * the first tab rather than rendering a panel that will never open.
+   */
+  useEffect(() => {
+    if (!available.some((entry) => entry.id === tab)) setTab(available[0]!.id);
+  }, [available, tab]);
+
+  /*
+   * Keep the address in step with the tab so a copied URL opens what the sender
+   * was looking at. `replace` rather than `push`: five tab clicks should not
+   * leave five history entries between the member and the module list.
+   */
+  const openTab = (next: Tab) => {
+    setTab(next);
+    const url = new URL(window.location.href);
+    if (next === 'basics') url.searchParams.delete('tab');
+    else url.searchParams.set('tab', next);
+    window.history.replaceState(null, '', url.toString());
+  };
+
   return (
     <div className="lab">
       <div className="lab-tabs" role="tablist" aria-label="Lab sections">
@@ -175,7 +218,7 @@ export default function LessonLab({
             aria-selected={tab === entry.id}
             aria-controls={`lab-panel-${entry.id}`}
             data-active={tab === entry.id}
-            onClick={() => setTab(entry.id)}
+            onClick={() => openTab(entry.id)}
           >
             {position + 1}. {entry.label}
           </button>
@@ -536,6 +579,23 @@ function Jobsheet({
 }) {
   const print = () => window.print();
 
+  /*
+   * A blank sheet and a filled one are different documents.
+   *
+   * The printed form gets handed out at the machine and written on by hand, but
+   * a member who wants to record a completed practical wants the readings on it.
+   * Two print actions, one setting apart: `blank` hides the typed values and
+   * clears the readings table so the paper has ruled space for a pen.
+   */
+  const [blank, setBlank] = useState(false);
+
+  const printVersion = (asBlank: boolean) => {
+    setBlank(asBlank);
+    /* The sheet renders with the new state before the dialog opens, so the
+       printed page matches the button that was pressed. */
+    window.setTimeout(() => window.print(), 60);
+  };
+
   return (
     <>
       <div className="sheet-toolbar no-print">
@@ -546,12 +606,17 @@ function Jobsheet({
             blank to write it by hand on the printed page.
           </p>
         </div>
-        <button type="button" className="portal-button" onClick={print}>
-          Print / save as PDF
-        </button>
+        <div className="sheet-actions">
+          <button type="button" className="portal-button portal-button-secondary" onClick={() => printVersion(true)}>
+            Blank jobsheet
+          </button>
+          <button type="button" className="portal-button" onClick={() => printVersion(false)}>
+            Print / save as PDF
+          </button>
+        </div>
       </div>
 
-      <article className="jobsheet">
+      <article className="jobsheet" data-blank={blank}>
         <header className="jobsheet-head">
           <div>
             <p className="jobsheet-kicker">Scientific Molding Training Series</p>
@@ -577,7 +642,11 @@ function Jobsheet({
           ].map(([id, label]) => (
             <label key={id}>
               <span>{label}</span>
-              <input value={sheet[id!] ?? ''} onChange={(e) => onChange(id!, e.target.value)} placeholder="—" />
+              <input
+                value={blank ? '' : (sheet[id!] ?? '')}
+                onChange={(e) => onChange(id!, e.target.value)}
+                placeholder="—"
+              />
             </label>
           ))}
         </div>
@@ -603,7 +672,9 @@ function Jobsheet({
 
         <section className="jobsheet-block">
           <h2>Readings</h2>
-          {result ? (
+          {blank ? (
+            <div className="jobsheet-blank" aria-hidden="true" />
+          ) : result ? (
             <table className="jobsheet-table">
               <tbody>
                 <tr>
