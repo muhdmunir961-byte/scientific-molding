@@ -1,6 +1,7 @@
 {
   "$comment": "Module 1 check, rebuilt from the Master Molder I workbook. Every answer below is a fact stated in the workbook procedure or its target cell — the pass figures, the order the studies have to run in, and the traps that make a valid test invalid. Correct answers are spread across all four positions on purpose: with every answer at the same index, guessing one letter scores 67% and the exam measures nothing. Written as a separate file so a trainer can correct a question without touching the seed code, and so the questions can be reviewed in a diff beside the study data they test.",
   "slug": "m1-fundamental-quiz",
+  "moduleSlug": "m1-fundamental",
   "title": "M1 — Machine validation, process development and sign-off",
   "description": "Eighteen questions on the fifteen studies, the twenty-point check sheet, and the traps that make a valid test invalid.",
   "passScore": 75,

@@ -110,6 +110,22 @@ if (!Number.isFinite(passScore) || passScore < 1 || passScore > 100) {
   throw new Error(`passScore must be 1–100, got ${quiz.passScore}.`);
 }
 
+/*
+ * A quiz with no module cannot be found.
+ *
+ * Both the module overview and the lesson's Exercises tab locate a quiz with
+ * `quizzes.find(q => q.module_slug === slug)`. A blank module_slug therefore
+ * publishes a quiz that exists, grades, and is linked from nowhere — it is
+ * reachable only by typing its URL. Defaulting to '' turned a missing field
+ * into an invisible quiz, so the field is now required.
+ */
+if (!quiz.moduleSlug) {
+  throw new Error(
+    `${quiz.slug}: quiz JSON must set "moduleSlug" (e.g. "m1-fundamental"), ` +
+      'or the quiz will be published with no page linking to it.',
+  );
+}
+
 const now = new Date().toISOString();
 
 /* ------------------------------------------------------------------ write */
@@ -128,6 +144,7 @@ const before = current
 
 const same =
   current &&
+  current.module_slug === quiz.moduleSlug &&
   current.title === quiz.title &&
   current.description === (quiz.description ?? '') &&
   Number(current.pass_score) === passScore &&
@@ -160,7 +177,7 @@ if (!current) {
     sql: `INSERT INTO portal_quizzes
             (id, slug, module_slug, title, description, pass_score, published, created_at)
           VALUES (?, ?, ?, ?, ?, ?, 1, ?)`,
-    params: [quizId, quiz.slug, quiz.moduleSlug ?? '', quiz.title, quiz.description ?? '', passScore, now],
+    params: [quizId, quiz.slug, quiz.moduleSlug, quiz.title, quiz.description ?? '', passScore, now],
   });
 } else {
   await d1({ sql: 'DELETE FROM portal_questions WHERE quiz_id = ?', params: [quizId] });
@@ -168,7 +185,7 @@ if (!current) {
     sql: `UPDATE portal_quizzes
              SET module_slug = ?, title = ?, description = ?, pass_score = ?, published = 1
            WHERE id = ?`,
-    params: [quiz.moduleSlug ?? '', quiz.title, quiz.description ?? '', passScore, quizId],
+    params: [quiz.moduleSlug, quiz.title, quiz.description ?? '', passScore, quizId],
   });
 }
 
