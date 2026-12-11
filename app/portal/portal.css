@@ -3536,6 +3536,24 @@
 .lab-panel {
   display: grid;
   gap: 18px;
+  /*
+   * `min-width: 0` on the children, or a wide child wins.
+   *
+   * A grid item's default `min-width: auto` means it refuses to shrink below
+   * its content, so the reference tables — which have a 520px minimum so they
+   * stay readable — pushed the whole page sideways on a 390px phone instead of
+   * scrolling inside their own wrapper. The wrapper's `overflow-x: auto` cannot
+   * help until the item is allowed to be narrower than its content.
+   */
+  min-width: 0;
+}
+
+.lab-panel > * {
+  min-width: 0;
+}
+
+.ref-scroll {
+  max-width: 100%;
 }
 
 .lab-basics h2,
