@@ -33,6 +33,10 @@ WHAT IT DOES NOT HANDLE
 ───────────────────────
 - Tables. Cells come out as lines in reading order, not as a grid.
 - Multi-column layouts. Columns are interleaved.
+  Splitting a line into cells from the text matrix was tried and abandoned:
+  without glyph advances the recorded x of a run goes stale, so a letter-spaced
+  heading and a hyphenated word both split mid-word. A table row that reads as
+  one long sentence is a smaller fault than a sentence cut in half.
 - Text drawn as vector outlines. There is nothing to extract.
 Those documents need their source file, not OCR of the finished PDF.
 
@@ -379,8 +383,8 @@ def blocks_for(pages):
     """Turn page lines into typed blocks, dropping repeated running headers."""
     counts = {}
     for lines in pages:
-        for line in lines:
-            counts[line] = counts.get(line, 0) + 1
+        for text in lines:
+            counts[text] = counts.get(text, 0) + 1
     repeated = {
         line for line, times in counts.items()
         if times > 1 and (len(line) > 24)  # a running header, not a short label
@@ -393,6 +397,12 @@ def blocks_for(pages):
             # Some streams prefix a bullet with a NUL from a symbol-font glyph
             # that carried no ToUnicode entry; strip control characters first.
             line = re.sub(r'[\x00-\x08\x0b\x0c\x0e-\x1f]', '', raw_line).strip()
+            # A font whose own ToUnicode map is wrong leaves a few high
+            # characters glued to the end of a sentence. They only ever trail
+            # ASCII punctuation, so that is where they are removed from.
+            line = re.sub(
+                r'(?<=[.!?:;])\s*[A-Za-z\u0080-\u00ff]{0,4}[\u0080-\u00ff]{1,4}$', '', line
+            ).strip()
             if line in repeated:
                 continue
             # A running header that carries the page number is not repeated
