@@ -1,0 +1,141 @@
+{
+  "$comment": "Module 1 check, rebuilt from the Master Molder I workbook. Every answer below is a fact stated in the workbook procedure or its target cell — the pass figures, the order the studies have to run in, and the traps that make a valid test invalid. Correct answers are spread across all four positions on purpose: with every answer at the same index, guessing one letter scores 67% and the exam measures nothing. Written as a separate file so a trainer can correct a question without touching the seed code, and so the questions can be reviewed in a diff beside the study data they test.",
+  "slug": "m1-fundamental-quiz",
+  "title": "M1 — Machine validation and process development",
+  "description": "Twelve questions on the fourteen studies: the pass criteria, the order they must run in, and what invalidates a study before it starts.",
+  "passScore": 75,
+  "questions": [
+    {
+      "prompt": "Why does the check ring repeatability study come before every other study in this module?",
+      "options": [
+        "Because it is the quickest test to run",
+        "Because the workbook lists it first on the START tab",
+        "Because every later study measures a weight, and a leaking ring makes every one of those weights wrong",
+        "Because a worn ring increases clamp force"
+      ],
+      "answerIndex": 2,
+      "explanation": "Almost every study weighs a fill-only short shot or a part. A check ring that leaks backward during injection delivers less volume than it recovered, invisibly, so every downstream weight carries that error. Prove the instrument before using it."
+    },
+    {
+      "prompt": "The load sensitivity study states a target of ±5.00% imperial or ±7.25% metric. What does that mean?",
+      "options": [
+        "It is the same tolerance written in two unit systems, so the correct figure depends on the units you measured in",
+        "The engineer may choose whichever tolerance is easier to meet",
+        "Metric machines are allowed to be less accurate",
+        "5% applies below 100 ton and 7.25% above"
+      ],
+      "answerIndex": 0,
+      "explanation": "The two numbers describe one tolerance converted between systems. Using the imperial figure on a metric machine makes the test easier than it is meant to be — a small unit error that quietly passes a machine that should fail."
+    },
+    {
+      "prompt": "Most procedures say to turn pack and hold off and produce a fill-only short shot. Why?",
+      "options": [
+        "To save material during trials",
+        "Because a packed part is too heavy to weigh",
+        "Because pack and hold damages the mould during a study",
+        "Because second-stage pressure depends on the fill achieved, so leaving it on mixes what you are testing with what you are holding constant"
+      ],
+      "answerIndex": 3,
+      "explanation": "A fill-only short shot is a repeatable, weighable, sensitive instrument. With pack and hold on, every reading carries a second-stage effect that depends on the fill — so the measurement no longer isolates the variable."
+    },
+    {
+      "prompt": "In the cavity imbalance study, the workbook says the suggested optimum injection speed is…",
+      "options": [
+        "The slowest speed that fills the part without flashing",
+        "The fastest speed with an acceptable imbalance",
+        "The midpoint between the fast and slow test speeds",
+        "The speed that gives the lowest peak pressure"
+      ],
+      "answerIndex": 1,
+      "explanation": "Imbalance usually closes as fill is driven faster, so the study's output is a speed choice: the fastest one that still holds variation under 6.00%."
+    },
+    {
+      "prompt": "What is the check ring repeatability pass criterion, and what is it a percentage of?",
+      "options": [
+        "≤ 6% of the set shot size",
+        "≤ 5% of the heaviest shot",
+        "≤ 3% variation, computed as spread divided by average across ten shots",
+        "≤ 0.20 of the peak pressure"
+      ],
+      "answerIndex": 2,
+      "explanation": "3% or less. The calculation is (max − min) / average × 100 across ten fill-only short shots produced at one setpoint."
+    },
+    {
+      "prompt": "The melt temperature study gives no pass figure. Where does the acceptable range come from?",
+      "options": [
+        "The barrel zone setpoints",
+        "The machine manufacturer's specification",
+        "The previous job's process sheet",
+        "The material supplier's data sheet for that grade"
+      ],
+      "answerIndex": 3,
+      "explanation": "The workbook's purpose is to determine whether the actual melt sits inside its target range; that range belongs to the material, not to the workbook. Inventing a number would be worse than not measuring."
+    },
+    {
+      "prompt": "Why is the melt temperature measured by purging onto corrugated cardboard rather than onto a steel surface?",
+      "options": [
+        "Steel conducts heat away quickly, so the pool cools before the probe reads it",
+        "Cardboard is cheaper than steel",
+        "Cardboard adds no contamination to the sample",
+        "Steel reacts with the plastic"
+      ],
+      "answerIndex": 0,
+      "explanation": "The plastic starts cooling the moment it leaves the barrel, and a heat-conductive surface accelerates that. The reading must be taken from a pool that is still at melt temperature."
+    },
+    {
+      "prompt": "In the pressure loss study, what is the purpose of the air shot?",
+      "options": [
+        "To clean the nozzle between readings",
+        "To establish a no-mould baseline that every later staged reading is compared against",
+        "To measure the maximum injection rate of the machine",
+        "To check that the purge plate is fitted correctly"
+      ],
+      "answerIndex": 1,
+      "explanation": "Discharging into air removes the mould from the measurement, capturing what the machine and nozzle do on their own. The loss across the runner and the loss across the gate are both differences from that baseline."
+    },
+    {
+      "prompt": "The cooling optimisation study measures part temperature at which section of the part?",
+      "options": [
+        "The thin wall, because it is easiest to reach",
+        "The average of three points across the part",
+        "The thickest section, measured by section weight",
+        "The hottest, or least cooled, section"
+      ],
+      "answerIndex": 3,
+      "explanation": "The part is ejected as a whole, so what decides ejection readiness is the spot still soft and still shrinking. An average gives a comfortable number and a warped part."
+    },
+    {
+      "prompt": "The hold time study finds gate seal at 6 seconds. The workbook's suggested optimal hold time is…",
+      "options": [
+        "7 seconds — one second longer than gate seal, if gate seal is desirable",
+        "6 seconds, exactly at gate seal",
+        "10 seconds, as a safe margin",
+        "Half of gate seal, to keep packing through an open gate"
+      ],
+      "answerIndex": 0,
+      "explanation": "One second longer than gate seal, and the workbook's qualifier matters: a deliberately unsealed gate is a legitimate technique for some parts, and the study is how you know which one you have."
+    },
+    {
+      "prompt": "A cooling circuit is found to be in laminar flow. What is the practical consequence?",
+      "options": [
+        "The water is moving too fast and will erode the channel",
+        "The coolant temperature will rise above the setpoint",
+        "Heat has to cross a near-stationary boundary layer, so roughly half the cooling is lost at the same flow",
+        "Nothing — laminar flow transfers heat more evenly"
+      ],
+      "answerIndex": 2,
+      "explanation": "In laminar flow the layer touching the steel is nearly stationary, so heat crosses it by conduction only. Turbulent flow mixes across the channel and carries heat away from the wall directly."
+    },
+    {
+      "prompt": "The platen deflection and mould deflection studies have no pass figure. Why not?",
+      "options": [
+        "Because the workbook was left incomplete",
+        "Because they are recorded readings for the tool and process records — their value is in comparison over time, not in a threshold",
+        "Because deflection is not important enough to have a target",
+        "Because the tolerance depends only on the machine's tonnage"
+      ],
+      "answerIndex": 1,
+      "explanation": "Neither study is a test you pass. The readings belong in the records so this machine and this mould can be compared against themselves after a repair, or against the same mould on another press. The workbook's own wording for mould deflection is \"whenever mould integrity is in question\" — a judgement, supported by evidence."
+    }
+  ]
+}

@@ -15,6 +15,7 @@
 
 import lessonsRaw from '@/content/portal/lessons.json';
 import videosRaw from '@/content/portal/videos.json';
+import { studyFor, type Study } from './m1-studies';
 import { EMPTY_VIDEO, type LessonVideo } from './video-frame';
 
 export type LessonType = 'reading' | 'video' | 'practical';
@@ -37,6 +38,16 @@ export interface Lesson {
   sections: LessonSection[];
   keyPoints: string[];
   task: { title: string; detail: string };
+  /**
+   * The workbook studies this lesson is about, resolved from
+   * `studySlugs` in the authored JSON.
+   *
+   * The prose explains the judgement; the study record carries the purpose,
+   * the target, the procedure and the formula. Keeping them apart and joining
+   * them here means a lesson cannot describe a procedure that differs from the
+   * one the reference table shows.
+   */
+  studies: Study[];
 }
 
 export interface ModuleCurriculum {
@@ -87,6 +98,15 @@ export function curriculumFor(slug: string): ModuleCurriculum | null {
       ...lesson,
       videoId: videoFor(VIDEOS[`${slug}/${lesson.slug}`]).id || lesson.videoId || '',
       video: videoFor(VIDEOS[`${slug}/${lesson.slug}`]),
+      /*
+       * `studySlugs` is authored as an array so a lesson can cover more than one
+       * workbook tab — the deflection lesson covers the platen and the mould.
+       * Unknown slugs are dropped rather than rendered as an empty panel: a
+       * renamed study should make its panel disappear, not appear blank.
+       */
+      studies: ((lesson as { studySlugs?: string[] }).studySlugs ?? [])
+        .map((entry) => studyFor(entry))
+        .filter((entry): entry is Study => entry !== null),
     })),
   };
 }

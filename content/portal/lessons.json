@@ -3,131 +3,538 @@
   "modules": [
     {
       "slug": "m1-fundamental",
-      "intro": "Four lessons that give you one vocabulary for the whole plant: what the plastic experiences, what the machine is told, and how to tell the difference between a symptom and a cause.",
+      "intro": "Module 1 is fifteen studies, not fifteen topics. Nine of them test whether the machine and the tool can be trusted at all; six of them turn a trusted machine into a process sheet. Every procedure, target and formula here is taken from the Master Molder I validation and development workbook, and each lesson opens the study it describes.",
       "lessons": [
         {
           "slug": "the-moulding-system",
-          "title": "The moulding system: four parts, one result",
-          "minutes": 25,
+          "title": "Four parts, one result — and the studies that prove it",
+          "minutes": 30,
           "type": "reading",
-          "summary": "Material, mould, machine and process are not four topics. They are four inputs to one result, and a change to any one of them moves the other three.",
+          "summary": "Material, mould, machine and process are four inputs to one result. This module does not describe them; it runs the fifteen tests that measure which one is currently the limit.",
           "videoId": "",
           "sections": [
             {
               "heading": "Why the four are taught together",
-              "body": "A part comes out short. Is the material too cold, the gate too small, the machine too slow, or the hold pressure too low? Every one of those is a plausible answer, and each belongs to a different part of the system. If you learn material in one session, mould in another and process in a third, you learn four vocabularies and no way to choose between them.\n\nThe foundation module teaches the four together for one reason: the answer to a production problem is almost always an interaction. A material with a high viscosity plus a gate that is too small produces the same short shot as a cold barrel. Only the evidence tells you which."
+              "body": "A part comes out short. Is the material too cold, the gate too small, the machine too slow, or the hold pressure too low? Every one of those is a plausible answer, and each belongs to a different part of the system.\n\nTeach material in one session, mould in another and process in a third, and you deliver four vocabularies and no way to choose between them. So this module teaches them together — and it does it the only way that survives contact with a real plant: by measuring.\n\nThe tool for that is the validation and development workbook (Master Molder I). It contains fifteen studies, each of which isolates one of the four inputs so the others are held still."
             },
             {
-              "heading": "What each part contributes",
-              "body": "The material decides what the process must be able to deliver: at what temperature it flows, how fast it sets, how much it shrinks, and whether it needs drying. The mould decides where the plastic goes, how fast it can travel, how it cools and how it leaves. The machine decides whether the process you asked for is actually delivered, and within what limits. The process is the set of conditions you chose inside all of those constraints.\n\nNone of them is 'the important one'. A perfect process on a dry material in a badly vented mould still burns. The habit to build is to ask which of the four is the constraint before touching a setting."
+              "heading": "What each of the fifteen studies actually isolates",
+              "body": "The nine machine validation studies ask one question: can this machine deliver what it is told? Speed linearity, load sensitivity, check ring repeatability, pressure response, melt temperature, water flow, platen deflection, mould deflection and cavity imbalance are all tests of the machine and the tool, not of the process.\n\nThe six development studies ask a different question: given a machine that can be trusted, what is the process? Minimum clamp force, in-mould rheology, fill flow, pressure loss, gate seal and cooling optimisation each produce a number that goes on the process sheet.\n\nThe split matters commercially. A machine that fails validation cannot be fixed by a better process — you are tuning against a moving target. So validation comes first, and this module is ordered that way rather than by topic."
             },
             {
-              "heading": "What this changes on the floor",
-              "body": "Before this module, a setting is a number that worked last time. After it, a setting is an answer to a question about the plastic. That shift is small in words and large in behaviour: it is the difference between a technician who adjusts until the part looks acceptable and an engineer who can say why the part looked the way it did."
+              "heading": "The habit to build",
+              "body": "Before this module a setting is a number that worked last time. After it, a setting is an answer to a measurement.\n\nConcretely: when a part drifts, the question is not \"what do I change\". It is \"which of the fifteen tests would have caught this, and did we run it\". If nobody ran the check ring test, the shot weight was never trustworthy in the first place."
             }
           ],
           "keyPoints": [
-            "Material, mould, machine and process interact; a defect rarely has a single owner.",
-            "The material sets the requirement, the mould shapes the flow, the machine delivers, the process chooses.",
-            "Ask which of the four is the constraint before changing a setting."
+            "Fifteen studies, two questions: can the machine be trusted, and what is the process.",
+            "Validation studies test the machine and the tool; development studies produce the process sheet.",
+            "A machine that fails validation cannot be rescued by a better process.",
+            "A setting is an answer to a measurement, not a number that worked last time."
           ],
           "task": {
-            "title": "Map one part you run",
-            "detail": "Choose a part currently in production. Write one line for each of the four: which material and grade, how many cavities and what gate type, the machine tonnage, and the three settings you would defend as the process window. Bring it to the session; you will use it again in M3."
+            "title": "Map your machine against the nine validation studies",
+            "detail": "Take the machine you run most. For each of the nine validation studies, write one line: was it done on this machine, do you have the record, and what was the result. Most plants find three or four with no record at all. Bring the list — it tells you which studies to run first."
           }
         },
         {
           "slug": "four-plastic-conditions",
-          "title": "The four plastic conditions",
+          "title": "The four plastic conditions, and what measures each",
           "minutes": 30,
           "type": "reading",
-          "summary": "Temperature, flow, pressure and cooling describe what the plastic experiences. Machine setpoints only describe what the machine was asked to do.",
+          "summary": "Temperature, flow, pressure and cooling are the physical state of the plastic. Every setpoint is only an attempt to produce them — and each one has a measurement that is independent of the setting.",
           "videoId": "",
           "sections": [
             {
               "heading": "Conditions, not settings",
-              "body": "A barrel zone set to 230 °C is a setpoint. The melt that reaches the gate may be 238 °C, because shear heating in the nozzle and the screw adds energy that no setpoint accounts for. The four conditions — temperature, flow, pressure, cooling — are the physical state of the plastic, and every setpoint is only an attempt to produce them.\n\nThis distinction is the whole foundation of scientific moulding. Two machines running the same recipe can produce different parts because the same setpoints produce different conditions. That is why a copied setup sheet is not a process."
+              "body": "A barrel zone set to 230 °C is a setpoint. The melt that reaches the gate may be 238 °C, because shear heating in the nozzle and the screw adds energy no setpoint accounts for. Temperature, flow, pressure and cooling are the physical state of the plastic; setpoints are requests.\n\nThis distinction is the whole foundation of scientific moulding. Two machines running the same recipe produce different parts because the same setpoints produce different conditions. That is why a copied setup sheet is not a process."
             },
             {
-              "heading": "Each condition and its observable evidence",
-              "body": "Temperature shows up in melt temperature measured by a purge probe, not in the zone settings. Flow shows up in fill time, in the flow-front pattern, in short shots and in weld line position. Pressure shows up in the pressure at transfer, the cushion and the cavity pressure trace if you have one. Cooling shows up in part temperature at ejection, in cycle time and in warpage.\n\nEach has a measurement that is independent of the setting. Learning which measurement belongs to which condition is the practical skill this lesson is for."
+              "heading": "Each condition, and the study that measures it",
+              "body": "Temperature is measured by a pyrometer in a purged pool, not read off the barrel — the melt temperature study. Flow is measured by fill time and by a speed sweep — speed linearity and in-mould rheology. Pressure is measured at transfer and stable hold — pressure response and pressure loss. Cooling is measured as part temperature at the hottest section at ejection — cooling optimisation.\n\nNotice that the studies and the conditions line up. That is not a coincidence of arrangement; the workbook was built to measure exactly these four things on a real machine."
             },
             {
-              "heading": "Why 'the machine is not doing what I told it'",
-              "body": "A machine can be told to inject at 60 mm/s and deliver 42 mm/s for most of the stroke. That is not a fault; it is the machine reaching the limit of what the material and the mould allow at that pressure. The condition (flow) and the setpoint (speed) disagree, and the condition wins.\n\nOnce you look for these disagreements, most 'unexplained' variation becomes explainable: a cushion that drifts, a fill time that shortens over a shift, a part weight that creeps. The setpoint did not change; the condition did."
+              "heading": "When a setpoint and a condition disagree, the condition wins",
+              "body": "A machine can be told to inject at 60 mm/s and deliver 42 mm/s for most of the stroke. That is not a fault. It is the machine reaching the limit of what the material and the mould allow at that pressure, and it is precisely what the speed linearity study draws as a curve bending away from the setpoint.\n\nOnce you look for these disagreements, most \"unexplained\" variation becomes explainable: a cushion that drifts, a fill time that shortens over a shift, a part weight that creeps. The setpoint did not change. The condition did."
             }
           ],
           "keyPoints": [
             "Setpoints are requests; conditions are what the plastic actually experiences.",
-            "Each condition has its own measurement: melt temperature, fill time, pressure at transfer, part temperature at ejection.",
+            "Each condition has its own measurement, and each measurement has a study in the workbook.",
+            "Melt temperature is measured, never read off the barrel zones.",
             "When a setpoint and a condition disagree, the condition wins."
           ],
           "task": {
-            "title": "Record both sides of one cycle",
-            "detail": "On a running machine, record the setpoints (temperature, speed, hold pressure, cooling time) and then measure what the process actually did: fill time, pressure at transfer, cushion, part weight, part temperature at ejection. Note any pair that disagrees and what you think explains it."
+            "title": "Find one setpoint/condition disagreement on your press",
+            "detail": "Record the set injection speed and the actual fill time on three consecutive shots. If the actual fill time moves while the setpoint does not, you have found the disagreement this lesson is about. Note the numbers — you will use them in the speed linearity study."
           }
         },
         {
-          "slug": "symptom-mechanism-cause",
-          "title": "Symptom, mechanism, cause",
-          "minutes": 20,
+          "slug": "decoupled-molding",
+          "title": "Decoupled Moulding II — the method every study assumes",
+          "minutes": 35,
           "type": "reading",
-          "summary": "A defect name is a description of what you see. It is not a cause, and it is not a mechanism. Keeping the three apart is what makes an investigation converge.",
+          "summary": "Ten of the fifteen studies say \"set up the machine to run a standard DECOUPLED MOLDING II process\". That is not boilerplate: it is the precondition that makes the numbers comparable.",
           "videoId": "",
           "sections": [
             {
-              "heading": "Three different statements",
-              "body": "The part has a short shot. That is a symptom: an observation, true by inspection. The cavity did not fill because the flow front solidified before it reached the end. That is a mechanism: a physical explanation, testable. The gate is too small for this material and wall thickness. That is a cause: a design or condition fact that produced the mechanism.\n\nConfusing them is the most common reason an investigation loops. 'Short shot because pressure is low' is a cause guess attached to a symptom, skipping the mechanism. It may even be right sometimes, which is what makes it dangerous: it works often enough to become a habit and fails exactly when the real cause is elsewhere."
+              "heading": "What the instruction is really doing",
+              "body": "Ten of the fifteen procedures begin the same way: set up the machine to run a standard DECOUPLED MOLDING® II process. Six of those then turn off pack and hold as well.\n\nThat is deliberate. Pack and hold is a second-stage pressure applied after the cavity is full; its value depends on the fill you achieved, so if it is left on, every measurement mixes the thing you are testing with the thing you are holding constant. Turning it off leaves a fill-only short shot — the same shot, from a machine that is being asked to do exactly one thing.\n\nWhich means: if you run one of those six with pack and hold still on, you have not run that study."
             },
             {
-              "heading": "Why the mechanism earns its place",
-              "body": "The mechanism tells you what evidence will separate the candidate causes. If the mechanism is 'the flow front froze early', then fill time, melt temperature, gate size, wall thickness and injection speed all matter, and packing pressure does not. If the mechanism is 'gas could not escape', then venting, injection speed and material moisture matter instead.\n\nWithout a stated mechanism, every parameter is a candidate, and that is how teams end up changing six things at once and learning nothing."
+              "heading": "Why a short shot and not a full part",
+              "body": "A fill-only short shot is a measurement instrument. It is repeatable, it is weighable, and it is sensitive: a small change in delivered volume shows up immediately as a change in weight, where a fully packed part hides it behind cavity pressure.\n\nIt is also the reason the check ring study exists and why it comes early. Every short-shot weight in the whole workbook is only as good as the machine's ability to deliver the same volume twice. A leaking check ring makes the instrument lie, and the lie is invisible in the data."
             },
             {
-              "heading": "Escalating with evidence",
-              "body": "A useful escalation is three sentences: what was observed, what mechanism it points to, and what has already been ruled in or out. That fits in a message and gives the next person something to act on. 'Machine running badly' is a complaint; 'short shot on cavity 3 only, starting after the mould change, fill time unchanged, cushion stable' is an investigation."
+              "heading": "The sequence the module follows, and why",
+              "body": "The workbook's START tab is a menu, not a syllabus: it lists nine validation studies on the left and six development studies on the right with no ordering. This module imposes one, and the order is the dependency graph.\n\nCheck ring first, because every weight downstream depends on it. Speed linearity next, because a set speed that is not delivered makes pressure readings meaningless. Load sensitivity and pressure response then describe how the machine behaves when the load changes. Melt temperature and water flow establish what the plastic and the tool actually are. Deflection before clamp force, because a deflecting platen is clamp force that never reaches the mould. Cavity imbalance before the development studies, because it decides the speed they are written at.\n\nOnly then does the process get designed."
             }
           ],
           "keyPoints": [
-            "A defect name describes what is seen, not why it happened.",
-            "State the mechanism before choosing what to measure.",
-            "Escalate with observation, mechanism and what has been excluded."
+            "Decoupled Moulding II separates fill from pack: first stage velocity, second stage pressure.",
+            "Turning pack and hold off leaves a fill-only short shot, which is the measurement instrument for most studies.",
+            "Six of the fifteen studies turn pack and hold off; run one with it on and the measurement is not that study.",
+            "Validation order is a dependency graph, not a topic list."
           ],
           "task": {
-            "title": "Rewrite three complaints",
-            "detail": "Take three real complaints from your plant — a WhatsApp message, a shift handover note, an email. Rewrite each as observation, mechanism, and what is already known. Bring all three."
+            "title": "Reproduce a fill-only short shot",
+            "detail": "On a machine you can work with: turn off pack and hold, set a short shot that fills roughly 95% of the cavity, and produce five shots. Weigh each one. Report the five weights, their average and the variation percentage — that is the check ring test, and it is your first data point for this module."
           }
         },
         {
-          "slug": "material-mould-machine-process",
-          "title": "Reading a setup sheet critically",
-          "minutes": 20,
-          "type": "reading",
-          "summary": "A setup sheet records what someone did, not what the process requires. Learning to read one critically is the first practical skill of the foundation.",
+          "slug": "check-ring-repeatability",
+          "title": "Check ring repeatability — the test everything else rests on",
+          "minutes": 25,
+          "type": "practical",
+          "summary": "Ten fill-only short shots, weighed. Variation of 3% or less. It is the first validation study because every weight downstream is measured with this instrument.",
           "videoId": "",
           "sections": [
             {
-              "heading": "What a setup sheet actually is",
-              "body": "Most setup sheets are a record of a successful run: these settings produced acceptable parts on this machine with this mould on that day. That is valuable — it is a known-good starting point. It is not a process specification, because it records neither the conditions those settings produced nor the reason any of them was chosen.\n\nThat matters when anything changes. A different machine delivers a different actual speed for the same setpoint. A different resin lot needs a different window. A setup sheet with no conditions attached cannot tell you which values are essential and which were accidental."
+              "heading": "Why this comes first",
+              "body": "A check ring is a one-way valve at the front of the screw. It has to let plastic forward during recovery and seal during injection. When it wears, some plastic leaks back past it during injection, and the machine delivers less than it recovered.\n\nThat leak is invisible. The controller reports the shot size it set, the cushion looks normal, and the part looks nearly right. The only place the leak shows is in the weight of a fill-only short shot: the same setpoint, a different volume.\n\nEvery study after this one measures something by weighing a short shot or a part. If the ring leaks, all of those measurements carry the same error. That is why the workbook puts this test early and why its target is 3% or less."
             },
             {
-              "heading": "What to look for",
-              "body": "Read the sheet for four things. Are the conditions recorded (melt temperature, fill time, cushion, part weight), or only setpoints? Is there a stated window, or one set of numbers? Is the reason for the transfer position or the hold pressure written down? Is the drying condition recorded, and does it match the material's requirement?\n\nA sheet that answers all four is a process document. A sheet that answers none is a recipe with no instructions."
-            },
-            {
-              "heading": "The habit to build",
-              "body": "Whenever you are handed a setup sheet, ask one question: if I had to defend one of these numbers to a customer, which one could I? The numbers you can defend are the ones somebody understood. The rest are the ones to treat with suspicion when the part starts to drift."
+              "heading": "What the number means",
+              "body": "The percent variation is the spread of ten shot weights divided by their average. 3% or less is a machine that can be reasoned about. Above it, a weight difference between two cavities or two speeds may be the ring rather than the thing you changed.\n\nNote what the procedure asks you to change: turn off pack and hold, and increase cooling time to compensate for the shorter cycle. The second instruction is the easy one to skip — and skipping it means the melt is hotter on the later shots, which changes the weight and looks exactly like a leaking ring."
             }
           ],
           "keyPoints": [
-            "A setup sheet records a run, not a process specification.",
-            "Look for conditions, a window, recorded reasoning and drying.",
-            "Numbers nobody can explain are the first place to look when a process drifts."
+            "A worn check ring leaks back during injection without showing on any controller reading.",
+            "Every study after this one measures weight, so the ring is the instrument. Prove it first.",
+            "Variation is spread over average across ten shots at the same setpoint.",
+            "Raise the cooling time when you remove pack and hold, or you will measure melt temperature instead."
           ],
           "task": {
-            "title": "Audit one setup sheet",
-            "detail": "Take a setup sheet you actually use. Mark each line: can this be defended with a reason? Count how many cannot. Bring the count and the two lines you would change first."
-          }
+            "title": "Run the ten shots",
+            "detail": "Produce ten fill-only short shots with pack and hold off and cooling time raised. Weigh each, compute the average and the percent variation, and state whether the machine passes 3%. If it does not, report the trend across the ten shots — a ring that settles in produces a falling line, a ring that leaks produces scatter."
+          },
+          "studySlugs": [
+            "check-ring-repeatability"
+          ]
+        },
+        {
+          "slug": "injection-speed-linearity",
+          "title": "Injection speed linearity — does the machine deliver the speed it was told?",
+          "minutes": 25,
+          "type": "practical",
+          "summary": "Ten speeds from fast to slow, each with an actual fill time. Set speed and fill time must track each other in a straight line. Outside that range, a speed setpoint is a request the machine cannot honour.",
+          "videoId": "",
+          "sections": [
+            {
+              "heading": "What linearity actually measures",
+              "body": "Controller speed is a setpoint. Delivered speed is a condition, and it depends on how much pressure the machine needs to push the plastic at that rate. Near the top of a machine's range the pressure limit arrives first, so the delivered speed falls short of the setpoint even though nothing on the display changed.\n\nThe study plots ten shots and reads the line. Set speed against actual fill time should be a straight line through the range; where it bends, the machine has stopped delivering. Speeds in the bent region are not available for a process sheet, whatever the controller accepts."
+            },
+            {
+              "heading": "Why it is second, after the ring",
+              "body": "Because the next three studies read pressure, and a pressure reading only means something if the speed that produced it was the speed you asked for. Load sensitivity compares two shots at the same speed; if the machine cannot hold that speed, the pressure difference is a speed difference wearing a pressure label.\n\nThe procedure strips the process back on purpose: pack and hold off, injection timer at maximum, transfer position raised until a fill-only short shot appears at the fastest setpoint. Then nine more speeds, each producing a part, each timed."
+            }
+          ],
+          "keyPoints": [
+            "Set speed and actual fill time must track each other in a straight line.",
+            "Where the line bends, the machine has hit a limit and the setpoint is not being delivered.",
+            "Speeds outside the linear range cannot go on a process sheet, however the controller is set.",
+            "Run this before any pressure study, or the pressure difference may be a speed difference."
+          ],
+          "task": {
+            "title": "Draw the line for your machine",
+            "detail": "Run ten speeds as the procedure describes and record set speed against actual fill time. Plot it. Report the range in which the two track each other, and describe what the curve does beyond it — flattening, bending, or scattering. That range is the window every future process sheet for this machine must live inside."
+          },
+          "studySlugs": [
+            "injection-speed-linearity"
+          ]
+        },
+        {
+          "slug": "load-sensitivity",
+          "title": "Load sensitivity — does the machine hold its process when the load changes?",
+          "minutes": 25,
+          "type": "practical",
+          "summary": "The same shot fired into the mould and into an open purge plate. Fill time and peak pressure must move by no more than 5% (imperial) or 7.25% (metric). It measures whether the machine is a machine or a suggestion.",
+          "videoId": "",
+          "sections": [
+            {
+              "heading": "What a load change is, in production terms",
+              "body": "A load change is anything that makes the plastic harder or easier to push: a mould running hotter, a gate wearing, a different lot of resin, a different mould altogether. In an ideal machine the first stage delivers the same volume whatever the resistance, because it is closed-loop on velocity.\n\nIn a real machine it does not quite. The test measures how far off it is with the simplest possible comparison: one shot into the mould, one shot into open air through a purge plate, both fill-only, both at the same speed."
+            },
+            {
+              "heading": "The unit trap in the target",
+              "body": "The workbook states two numbers that look like a choice and are not: 5.00% for imperial units and 7.25% for metric. They are the same tolerance expressed in two systems, and using the imperial figure on a metric machine makes the test easier than it is meant to be.\n\nThat is worth noticing as a habit, not just a fact. Several targets in this workbook are unit-dependent, and the sheet converts for you only when the unit cells are set correctly. Read which column you are in before you read the verdict."
+            }
+          ],
+          "keyPoints": [
+            "The test compares one in-mould shot against one open shot at the same speed.",
+            "Tolerance is ±5.00% imperial or ±7.25% metric — the same tolerance, not a choice.",
+            "A machine that fails cannot hold a process across a load change, which is what a hot mould or a new lot is.",
+            "Read the unit column before reading the verdict."
+          ],
+          "task": {
+            "title": "Run the comparison",
+            "detail": "Produce a fill-only short shot in the mould and record fill time and peak pressure. Retract the unit, fit the purge plate, and shoot again at the same speed. Report both pairs and the percent change. State whether the machine passes, and which unit system you measured in."
+          },
+          "studySlugs": [
+            "load-sensitivity"
+          ]
+        },
+        {
+          "slug": "pressure-response",
+          "title": "Pressure response — how fast the machine switches from velocity to pressure",
+          "minutes": 25,
+          "type": "practical",
+          "summary": "At transfer the machine stops pushing at a velocity and starts holding a pressure. The workbook wants the time per unit of pressure change to be 0.20 or less. A slow response means the mould sees a ramp, not a step.",
+          "videoId": "",
+          "sections": [
+            {
+              "heading": "Why the transition is a number",
+              "body": "Transfer from first stage to second stage is not instantaneous. The machine has to sense that the velocity phase is over, close the velocity loop and open the pressure loop, and the plastic has to accept the new condition. During that time the cavity is filling or packing under neither the velocity nor the pressure you set.\n\nThe study records T1 and P1 at the moment of transfer, and T2 and P2 where the hold pressure becomes stable. Time taken over pressure moved is the response figure. 0.20 or less is the workbook's target."
+            },
+            {
+              "heading": "What a slow response costs",
+              "body": "If the response is slow, the parts at the end of the flow path are packed for less of the hold than the parts at the start. Within one shot that is a cavity-to-cavity difference; across a shift it is a part that drifts as the melt and the mould warm.\n\nThis is a machine finding, not a process setting, and it caps how tight a hold window the mould can be given. It also needs a data acquisition device to see at all — the controller's own display smooths the transition it is being asked about."
+            }
+          ],
+          "keyPoints": [
+            "Transfer is a physical event that takes time, not an instant switch.",
+            "Response = time taken / pressure moved, at transfer. Target 0.20 or less.",
+            "A slow response packs different cavities for different durations within one shot.",
+            "You need a data acquisition device; the controller display hides the transition."
+          ],
+          "task": {
+            "title": "Read a transfer trace",
+            "detail": "If you have a data acquisition device, capture ten shots and read T1/P1 and T2/P2 from one stabilised shot. Compute the response. If you do not have one, describe from the controller pressure trace where transfer happens and why you cannot read it precisely — that answer is itself a finding about the machine."
+          },
+          "studySlugs": [
+            "pressure-response"
+          ]
+        },
+        {
+          "slug": "melt-temperature",
+          "title": "Melt temperature — the number that goes on the process sheet",
+          "minutes": 20,
+          "type": "practical",
+          "summary": "Barrel setpoints are a request. A fast-acting pyrometer in a purged pool is the answer. Two machines at the same setpoints deliver different melts, which is why this is the only temperature worth documenting.",
+          "videoId": "",
+          "sections": [
+            {
+              "heading": "Why the setpoint is not the temperature",
+              "body": "The barrel heats the plastic, and so does shear in the screw and nozzle. A zone set at 230 °C can deliver a melt at 238 °C at one screw speed and 245 °C at another, because the extra energy came from work, not from the heater.\n\nSo the melt temperature is measured once, at the moment the machine is running the process you intend to document. The procedure is specific for a reason: cycle at least thirty minutes so residence time has contributed, purge onto something that does not conduct heat away fast — corrugated cardboard, not steel — and put the probe into the centre of the pool without pushing through it."
+            },
+            {
+              "heading": "The one measurement habit worth keeping",
+              "body": "Wipe the probe immediately. Plastic that cools on it insulates the next reading and hardens into a job you did not want.\n\nAnd note what the study does not give you: a pass figure. The workbook's purpose is \"to determine if the actual melt temperature is within target range\" — the range comes from the material supplier's data sheet, not from the workbook. Measuring against an invented range is worse than not measuring."
+            }
+          ],
+          "keyPoints": [
+            "Shear heating means the melt temperature is not the barrel setpoint.",
+            "Cycle at least 30 minutes before measuring, so residence time has contributed.",
+            "Purge onto cardboard, not steel, and probe the centre of the pool without pushing through.",
+            "The pass range comes from the material supplier, not from the workbook."
+          ],
+          "task": {
+            "title": "Measure your melt",
+            "detail": "On a machine that has run your process for at least 30 minutes, take three melt temperature readings by purge probe. Record all three, the spread, and the supplier recommendation for that grade. Then state whether the barrel setpoints are telling you the truth."
+          },
+          "studySlugs": [
+            "melt-temperature"
+          ]
+        },
+        {
+          "slug": "water-flow",
+          "title": "Water flow — laminar or turbulent, and why it decides your cycle",
+          "minutes": 25,
+          "type": "practical",
+          "summary": "A cooling circuit that flows smoothly along the wall removes about half the heat of one that tumbles. The study computes a Reynolds number from temperature, velocity and channel diameter, and reads which regime you are in.",
+          "videoId": "",
+          "sections": [
+            {
+              "heading": "Two kinds of flow, very different heat transfer",
+              "body": "In laminar flow the coolant moves in parallel layers, so the layer touching the steel is nearly stationary and heat has to cross it by conduction. In turbulent flow the fluid mixes across the channel and heat is carried away from the wall directly.\n\nSame pump, same setpoint, roughly half the cooling. That is why the workbook asks for coolant temperature, velocity and channel diameter rather than just \"is the water on\"."
+            },
+            {
+              "heading": "Why viscosity appears in the calculation",
+              "body": "Reynolds number is velocity times diameter over kinematic viscosity, and viscosity depends on temperature. Cold water is more viscous and more likely to stay laminar at a given flow; a 50/50 glycol mix is more viscous again.\n\nSo the sheet carries two viscosity columns and asks you to pick the one matching your coolant at the temperature you measured. Choosing plain water for a glycol circuit produces a Reynolds number that says turbulent when the circuit is not."
+            }
+          ],
+          "keyPoints": [
+            "Laminar flow cools through a near-stationary boundary layer; turbulent flow mixes.",
+            "Reynolds number = velocity × diameter / kinematic viscosity.",
+            "Viscosity depends on coolant temperature, so the temperature is measured, not assumed.",
+            "Use the glycol column for a glycol mix. Plain water gives a falsely healthy result."
+          ],
+          "task": {
+            "title": "Check your hottest circuit",
+            "detail": "Pick the circuit feeding the hottest part of a mould you run. Measure the coolant temperature and the flow, note the channel diameter, look up the viscosity, and compute the Reynolds number. Report the regime and, if it is laminar, what would have to change to make it turbulent."
+          },
+          "studySlugs": [
+            "water-flow"
+          ]
+        },
+        {
+          "slug": "deflection",
+          "title": "Platen and mould deflection — clamp force that never reaches the mould",
+          "minutes": 25,
+          "type": "practical",
+          "summary": "Two dial indicator readings, five cycles each: how far the stationary platen moves, and how far the mould moves, during pack and hold. There is no pass figure. The numbers are evidence, and they explain a flash you cannot tune out.",
+          "videoId": "",
+          "sections": [
+            {
+              "heading": "Two deflections, one consequence",
+              "body": "The clamp force on the display is the force the machine applies to its platens. What the mould receives is that force minus whatever the platens and the mould absorb by bending. A platen that deflects at the centre gives the middle of the mould less clamp than the edges — which is where flash appears first, and why it appears on the inside of a multi-cavity tool and not at the rim.\n\nThe platen study puts the indicator on the stationary platen near the centre. The mould study puts it on the injection unit, clamps under full force and applies full nozzle force, then measures across five cycles."
+            },
+            {
+              "heading": "Why neither has a target",
+              "body": "Because they are not tests you pass. They are readings that belong in the tool or process records, and their value is in comparison: this reading against the reading after a mould repair, or against the same mould on a different machine.\n\nThe workbook says so directly for mould deflection: perform it \"whenever mould integrity is in question\". That is a judgement, and the reading is what turns the judgement into evidence."
+            }
+          ],
+          "keyPoints": [
+            "Machine clamp force is not the force the mould receives; deflection is the difference.",
+            "Platen deflection at the centre explains flash that appears in the middle of a tool.",
+            "Mould deflection is read under full clamp and full nozzle force, across five cycles.",
+            "Neither study has a pass figure. They are readings for the tool records."
+          ],
+          "task": {
+            "title": "Plot deflection against clamp force",
+            "detail": "If you have a dial indicator and magnetic base, take the platen reading at two clamp settings, five cycles each, and report both. If you do not, list the moulds where flash has resisted tuning, and note which would be worth this test before the next parameter change."
+          },
+          "studySlugs": [
+            "platen-deflection",
+            "mould-deflection"
+          ]
+        },
+        {
+          "slug": "cavity-imbalance",
+          "title": "Dynamic cavity imbalance — which cavity is the odd one out",
+          "minutes": 30,
+          "type": "practical",
+          "summary": "Every cavity weighed separately, at fast, medium and slow speed. Under 6% variation. The result is not just a number: it is the fastest speed at which the mould is still balanced.",
+          "videoId": "",
+          "sections": [
+            {
+              "heading": "What imbalance really is",
+              "body": "In a multi-cavity mould the plastic does not arrive at every cavity at the same moment or the same pressure. Gates differ by a few hundredths of a millimetre, runners have different lengths, and cooling is never perfectly even. Weighing each cavity on a fill-only short shot turns that into a number per cavity.\n\nThe workbook computes variation across cavities and sets the target below 6.00%. It also asks for the test at three speeds, and that is the part that makes it useful: imbalance is usually worst at slow fill and closes as the fill is driven faster."
+            },
+            {
+              "heading": "The decision it drives",
+              "body": "The workbook's own instruction is to use the result to determine an optimal injection speed, and its note says the suggested optimum is the fastest speed with an acceptable imbalance.\n\nSo this study is not only a quality check — it is where the process sheet's injection speed comes from, alongside the rheology curve. That is why it sits before the development studies in this module."
+            }
+          ],
+          "keyPoints": [
+            "Weigh every cavity separately on a fill-only short shot, without gates or runners.",
+            "Target is under 6.00% variation across cavities.",
+            "Imbalance usually closes as fill speed rises — so test fast, medium and slow.",
+            "The optimum speed is the fastest one with an acceptable imbalance."
+          ],
+          "task": {
+            "title": "Find your worst cavity",
+            "detail": "Run a fill-only short shot at your current speed and weigh each cavity separately. Report every weight, the percentage spread, and which cavity is the outlier. Then repeat at one faster speed and say whether the spread closed."
+          },
+          "studySlugs": [
+            "cavity-imbalance"
+          ]
+        },
+        {
+          "slug": "clamp-force-study",
+          "title": "Minimum required clamp force",
+          "minutes": 35,
+          "type": "practical",
+          "summary": "Projected area times a tonnage factor gives the clamp a mould needs. It sizes the press you book — and it is not the same number as the clamp the process will tolerate, which only a clamp reduction study on the press can find.",
+          "videoId": "",
+          "sections": [
+            {
+              "heading": "The calculation, and what it is for",
+              "body": "The projected area is the shadow the moulded plastic throws on the parting line: every part, every runner, every sprue, minus holes and shut-offs that plastic never fills. Multiply by the material's tonnage factor and you have the minimum clamp force.\n\nThis number answers a booking question: which press do I put this mould in. It does not answer the process question, which is how much clamp this process actually needs. That is a different number, found by reducing clamp on the press until flash appears and then adding margin back."
+            },
+            {
+              "heading": "Why deflection is checked first",
+              "body": "Because clamp force that bends the platen is not clamp force at the parting line. If the platen or mould study showed significant deflection, the calculated requirement and the press behaviour will disagree, and no amount of recalculation fixes it.\n\nThe workbook's own note on the calculation is worth keeping: areas are measured in a projected view at the parting line, parallel to the platens. A part with a deep draw has far less projected area than its surface area, and using surface area is the most common way this calculation comes out 30% too high."
+            }
+          ],
+          "keyPoints": [
+            "Projected area is the shadow at the parting line, not the surface area of the part.",
+            "Requirement = total projected area × tonnage factor.",
+            "The calculation sizes the press to book; a clamp reduction study finds the clamp the process needs.",
+            "Do the deflection readings first, or the two numbers will disagree for a reason you cannot see."
+          ],
+          "task": {
+            "title": "Calculate, then open the calculator",
+            "detail": "Work out the projected area of a mould you run, by hand, including runners and sprue. Then open the clamp force calculator in the portal and check your figure against it. If they differ, find out why before you book anything."
+          },
+          "studySlugs": [
+            "clamp-force-study"
+          ]
+        },
+        {
+          "slug": "in-mould-rheology",
+          "title": "In-mould rheology — where the curve flattens",
+          "minutes": 30,
+          "type": "practical",
+          "summary": "Sweep the injection speed from fast to slow and plot injection time against peak pressure. The optimum is where the curve flattens: maximum flow through the gate at minimum shear. This is where your process sheet fill speed comes from.",
+          "videoId": "",
+          "sections": [
+            {
+              "heading": "Reading a curve instead of a number",
+              "body": "This study produces no figure to pass. It produces a shape, and the workbook gives rules for reading it: the curve flattens, meaning the gate is passing all the plastic it can at minimum shear; the injection time stops falling while peak pressure keeps climbing as speed increases; or visual issues appear such as flash and burn marks.\n\nEach rule is a different reason to stop. The first is a flow limit, the second is a pressure cost with no time benefit, the third is a quality failure. A speed just beyond any of them is buying nothing."
+            },
+            {
+              "heading": "What the sweep has to hold constant",
+              "body": "The fill level, at 95–98%. If the fill changes between steps, the pressure changes for that reason and not for the speed, and the curve becomes unreadable.\n\nThat is also why a shot weight is recorded at every step along with a visual note. Weight is the check that the fill level held; the visual note catches the burn mark that the curve would never show."
+            }
+          ],
+          "keyPoints": [
+            "The result is a curve, not a pass figure: the optimum is where it flattens.",
+            "Flat curve = maximum flow through the gate at minimum shear.",
+            "Injection time no longer falling while peak pressure climbs is the second stop signal.",
+            "Hold the fill level at 95–98%, or the pressure moves for the wrong reason."
+          ],
+          "task": {
+            "title": "Sweep and read",
+            "detail": "Run five speeds from fast to slow at a constant fill level. Record fill time, peak pressure and shot weight for each, plus one visual note. Plot pressure against speed, mark where the curve flattens, and give the fill time you would put on the process sheet."
+          },
+          "studySlugs": [
+            "in-mould-rheology"
+          ]
+        },
+        {
+          "slug": "fill-flow-study",
+          "title": "Fill flow study — a flow rate that works on every machine",
+          "minutes": 30,
+          "type": "practical",
+          "summary": "Ten speeds on your machine, then the same study on the other machines that run the mould. The answer is a range that produces a quality part everywhere, not one machine best number.",
+          "videoId": "",
+          "sections": [
+            {
+              "heading": "Why the study is run across machines",
+              "body": "A flow rate expressed as a percentage of maximum speed means nothing on a different press with a different screw. Expressed as a volumetric flow rate it travels, but only if each machine can deliver it linearly.\n\nSo the procedure asks for data from this machine and the other target machines first, then the sweep. The finding is the minimum and maximum volumetric flow rates that produce quality parts, and the selected rate has to sit inside that range on every machine that runs the mould — which is what makes a process portable rather than merely documented."
+            },
+            {
+              "heading": "The step everyone skips",
+              "body": "Maintain the same fill-only part size as you change speed. The procedure says so explicitly: adjust shot size and/or the V→P transfer position before recording. Without that, a slower speed produces a smaller short shot, the pressure drops because there is less to fill, and the sweep tells you nothing about flow.\n\nThe workbook also says to save all the parts. A sweep is a set of physical evidence, and the difference between the shot that filled well and the one that flashed is easier to see than to describe."
+            }
+          ],
+          "keyPoints": [
+            "A flow rate in volumetric terms travels between machines; a percentage of maximum does not.",
+            "The result is a min/max range that produces quality parts on every target machine.",
+            "Keep the fill-only part size constant or the pressure changes for the wrong reason.",
+            "Save the parts — the sweep is physical evidence."
+          ],
+          "task": {
+            "title": "State a flow rate you can defend",
+            "detail": "For one mould, list the machines that run it. If you have swept one of them, give the min and max volumetric flow rates that produced quality parts and the rate you selected. If you have not, say what you currently use and whether it is expressed in a form another machine could reproduce."
+          },
+          "studySlugs": [
+            "fill-flow-study"
+          ]
+        },
+        {
+          "slug": "pressure-drop",
+          "title": "Dynamic pressure loss — where the pressure goes",
+          "minutes": 30,
+          "type": "practical",
+          "summary": "Four shots down the flow path: air, sprue and runners, just inside the gate, and the fill-only short shot. The drop at each stage tells you whether the restriction is the feed system or the gate.",
+          "videoId": "",
+          "sections": [
+            {
+              "heading": "Why four readings and not one",
+              "body": "A single pressure-at-transfer figure conflates everything between the nozzle and the cavity. The study separates it into stages so the loss can be attributed: the difference between the air shot and the sprue-and-runner shot is what the feed system costs; the difference between that and the shot filled just inside the gates is what the gates cost.\n\nThose two findings point at different steel. A runner problem is a feed system redesign; a gate problem is a gate change. Getting them the wrong way round is expensive in exactly the direction you do not want."
+            },
+            {
+              "heading": "The air shot is the baseline",
+              "body": "Discharging into air removes the mould from the measurement entirely, so it captures what the machine and the nozzle do on their own. The procedure allows for machines that cannot shoot into air by fitting the purge plate instead — the point is to have a no-mould reference, not to insist on a particular method.\n\nEvery subsequent reading is compared against it, so if the baseline is wrong, the whole attribution is wrong."
+            }
+          ],
+          "keyPoints": [
+            "Four staged readings attribute pressure loss along the flow path.",
+            "Air shot first: it is the no-mould baseline everything else is measured against.",
+            "Loss across the runner implicates the feed system; loss across the gate implicates the gate.",
+            "Save the shots, so the readings can be re-examined."
+          ],
+          "task": {
+            "title": "Attribute one pressure loss",
+            "detail": "If you can run the staged shots, report the peak V→P pressure at each of the four stages for one mould and say where the largest drop occurs. If you cannot, describe a mould where a runner or gate change was made and whether the pressure loss was ever measured before and after."
+          },
+          "studySlugs": [
+            "pressure-drop"
+          ]
+        },
+        {
+          "slug": "hold-time-study",
+          "title": "Gate seal and hold time",
+          "minutes": 30,
+          "type": "practical",
+          "summary": "Part weight against second-stage time. When the weight stops climbing, the gate has sealed. Suggested hold time is gate seal plus one second — if gate seal is what you want.",
+          "videoId": "",
+          "sections": [
+            {
+              "heading": "A finding, not a preference",
+              "body": "Hold time is often set by habit, or copied from a previous job, or set long \"to be safe\". This study replaces all three with a measurement: increase second-stage time in steps, weigh the parts, and stop when the weight has been stable for two consecutive shots.\n\nThe time at which it stabilised is the gate seal time. Before it, the cavity is still accepting plastic and the part is still changing; after it, more hold time changes nothing except the clock."
+            },
+            {
+              "heading": "The qualifier that matters",
+              "body": "The workbook says the suggested optimal hold time is one second longer than gate seal \"if gate seal is desirable\". That condition is doing real work. A deliberately unsealed gate — packing through a still-open gate — is a legitimate technique for some parts, and this study is how you know which of the two you have.\n\nWeigh parts without gates and runners. Including them adds a component that fills early and stops changing, which flattens the curve before the cavities have sealed."
+            }
+          ],
+          "keyPoints": [
+            "Gate seal time is where part weight stops rising and holds for two shots.",
+            "Suggested hold time is gate seal plus one second, if gate seal is desirable.",
+            "An unsealed gate is a legitimate choice — the study is how you know which you have.",
+            "Weigh parts without gates or runners, or the curve flattens too early."
+          ],
+          "task": {
+            "title": "Find one gate seal time",
+            "detail": "Take a mould and increase second-stage time in steps, weighing parts only at each step. Report the weights, the time at which they stabilised, and the hold time you would set. State whether the gates are meant to seal for this part."
+          },
+          "studySlugs": [
+            "hold-time-study"
+          ]
+        },
+        {
+          "slug": "cooling-optimisation",
+          "title": "Cooling optimisation — the hottest section decides",
+          "minutes": 30,
+          "type": "practical",
+          "summary": "Cooling is usually the largest slice of the cycle. The stopping condition is not the shortest clock time: it is the hottest, least cooled section of the part reaching the target range at ejection, with the part still making dimension.",
+          "videoId": "",
+          "sections": [
+            {
+              "heading": "Why the hottest section and not the average",
+              "body": "A part is ejected as a whole, so the coolest part of it is irrelevant to whether it can be ejected — what matters is the spot that is still soft, still shrinking, still moving. The workbook measures that spot, calls it the original part temperature at ejection, and changes cooling time until it is inside the target range.\n\nMeasuring an average, or measuring the thin wall because it is easy to reach, gives a comfortable number and a warped part."
+            },
+            {
+              "heading": "Two conditions on the answer",
+              "body": "The machine runs in full-automatic mode, so the cycle measured is the cycle that will run. And the part is measured for dimension after the cooling change, because a part that reaches ejection temperature but no longer meets specification has not been optimised — it has been rushed.\n\nThe output is a pair: optimised part temperature at ejection, and optimised cooling time. Both go into the process sheet, because the temperature is what was achieved and the time is what it cost."
+            }
+          ],
+          "keyPoints": [
+            "The hottest, least cooled section decides ejection readiness, not an average.",
+            "Run full-automatic so the cycle being measured is the cycle that will run.",
+            "Dimension must hold after the change, or the part was rushed rather than optimised.",
+            "The output is a pair: optimised ejection temperature and optimised cooling time."
+          ],
+          "task": {
+            "title": "Measure the worst spot",
+            "detail": "On a part you run, find the hottest section at ejection by touch or pyrometer immediately after the mould opens, and record it. Compare it with the target range for that material. State the current cooling time and what would have to change."
+          },
+          "studySlugs": [
+            "cooling-optimisation"
+          ]
         }
       ]
     },

@@ -122,45 +122,6 @@ const DOCUMENTS = [
 
 const QUIZZES = [
   {
-    slug: 'm1-fundamental-quiz',
-    moduleSlug: 'm1-fundamental',
-    title: 'M1 — Foundation check',
-    description: 'Five questions on the moulding system and the four plastic conditions.',
-    passScore: 70,
-    questions: [
-      {
-        prompt: 'Which four conditions describe what the plastic actually experiences?',
-        options: ['Temperature, flow, pressure, cooling', 'Clamp, eject, open, close', 'Resin, colour, additive, lot', 'Barrel, screw, nozzle, mould'],
-        answerIndex: 0,
-        explanation: 'The programme is built on temperature, flow, pressure and cooling. Machine settings are inputs that try to produce those conditions.',
-      },
-      {
-        prompt: 'A part shows a short shot. At that moment, what is the short shot?',
-        options: ['A verified root cause', 'A symptom that still needs a mechanism and cause', 'A machine fault', 'Proof that injection pressure is too low'],
-        answerIndex: 1,
-        explanation: 'A defect is a symptom. The next step is to explain the mechanism and rank possible Machine, Mould, Material and Method causes.',
-      },
-      {
-        prompt: 'Which of these is a process output rather than a setpoint?',
-        options: ['Injection speed setting', 'Barrel zone temperature setting', 'Actual fill time', 'Packing pressure setting'],
-        answerIndex: 2,
-        explanation: 'Fill time is measured from the process. Speed and pressure are inputs the machine was told to deliver.',
-      },
-      {
-        prompt: 'Material + mould + machine + process together describe…',
-        options: ['The four plastic conditions', 'The complete moulding system', 'The 4M defect framework', 'The quality control plan'],
-        answerIndex: 1,
-        explanation: 'The foundation module connects all four, which is why a single setting change cannot be understood in isolation.',
-      },
-      {
-        prompt: 'A part looks wrong at start-up. What is the best first action?',
-        options: ['Change packing pressure', 'Copy settings from the last job', 'Observe and record evidence before changing anything', 'Increase cooling time'],
-        answerIndex: 2,
-        explanation: 'Evidence first. A change made before the condition is understood removes the information needed to find the cause.',
-      },
-    ],
-  },
-  {
     slug: 'm2-processability-quiz',
     moduleSlug: 'm2-processability',
     title: 'M2 — Material behaviour check',
@@ -423,6 +384,7 @@ for (const doc of DOCUMENTS) {
 
 console.log('Seeding quizzes…');
 let quizzesAdded = 0;
+
 for (const quiz of QUIZZES) {
   const existing = await rows('SELECT id FROM portal_quizzes WHERE slug = ?', [quiz.slug]);
   if (existing.length) continue;
@@ -449,7 +411,9 @@ for (const quiz of QUIZZES) {
   quizzesAdded += 1;
 }
 
-console.log(`Done. ${documentsAdded} documents and ${quizzesAdded} quizzes added.`);
+console.log(
+  `Done. ${documentsAdded} documents added, ${quizzesAdded} quizzes added.`,
+);
 if (!publicBase) {
   console.log('R2_PUBLIC_URL was not set, so seeded document rows have no file URL yet.');
 }

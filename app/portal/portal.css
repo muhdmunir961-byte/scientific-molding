@@ -2923,3 +2923,274 @@
     justify-content: flex-end;
   }
 }
+
+/* ----------------------------------------------------------- study panel
+
+   One workbook study, laid out as an instrument rather than as prose.
+
+   The sequence is the sequence of the procedure: what it is for, what counts as
+   a pass, what it produces, what must be true first, how to do it, the
+   arithmetic, and what the result decides. A reader who has done the test before
+   reads the target and the steps; a reader who has not reads it top to bottom.
+
+   The pass criterion is the loudest element because it is the part people get
+   wrong — they run the study and then argue about the number. */
+
+.study-panel {
+  margin: 22px 0 26px;
+  padding: 18px 20px 20px;
+  border: 1px solid var(--portal-line-strong);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 12px 30px -26px rgba(36, 31, 27, 0.5);
+}
+
+.study-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--portal-line);
+}
+
+.study-kicker {
+  margin: 0 0 3px;
+  font-size: 8.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--portal-muted);
+}
+
+.study-head h2 {
+  margin: 0;
+  font-family: var(--font-poppins), sans-serif;
+  font-size: 17px;
+  letter-spacing: -0.015em;
+}
+
+/* The workbook's own tab name, so a trainer can go to the same place. */
+.study-tab {
+  flex-shrink: 0;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #f4f1ea;
+  font-size: 10px;
+  font-weight: 600;
+  color: #6b645a;
+  font-variant-numeric: tabular-nums;
+}
+
+.study-target {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: #f4f1ea;
+  border-left: 3px solid #8a8377;
+}
+
+.study-target[data-judged='pass'] {
+  background: #eef6f0;
+  border-left-color: #2f7d4f;
+}
+
+.study-target-label {
+  display: block;
+  font-size: 8.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--portal-muted);
+  margin-bottom: 2px;
+}
+
+.study-target strong {
+  display: block;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--portal-ink);
+}
+
+.study-target p {
+  margin: 5px 0 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: #5c554b;
+}
+
+.study-purpose {
+  margin-top: 14px;
+}
+
+.study-label,
+.study-purpose > span {
+  display: block;
+  font-size: 8.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--portal-muted);
+  margin-bottom: 4px;
+}
+
+.study-purpose p,
+.study-two p,
+.study-formula p,
+.study-decision p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: #3f3a33;
+}
+
+.study-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--portal-line);
+}
+
+.study-steps {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--portal-line);
+}
+
+.study-steps ol {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 6px;
+}
+
+.study-steps li {
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #3f3a33;
+  padding-left: 2px;
+}
+
+.study-steps li::marker {
+  color: var(--portal-orange);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.study-formula {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: #fdfbf7;
+  border: 1px solid var(--portal-line);
+}
+
+.study-formula p {
+  font-variant-numeric: tabular-nums;
+}
+
+.study-decision {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: #fdf5ee;
+  border-left: 3px solid var(--portal-orange);
+}
+
+.study-equipment {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--portal-line);
+}
+
+.study-equipment ul {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 3px;
+}
+
+.study-equipment li {
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: #5c554b;
+}
+
+/* The link from the clamp study to the tool that already computes it. */
+.study-tool-link {
+  display: grid;
+  gap: 2px;
+  margin: 18px 0 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #2a2a2a;
+  text-decoration: none;
+}
+
+.study-tool-link a {
+  font-family: var(--font-poppins), sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+  text-decoration: none;
+}
+
+.study-tool-link a:hover {
+  color: #ffc93c;
+}
+
+.study-tool-link span {
+  font-size: 11px;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+@media (max-width: 720px) {
+  .study-panel {
+    padding: 14px 14px 16px;
+  }
+
+  .study-two {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .study-head h2 {
+    font-size: 15.5px;
+  }
+}
+
+/* ---------------------------------------------------------- lesson groups
+
+   The lesson list in three blocks rather than one run.
+
+   Module 1 is seventeen lessons, and a flat list of seventeen links answers no
+   question a member actually has. The blocks answer the one that matters before
+   starting: is this the thinking, the proof, or the design? */
+
+.lesson-group + .lesson-group {
+  margin-top: 20px;
+}
+
+.lesson-group-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px;
+  padding: 0 0 8px;
+  border-bottom: 1px solid var(--portal-line);
+  margin-bottom: 10px;
+}
+
+.lesson-group-head h3 {
+  margin: 0;
+  font-family: var(--font-poppins), sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--portal-ink);
+}
+
+.lesson-group-head span {
+  font-size: 10.5px;
+}

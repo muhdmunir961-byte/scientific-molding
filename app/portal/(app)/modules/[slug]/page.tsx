@@ -60,6 +60,42 @@ export default async function ModulePage({
 
   const groups = ['material', 'scope', 'sop', 'jobsheet', 'format'] as const;
 
+  /*
+   * Three blocks, in the order the course has to be worked through.
+   *
+   * A lesson with no study is foundation reading; a lesson with a study belongs
+   * to that study's group on the workbook's own START tab (machine validation
+   * or process development). Ordering by first appearance rather than by a
+   * hard-coded list means reordering the curriculum reorders the page, which is
+   * what an author expects.
+   */
+  const lessonGroups = (() => {
+    const order = ['foundation', 'validation', 'development'] as const;
+    const titles = {
+      foundation: 'How this course thinks',
+      validation: 'Machine validation — can the machine be trusted?',
+      development: 'Process development — what is the process?',
+    } as const;
+    const blurbs = {
+      foundation: 'read first',
+      validation: 'nine studies, in dependency order',
+      development: 'six studies, each producing a process sheet value',
+    } as const;
+
+    type Row = { lesson: NonNullable<typeof curriculum>['lessons'][number]; index: number };
+    const buckets = new Map<(typeof order)[number], Row[]>();
+    (curriculum?.lessons ?? []).forEach((lesson, index) => {
+      const key = lesson.studies[0]?.group ?? 'foundation';
+      const list = buckets.get(key) ?? [];
+      list.push({ lesson, index } satisfies Row);
+      buckets.set(key, list);
+    });
+
+    return order
+      .filter((id) => (buckets.get(id)?.length ?? 0) > 0)
+      .map((id) => ({ id, title: titles[id], blurb: blurbs[id], lessons: buckets.get(id) ?? [] }));
+  })();
+
   return (
     <>
       <Link className="portal-back" href="/portal/modules">
@@ -135,45 +171,67 @@ export default async function ModulePage({
             </span>
           </div>
 
-          <ol className="portal-syllabus portal-lesson-list">
-            {curriculum.lessons.map((lesson, index) => {
-              const done = lessonDone.has(`${slug}/${lesson.slug}`);
-              /*
-               * The first unfinished lesson is marked, so "where was I?" is
-               * answered on the page rather than by reading four checkmarks.
-               */
-              const isNext =
-                !done &&
-                curriculum.lessons.findIndex(
-                  (entry) => !lessonDone.has(`${slug}/${entry.slug}`),
-                ) === index;
+          {/*
+            * Lessons are grouped by their role in the course, not just listed.
+            *
+            * Seventeen consecutive links is a wall. The grouping is the thing a
+            * member needs to know before they start: the first block is how the
+            * course thinks, the second block proves the machine can be trusted,
+            * and only then does the third block design a process. A study-lesson
+            * carries its group on the study record, so the grouping cannot
+            * drift out of step with the lesson itself.
+            */}
+          {lessonGroups.map((group) => (
+            <div key={group.id} className="lesson-group">
+              <div className="lesson-group-head">
+                <h3>{group.title}</h3>
+                <span className="portal-small portal-muted">{group.blurb}</span>
+              </div>
 
-              return (
-                <li key={lesson.slug}>
-                  <Link
-                    className="portal-step portal-lesson"
-                    href={`/portal/modules/${slug}/lessons/${lesson.slug}`}
-                    data-done={done}
-                    data-next={isNext}
-                  >
-                    <span className="portal-step-mark" aria-hidden="true">
-                      {done ? '✓' : String(index + 1)}
-                    </span>
-                    <div className="portal-step-main">
-                      <strong>{lesson.title}</strong>
-                      <span>
-                        {lesson.minutes} min · {lesson.type}
-                        {lesson.videoId ? ' · video' : ''} · {lesson.summary.slice(0, 78)}…
-                      </span>
-                    </div>
-                    <span className="portal-row-side">
-                      {isNext ? 'Continue →' : done ? 'Review →' : 'Start →'}
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ol>
+              <ol className="portal-syllabus portal-lesson-list">
+                {group.lessons.map(({ lesson, index }) => {
+                  const done = lessonDone.has(`${slug}/${lesson.slug}`);
+                  /*
+                   * The first unfinished lesson is marked, so "where was I?" is
+                   * answered on the page rather than by reading every checkmark.
+                   */
+                  const isNext =
+                    !done &&
+                    curriculum.lessons.findIndex(
+                      (entry) => !lessonDone.has(`${slug}/${entry.slug}`),
+                    ) === index;
+
+                  return (
+                    <li key={lesson.slug}>
+                      <Link
+                        className="portal-step portal-lesson"
+                        href={`/portal/modules/${slug}/lessons/${lesson.slug}`}
+                        data-done={done}
+                        data-next={isNext}
+                      >
+                        <span className="portal-step-mark" aria-hidden="true">
+                          {done ? '✓' : String(index + 1)}
+                        </span>
+                        <div className="portal-step-main">
+                          <strong>{lesson.title}</strong>
+                          <span>
+                            {lesson.minutes} min
+                            {lesson.studies.length > 0
+                              ? ` · ${lesson.studies.map((study) => study.tab).join(', ')}`
+                              : ''}
+                            {lesson.videoId ? ' · video' : ''}
+                          </span>
+                        </div>
+                        <span className="portal-row-side">
+                          {isNext ? 'Continue →' : done ? 'Review →' : 'Start →'}
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ol>
+            </div>
+          ))}
         </section>
       )}
 

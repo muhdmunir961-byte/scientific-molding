@@ -1,0 +1,534 @@
+/**
+ * Module 1 — the studies, as data.
+ *
+ * ════════════════════════════════════════════════════════════════════════
+ *  WHERE EVERY NUMBER IN THIS FILE COMES FROM
+ *
+ *  `MM1_Latest_workbook_v3.3UK_2022.xlsm` — the RJG Master Molder I workbook
+ *  (creator Paul Mandeville, last modified 2023-06-21). Each entry below is one
+ *  study tab from that workbook:
+ *
+ *    START tab          -> the two groups: Machine Validation, Process Development
+ *    <study> C17/C19..  -> `purpose`, verbatim intent
+ *    <study> B28/B33..  -> `steps`, the numbers trimmed to the procedure
+ *    <study> B16/B17..  -> `target`, the workbook's own pass criterion
+ *    <study> B18/B20..  -> `targetNote`, the "suggested target" sentence
+ *    <study> C24..      -> `equipment`
+ *
+ *  ── Why this is typed data and not prose in the lesson body ─────────────
+ *  A study has five parts that must stay consistent: the purpose, the steps,
+ *  the target, the equipment and the formula. Written as prose they drift —
+ *  the lesson says "within 3%" and the table beside it says 5%. Expressed as
+ *  one record, the lesson text, the reference table and the quiz all read the
+ *  same field, so a correction lands everywhere at once.
+ *
+ *  ── What is deliberately NOT here ──────────────────────────────────────
+ *  The workbook's VBA, its password lock, its revision log and the ROI form are
+ *  the trainer's own instrument, not course content. Nor are the sample
+ *  tonnage factors in `Screw Speed` reproduced as if they were the plant's own
+ *  material list — that tab itself says "for reference only, always check
+ *  against the supplier's data sheet".
+ * ════════════════════════════════════════════════════════════════════════
+ */
+
+/** Which half of the START menu a study belongs to. */
+export type StudyGroup = 'validation' | 'development';
+
+/** One study, ported from one workbook tab. */
+export interface Study {
+  /** Matches the curriculum lesson slug, so a lesson can find its study. */
+  readonly slug: string;
+  /** The workbook's tab name, so a trainer can go to the same place. */
+  readonly tab: string;
+  readonly title: string;
+  readonly group: StudyGroup;
+  /** `C…` — what the test is for, in the workbook's words. */
+  readonly purpose: string;
+  /** The pass criterion, as the workbook states it. */
+  readonly target: string;
+  /** The workbook's own footnote about that target, when it has one. */
+  readonly targetNote?: string;
+  /** What the test produces that a later study or the process sheet consumes. */
+  readonly produces: string;
+  /** What must be true before the test means anything. */
+  readonly prerequisite: string;
+  /** `C…` equipment lines. */
+  readonly equipment: readonly string[];
+  /** The numbered procedure, trimmed to the instruction. */
+  readonly steps: readonly string[];
+  /** The arithmetic the sheet performs, when it is more than a subtraction. */
+  readonly formula?: string;
+  /** The decision the result drives. */
+  readonly decision: string;
+}
+
+/**
+ * Machine validation — nine studies, in the START tab's left column.
+ *
+ * ── Why the order matters ───────────────────────────────────────────────
+ * This is not a syllabus order, it is a dependency order. Speed linearity has
+ * to be known before load sensitivity because a set speed that is not delivered
+ * makes the pressure reading meaningless; the check ring has to be proven
+ * before any short-shot weight is believed; platen and mould deflection are
+ * checked before clamp force is trusted because a deflecting platen is a
+ * clamp force that is not reaching the mould. The `prerequisite` field is the
+ * edge in that graph, and the lesson order follows it.
+ */
+export const VALIDATION_STUDIES: readonly Study[] = [
+  {
+    slug: 'injection-speed-linearity',
+    tab: 'Inj. Speed Linearity',
+    title: 'Injection speed linearity',
+    group: 'validation',
+    purpose:
+      'To determine how closely the setting on a machine\u2019s controller aligns with what the machine is able to produce. The results should be retained in the tool or process records.',
+    target: 'Set speed and actual fill time must track each other in a straight line.',
+    targetNote:
+      'The workbook plots the ten shots and reads the line, rather than testing a single percentage. A machine whose delivered speed curves away at the top of its range cannot be asked for \u201cthe same speed\u201d as another machine.',
+    produces:
+      'A table of set speed against actual fill time, and the range in which the machine delivers what it was told.',
+    prerequisite: 'A closed-loop first-stage machine and a mould that produces a fill-only short shot.',
+    equipment: ['Injection moulding machine with closed-loop, first-stage injection'],
+    steps: [
+      'Set up the machine to run a standard DECOUPLED MOLDING\u00ae II process.',
+      'Turn off pack and hold (pressure and time).',
+      'Raise the injection timer to the machine\u2019s maximum setting.',
+      'Gradually increase the injection speed and raise the transfer position to produce a fill-only short shot at the machine\u2019s fastest velocity setpoint.',
+      'Produce a shot, and record the shot size, decompression, and V\u2192P transfer position.',
+      'Consider this Shot #1, and record the Set Speed and Actual Fill Time.',
+      'Select 9 additional speeds ranging from fast to slow, and record them in the \u201cSet Speed\u201d column for shots #2\u201310.',
+      'For shots #2\u201310, produce part(s) at each selected speed, and record the corresponding Actual Fill Times.',
+    ],
+    formula:
+      'Actual fill time falls as set speed rises. Deviations are read as a percentage of the setpoint, shot by shot.',
+    decision:
+      'Any setting outside the linear range is unavailable, whatever the controller accepts. Process sheets are written inside the range the machine actually delivered.',
+  },
+  {
+    slug: 'load-sensitivity',
+    tab: 'Load Sensitivity',
+    title: 'Load sensitivity',
+    group: 'validation',
+    purpose: 'To determine to what degree the moulding machine is sensitive to a change in load.',
+    target: 'Target percent change \u2264 \u00b15.00% (imperial) or \u00b17.25% (metric).',
+    targetNote:
+      '\u201cLess than +/\u2013 5.00% when using English Imperial units, or less than +/\u2013 7.25% when using Metric units.\u201d The two numbers are the same tolerance written in two unit systems; using the imperial figure on a metric machine is a common and invisible error.',
+    produces:
+      'The percentage by which fill time and peak pressure move when the same shot is fired into a purge plate instead of the mould.',
+    prerequisite: 'Speed linearity proven, so the two shots are genuinely delivered at the same speed.',
+    equipment: [
+      'Injection moulding machine with closed-loop, first-stage injection',
+      'Purge plate (not necessary for all machines)',
+    ],
+    steps: [
+      'Set up the machine to run a standard DECOUPLED MOLDING\u00ae II process.',
+      'Turn off pack and hold (pressure and time).',
+      'Produce a fill-only short shot and record the corresponding Fill Time and Peak Fill Pressure.',
+      'Retract the injection unit.',
+      'Install the purge plate.',
+      'Produce a shot into the purge plate and record the corresponding Fill Time and Peak Fill Pressure.',
+      'Insert the recorded values into the equations and calculate the result.',
+    ],
+    formula:
+      'Percent change = |in-mould value \u2212 open value| / in-mould value \u00d7 100, applied to both fill time and peak pressure.',
+    decision:
+      'A machine outside the tolerance is not trusted to hold a process across a load change \u2014 which is exactly what happens when a mould runs hotter, a gate wears, or a different mould is booked.',
+  },
+  {
+    slug: 'check-ring-repeatability',
+    tab: 'Dyn Check Ring',
+    title: 'Check ring repeatability',
+    group: 'validation',
+    purpose:
+      'To determine the consistency of the check ring\u2019s seal and to investigate potential leakage.',
+    target: 'Percent variation \u2264 3%.',
+    targetNote: '\u201cSuggested target percent variation: 3% or less.\u201d',
+    produces: 'Shot-to-shot weight of ten fill-only short shots, and the variation across them.',
+    prerequisite: 'Pack and hold off, cooling time raised to keep the cycle honest.',
+    equipment: [
+      'Injection moulding machine with closed-loop, first-stage injection',
+      'Part weighing scale accurate within 1% of total part weight',
+    ],
+    steps: [
+      'Set up the machine to run a standard DECOUPLED MOLDING\u00ae II process.',
+      'Turn off pack and hold (pressure and time).',
+      'Increase the cooling time to compensate for any change in cycle time.',
+      'Produce 10 fill-only short shots.',
+      'For each shot, weigh and record the parts (including gates and runners if present).',
+      'Insert the recorded values into the equation and calculate the result.',
+    ],
+    formula:
+      'Percent variation = (maximum shot weight \u2212 minimum shot weight) / average shot weight \u00d7 100.',
+    decision:
+      'A leaking check ring makes every short-shot study downstream meaningless, because the shot size the machine reports is not the shot size it delivered. Fix the ring before trusting any weight.',
+  },
+  {
+    slug: 'cavity-imbalance',
+    tab: 'Cavity Imbalance',
+    title: 'Dynamic cavity imbalance',
+    group: 'validation',
+    purpose: 'To determine the amount of imbalance within a multi-cavity mould.',
+    target: 'Percent variation < 6.00%.',
+    targetNote: '\u201cSuggested target percent variation: less than 6.00%.\u201d',
+    produces:
+      'Each cavity weighed separately at fast, medium and slow speed, and the fastest speed with an acceptable spread.',
+    prerequisite: 'Check ring proven, so a weight difference is the mould and not the machine.',
+    equipment: [
+      'Injection moulding machine with closed-loop, first-stage injection',
+      'Part weighing scale accurate within 1% of total part weight',
+    ],
+    steps: [
+      'Determine a fast, medium, and slow injection speed.',
+      'Set up the machine to run a standard DECOUPLED MOLDING\u00ae II process, starting at a fast speed.',
+      'Turn off pack and hold (pressure and time).',
+      'Produce a fill-only short shot.',
+      'Weigh and record each cavity\u2019s part weight individually. Do not include the weight of gates or runners.',
+      'Repeat the process for the selected medium and slow injection speeds.',
+      'Insert the recorded values into the equations and calculate the results.',
+      'Use the results to help determine an optimal injection speed.',
+    ],
+    formula:
+      'Percent variation across cavities = (heaviest \u2212 lightest) / average \u00d7 100, computed at each of the three speeds.',
+    decision:
+      '\u201cSuggested optimal injection speed is the fastest speed with an acceptable imbalance.\u201d Speed is the lever: imbalance usually closes as the fill is driven faster, so long as it stays inside the linear range.',
+  },
+  {
+    slug: 'pressure-response',
+    tab: 'Pressure Response',
+    title: 'Pressure response',
+    group: 'validation',
+    purpose:
+      'To determine the responsiveness of the transition from first-stage (velocity) to second-stage (pressure).',
+    target: 'Pressure response \u2264 0.20.',
+    targetNote: '\u201cSuggested target pressure response: 0.20 or less.\u201d',
+    produces:
+      'T1/P1 at V\u2192P transfer and T2/P2 where hold pressure becomes stable, and the response ratio between them.',
+    prerequisite: 'A data acquisition device on the machine, and a process that has stabilised.',
+    equipment: [
+      'Injection moulding machine with closed-loop, first-stage injection',
+      'Data Acquisition Device',
+    ],
+    steps: [
+      'Install the Data Acquisition Device.',
+      'Set up the machine to run a standard DECOUPLED MOLDING\u00ae II or DECOUPLED MOLDING\u00ae III process.',
+      'Produce shots until the process stabilises.',
+      'Record the time and the pressure at V\u2192P transfer (T1 and P1).',
+      'Record the time and the pressure at the point where the hold pressure becomes stable (T2 and P2).',
+      'Insert the recorded values into the equation and calculate the result.',
+    ],
+    formula:
+      'Pressure response = (T2 \u2212 T1) / (P2 \u2212 P1): the time the machine takes per unit of pressure change at transfer.',
+    decision:
+      'A slow response means the mould sees a pressure ramp, not a step \u2014 so the last part filled is packed differently from the first. This is a machine finding, and it caps how tight a hold window the mould can be given.',
+  },
+  {
+    slug: 'platen-deflection',
+    tab: 'Platen Deflection',
+    title: 'Platen deflection',
+    group: 'validation',
+    purpose:
+      'To determine the amount of stationary platen deflection during the moulding cycle. The results should be retained in the tool or process records.',
+    target: 'Recorded, not judged: the reading goes into the tool records.',
+    targetNote:
+      'The workbook sets no pass figure here. The number is evidence, and what matters is that it was taken on this machine with this mould.',
+    produces: 'The deflection reading at the centre of the stationary platen during pack and hold.',
+    prerequisite: 'A dial indicator on a magnetic base with an adjustable arm.',
+    equipment: ['Injection moulding machine with a mould', 'Dial indicator on a magnetic base with an adjustable arm'],
+    steps: [
+      'Set up the machine to run a standard DECOUPLED MOLDING\u00ae II process.',
+      'Install the indicator: the magnetic base on the machine, the dial indicator in contact with the stationary platen near the centre.',
+      'Zero out the indicator.',
+      'Run 5 cycles and record the amount of platen deflection during pack and hold.',
+    ],
+    decision:
+      'Deflection at the platen centre is the difference between the clamp force the machine reports and the clamp force the mould receives. It belongs beside the clamp study, not in a separate folder.',
+  },
+  {
+    slug: 'mould-deflection',
+    tab: 'Mold Deflection',
+    title: 'Mould deflection',
+    group: 'validation',
+    purpose:
+      'To determine the amount of mould deflection (flex) during pack and hold. This test should be performed whenever mould integrity is in question.',
+    target: 'Recorded, not judged: the reading goes into the tool records.',
+    targetNote:
+      'Again no pass figure. The workbook wording is \u201cwhenever mould integrity is in question\u201d \u2014 a judgement call, not a schedule.',
+    produces: 'Deflection between the injection unit and the mould under full clamp and full nozzle force.',
+    prerequisite: 'Full clamp force and full nozzle forward force, and a zeroed indicator.',
+    equipment: ['Injection moulding machine with a mould', 'Dial indicator on a magnetic base with an adjustable arm'],
+    steps: [
+      'Set up the machine to run a standard DECOUPLED MOLDING\u00ae II process.',
+      'Move the injection unit forward so that it contacts the sprue bushing.',
+      'Install the indicator: the magnetic base on the machine, the dial indicator in contact with the injection unit.',
+      'Clamp the mould under full clamp force and apply full nozzle forward force.',
+      'Zero out the indicator.',
+      'Run 5 cycles and record the amount of mould deflection during pack and hold.',
+    ],
+    decision:
+      'A mould that flexes under clamp is being packed through a moving wall. Flash that will not tune out, and a hold pressure that behaves inconsistently, are both worth this test before more parameters are changed.',
+  },
+  {
+    slug: 'melt-temperature',
+    tab: 'Melt Temp',
+    title: 'Melt temperature',
+    group: 'validation',
+    purpose: 'To determine if the actual melt temperature is within target range.',
+    target: 'The measured melt sits inside the range the material supplier specifies.',
+    targetNote:
+      'The workbook measures rather than tests: the barrel setpoints are a request, and this is the delivered answer.',
+    produces: 'The highest melt temperature read from the centre of a purged pool.',
+    prerequisite: 'At least 30 minutes of cycling, so residence time has contributed to the melt.',
+    equipment: ['Fast-acting pyrometer'],
+    steps: [
+      'Cycle the machine for a minimum of 30 minutes to allow residence time to contribute to the melt.',
+      'Stop the machine and quickly retract the injection unit.',
+      'Quickly purge the plastic from the barrel. The plastic starts to cool as soon as it hits air; consider purging onto corrugated cardboard rather than a steel surface.',
+      'Insert the probe directly into the centre of the melt pool, without pushing it completely through.',
+      'Once the reading stops climbing, record the highest melt temperature.',
+      'Wipe the probe immediately, before the plastic cools and hardens onto it.',
+    ],
+    decision:
+      'This is the number that has to be written on the process sheet, because it is the one that can be reproduced. Barrel setpoints cannot: two machines at 240\u00b0C can deliver different melts.',
+  },
+  {
+    slug: 'water-flow',
+    tab: 'Water Flow',
+    title: 'Water flow: laminar or turbulent',
+    group: 'validation',
+    purpose: 'To determine whether the flow within the cooling system yields laminar or turbulent flow.',
+    target: 'Turbulent flow. Laminar flow cools the wall, not the part.',
+    targetNote:
+      'The workbook computes a Reynolds number from coolant temperature, velocity and channel diameter, and reads which regime the number falls in.',
+    produces:
+      'Pipe diameter, coolant temperature and velocity, the kinematic viscosity at that temperature, and the resulting flow regime.',
+    prerequisite: 'The coolant temperature and the flow at the channel, measured rather than assumed.',
+    equipment: [
+      'Device for measuring water temperature, e.g. a surface probe on the water fittings',
+      'Water flow meter, e.g. a wheel or float type on the manifold, or a known volume such as a 5-gallon bucket and a stopwatch',
+    ],
+    steps: [
+      'Measure the temperature of the coolant at the water channel and enter it as the Coolant Temperature.',
+      'Measure the water flow through that channel and enter it as the Velocity.',
+      'Enter the decimal diameter of the water channel.',
+      'Select the kinematic viscosity value for the temperature closest to the coolant temperature, from the water column for plain water or the 50/50 water/glycol column for a mix.',
+      'Read the resulting flow regime.',
+    ],
+    formula:
+      'Reynolds number Re = velocity \u00d7 diameter / kinematic viscosity, from which the regime follows. Turbulent flow is the target; the transition figure depends on the table used, so read the sheet\u2019s own chart rather than a remembered number.',
+    decision:
+      'A laminar circuit removes roughly half the heat a turbulent one does at the same flow. Before adding chillers or dropping the setpoint, check whether the water is actually moving the way it needs to.',
+  },
+];
+
+/**
+ * Process development — the START tab's right column.
+ *
+ * The clamp force study is not in this list: it has its own page in the portal
+ * (`/portal/tools/clamp-force`) with the full model ported from the trainer's
+ * own calculator, so the lesson links to it rather than restating it badly.
+ */
+export const DEVELOPMENT_STUDIES: readonly Study[] = [
+  {
+    slug: 'clamp-force-study',
+    tab: 'Clamp Force',
+    title: 'Minimum required clamp force',
+    group: 'development',
+    purpose:
+      'To determine the minimum amount of clamp force (tonnage) required to properly clamp a particular injection mould.',
+    target: 'The smallest clamp that holds the mould shut, with no flash, at the validated pack pressure.',
+    targetNote:
+      'The workbook computes a requirement and the press proves it: the calculated figure sizes the booking, and a clamp reduction study on the press finds the floor. The two are different numbers and both are needed.',
+    produces:
+      'Total projected area, the tonnage factor for the material, and the minimum required clamp force.',
+    prerequisite:
+      'Platen and mould deflection recorded, so a clamp that is not reaching the mould is not mistaken for a mould that needs more.',
+    equipment: [
+      'Injection mould',
+      'Tonnage factor (e.g. 3 ton/in\u00b2) for the material being moulded',
+      'Ruler or calipers',
+    ],
+    steps: [
+      'Sketch the part(s) and runner(s), if cold runners are present, in the sketch area.',
+      'Label the relevant dimensions.',
+      'Calculate part and runner areas. For multi-cavity moulds: area of one part, minus holes, cut-outs and shut-offs, times the number of like parts.',
+      'For family moulds, repeat that for each part with a different shape.',
+      'For cold runners: area of one runner section \u00d7 the number of sections with the same shape, repeated per differently shaped section.',
+      'Add the \u201cArea\u201d column to get the total projected area.',
+      'Multiply the total projected area by the tonnage factor to get the minimum required clamp force.',
+    ],
+    formula:
+      'Minimum required clamp force = total projected area \u00d7 tonnage factor (\u00d7 safety margin, if the sheet applies one).',
+    decision:
+      'Book the smallest press that covers the requirement, then prove it on that press with a clamp reduction study. The calculation says what to book, not what the process will tolerate.',
+  },
+  {
+    slug: 'fill-flow-study',
+    tab: 'Fill Flow',
+    title: 'Fill flow study',
+    group: 'development',
+    purpose: 'To determine a volumetric flow rate that produces quality parts on all target machines.',
+    target:
+      'A flow rate inside the window where every target machine produces a quality part.',
+    targetNote:
+      'The answer is a range that spans machines, not one machine\u2019s best number \u2014 which is the whole point of the study being run on the set.',
+    produces:
+      'Ten speeds from fast to slow with transfer pressure, fill time and part quality, and the min/max volumetric flow rate that produced quality.',
+    prerequisite:
+      'Speed linearity known on every target machine, so a flow rate quoted in volumetric terms means the same thing on each.',
+    equipment: ['Injection moulding machine with closed-loop, first-stage injection'],
+    steps: [
+      'Record data for this machine and the other target machines that run this mould.',
+      'Set up the machine to run a standard DECOUPLED MOLDING\u00ae II process with decompression.',
+      'Turn off pack and hold (pressure and time).',
+      'Select and record 10 speeds from fast to slow. Depending on how the machine measures speed, record volumetric flow rate, linear fill speed or percent of maximum speed.',
+      'Starting with the fastest, produce fill-only short shots. Record transfer pressure, fill time and part quality observations.',
+      'For each additional speed, adjust shot size and/or V\u2192P transfer position to keep the fill-only part size approximately the same before recording.',
+      'After all 10 speeds, record the minimum and maximum volumetric flow rates that produced quality parts.',
+      'Using that range with the cavity balance and machine limitation data, select and record an appropriate flow rate.',
+    ],
+    decision:
+      'The selected flow rate is what goes on the process sheet, and it has to be expressible on every machine that runs the mould \u2014 which is why the study is run across the set rather than on one press.',
+  },
+  {
+    slug: 'in-mould-rheology',
+    tab: 'Flow Study - In Mould Rheology',
+    title: 'In-mould rheology',
+    group: 'development',
+    purpose:
+      'To determine the optimum set injection speed required to fill the parts and the resulting injection time.',
+    target: 'The injection time at the point the curve flattens \u2014 maximum flow at minimum shear.',
+    targetNote:
+      'The workbook gives four reading rules rather than a number: the curve flattens (maximum flow through the gate at minimum shear); injection time stops falling while peak pressure keeps climbing with more speed; or visual issues appear such as flash and burn marks.',
+    produces:
+      'Injection time and peak injection pressure across a speed sweep, with a shot weight and a visual note per step.',
+    prerequisite: 'A fill level of 95\u201398%, so the mould is filling rather than being starved.',
+    equipment: ['Injection moulding machine with closed-loop, first-stage injection'],
+    steps: [
+      'Set an injection speed which will be the maximum for the test.',
+      'Set the fill level to achieve 95\u201398% fill.',
+      'Record the injection time and peak injection pressure.',
+      'Weigh and record a shot weight, parts only.',
+      'Visually inspect the parts, recording any quality issues.',
+      'Decrease the injection speed in even increments and repeat.',
+      'Select the optimum injection time and required speed from the curve.',
+    ],
+    formula:
+      'No equation. The result is read from the plot of injection time and peak pressure against speed.',
+    decision:
+      'This is the speed the process sheet is written around. Beyond the flat point, more speed buys no shorter fill and costs shear and flash.',
+  },
+  {
+    slug: 'pressure-drop',
+    tab: 'Dyn Pressure Loss',
+    title: 'Dynamic pressure loss',
+    group: 'development',
+    purpose: 'To determine the amount of pressure lost as the material fills the mould.',
+    target: 'A known loss from nozzle to cavity, recorded and comparable shot to shot.',
+    targetNote:
+      'The workbook builds four readings down the flow path rather than one figure, because the loss through the runner is a different problem from the loss through the gate.',
+    produces:
+      'Peak V\u2192P pressure for an air shot, for sprue and runners only, for just inside the gate, and for the fill-only short shot.',
+    prerequisite: 'A properly sized fill-only short shot, with its shot size recorded.',
+    equipment: ['Injection moulding machine with a mould', 'Purge plate'],
+    steps: [
+      'Set up the machine to run a standard DECOUPLED MOLDING\u00ae II process.',
+      'Confirm the process is producing a properly sized fill-only short shot, and record the shot size.',
+      'Retract the injection unit.',
+      'Turn off pack and hold (pressure and time).',
+      'Air shot: discharge a fill-only short shot into the air, or into the purge plate if the machine cannot shoot into air. Record the peak V\u2192P pressure and save the shot.',
+      'Return the injection unit to the injection forward position.',
+      'Sprue and runners: adjust the shot size to fill only the sprue and runners. Record the peak V\u2192P pressure and save the shot.',
+      'Through the gates: adjust the shot size to fill just inside the gates. Record the peak V\u2192P pressure and save the shot.',
+      'Fill-only short shot: restore the recorded shot size. Record the peak V\u2192P pressure and save the shot.',
+    ],
+    formula:
+      'Loss at each stage = the peak V\u2192P pressure at that stage minus the previous stage\u2019s reading, working down the flow path.',
+    decision:
+      'A large loss across the runner says the feed system is the restriction; a large loss across the gate says the gate is. Those two point at different pieces of steel, so the split is the whole value of the test.',
+  },
+  {
+    slug: 'hold-time-study',
+    tab: 'Hold Time',
+    title: 'Gate seal and hold time',
+    group: 'development',
+    purpose: 'To determine adequate second-stage time.',
+    target: 'The gate seal time. Suggested hold time is gate seal plus one second.',
+    targetNote:
+      '\u201cIf gate seal is desirable, suggested Optimal Hold Time is one second longer than the Gate Seal Time.\u201d The qualifier matters: a deliberately unsealed gate is a legitimate choice, and this study is how you know which one you have.',
+    produces:
+      'Part weight against second-stage time, the point at which weight stops climbing, and the chosen hold time.',
+    prerequisite: 'Parts weighed without gates or runners.',
+    equipment: [
+      'Injection moulding machine with closed-loop, first-stage injection',
+      'Part weighing scale accurate within 1% of total part weight',
+    ],
+    steps: [
+      'Set up the machine to run a standard DECOUPLED MOLDING\u00ae II process.',
+      'Begin with little or no second-stage (pack and hold) time.',
+      'Produce a shot and record part weight for all cavities, excluding gates and runners, and the second-stage time.',
+      'Repeat by incrementally increasing second-stage time.',
+      'Stop once the part weight has stabilised for at least 2 consecutive shots.',
+      'Plot the data (optional).',
+      'Identify the time when the part weight stops increasing \u2014 the gate seal time.',
+      'Set the optimal hold time: one second longer than gate seal if gate seal is desirable.',
+    ],
+    decision:
+      'Hold time is a finding, not a preference. Too short and the part keeps changing after the mould opens; too long and cycle time is being given away for nothing.',
+  },
+  {
+    slug: 'cooling-optimisation',
+    tab: 'Cooling Optimization',
+    title: 'Cooling optimisation',
+    group: 'development',
+    purpose: 'To determine optimal cooling time.',
+    target: 'The hottest section of the part at ejection inside the target range.',
+    targetNote:
+      'The workbook measures the hottest, or least cooled, section \u2014 not an average. The average part is always cooler than the part\u2019s worst spot, and the worst spot is what warps.',
+    produces:
+      'Part temperature at ejection against cooling time, the optimised temperature, and the optimised cooling time.',
+    prerequisite: 'The machine running in full-automatic mode, so the cycle is the cycle.',
+    equipment: ['Injection moulding machine with a mould', 'Pyrometer or thermal imaging device'],
+    steps: [
+      'Set up the machine to produce parts while operating in full-automatic mode.',
+      'Record the part temperature at ejection target range, minimum and maximum.',
+      'Measure the hottest, or least cooled, section of the part, and record this as the original part temperature at ejection.',
+      'Record the original cooling time.',
+      'Increase or decrease the cooling time until the measured temperature in the hottest section is inside the target range.',
+      'Measure the part to confirm dimensions meet specification.',
+      'Record the optimised part temperature at ejection and the optimised cooling time.',
+    ],
+    decision:
+      'Cooling is usually the largest part of the cycle, so this is where cycle time is won or lost \u2014 but the stopping condition is the hottest section reaching temperature and the part making dimension, not the shortest clock time.',
+  },
+];
+
+/** Every study, validation first, in dependency order. */
+export const ALL_STUDIES: readonly Study[] = [...VALIDATION_STUDIES, ...DEVELOPMENT_STUDIES];
+
+/** Look a study up by lesson slug. */
+export function studyFor(slug: string): Study | null {
+  return ALL_STUDIES.find((entry) => entry.slug === slug) ?? null;
+}
+
+/** The studies in one group, for the module page's two columns. */
+export function studiesIn(group: StudyGroup): readonly Study[] {
+  return ALL_STUDIES.filter((entry) => entry.group === group);
+}
+
+/**
+ * The pass criteria as a table, for the reference section and the quiz.
+ *
+ * Only the studies that state a numeric criterion appear here. Platen and mould
+ * deflection, melt temperature and clamp force have no workbook figure \u2014 they
+ * are recorded readings \u2014 and inventing a number for them would be the exact
+ * fault this module teaches people to avoid.
+ */
+export const PASS_CRITERIA: readonly { study: string; criterion: string; tab: string }[] = [
+  { study: 'Check ring repeatability', criterion: 'Variation \u2264 3%', tab: 'Dyn Check Ring' },
+  { study: 'Dynamic cavity imbalance', criterion: 'Variation < 6.00%', tab: 'Cavity Imbalance' },
+  { study: 'Load sensitivity', criterion: 'Change \u2264 \u00b15.00% imperial, \u00b17.25% metric', tab: 'Load Sensitivity' },
+  { study: 'Pressure response', criterion: '\u2264 0.20', tab: 'Pressure Response' },
+  { study: 'Injection speed linearity', criterion: 'Delivered speed tracks the setpoint in a line', tab: 'Inj. Speed Linearity' },
+  { study: 'Water flow', criterion: 'Turbulent, not laminar', tab: 'Water Flow' },
+  { study: 'Gate seal', criterion: 'Hold time = gate seal + 1 s', tab: 'Hold Time' },
+];
