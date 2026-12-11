@@ -3466,3 +3466,899 @@
     font-size: 24px;
   }
 }
+
+/* ================================================================== lab
+   The four-tab practical: basics, the gated procedure, the simulator, the
+   exercises and the printable jobsheet.
+
+   The tabs are a segmented control rather than underlined links because they
+   are modes of one page, not destinations: nothing navigates, and a member can
+   switch back mid-procedure without losing the step they were on. */
+
+.lab {
+  margin-top: 6px;
+}
+
+.lab-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 12;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  margin: 0 0 14px;
+  border: 1px solid var(--portal-line);
+  border-radius: 12px;
+  background: rgba(253, 251, 247, 0.96);
+  backdrop-filter: blur(6px);
+}
+
+.lab-tabs button {
+  padding: 7px 11px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--portal-muted);
+  cursor: pointer;
+  min-height: 34px;
+  white-space: nowrap;
+}
+
+.lab-tabs button:hover {
+  background: #f4f1ea;
+  color: var(--portal-ink);
+}
+
+.lab-tabs button[data-active='true'] {
+  background: #2a2a2a;
+  color: #fff;
+}
+
+.lab-progress {
+  margin-left: auto;
+  padding: 0 8px;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--portal-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-progress strong {
+  color: var(--portal-orange);
+}
+
+.lab-panel {
+  display: grid;
+  gap: 18px;
+}
+
+.lab-basics h2,
+.lab-keys h2,
+.lab-task h2,
+.lab-quiz h2 {
+  font-family: var(--font-poppins), sans-serif;
+  font-size: 15px;
+  margin: 0 0 8px;
+  letter-spacing: -0.01em;
+}
+
+.lab-basics p {
+  margin: 0 0 10px;
+  font-size: 14px;
+  line-height: 1.65;
+  color: #3f3a33;
+}
+
+.lab-keys ul {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 7px;
+}
+
+.lab-keys li {
+  font-size: 13px;
+  line-height: 1.55;
+  color: #3f3a33;
+}
+
+.lab-next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 4px 0 0;
+}
+
+.lab-next span {
+  font-size: 11px;
+  color: var(--portal-muted);
+}
+
+.lab-task,
+.lab-quiz {
+  padding: 14px 16px;
+  border: 1px solid var(--portal-line);
+  border-radius: 12px;
+  background: #fdfbf7;
+}
+
+.lab-task p,
+.lab-quiz p {
+  margin: 0 0 10px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #3f3a33;
+}
+
+.lab-explain {
+  margin: 0 0 10px;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+}
+
+.lab-explain li {
+  font-size: 13px;
+  line-height: 1.55;
+  color: #3f3a33;
+}
+
+/* ------------------------------------------------------------- the SOP */
+
+.sop {
+  display: grid;
+  grid-template-columns: minmax(0, 280px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.sop-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  counter-reset: sop;
+}
+
+.sop-list button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  align-items: start;
+  gap: 9px;
+  padding: 9px 10px;
+  border: 1px solid var(--portal-line);
+  border-radius: 10px;
+  background: #fff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  color: var(--portal-ink);
+}
+
+.sop-list button:hover {
+  border-color: var(--portal-line-strong);
+}
+
+.sop-list button[data-active='true'] {
+  border-color: var(--portal-orange);
+  background: #fdf5ee;
+  box-shadow: 0 0 0 1px var(--portal-orange) inset;
+}
+
+.sop-list button[data-done='true'][data-active='false'] {
+  background: #f4faf6;
+  border-color: #cfe6d8;
+}
+
+.sop-num {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #2a2a2a;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.sop-list button[data-done='true'] .sop-num {
+  background: #2f7d4f;
+}
+
+.sop-text {
+  font-size: 11.5px;
+  line-height: 1.45;
+  padding-top: 1px;
+}
+
+.sop-detail {
+  padding: 14px 16px 16px;
+  border: 1px solid var(--portal-line-strong);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.sop-detail-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--portal-line);
+}
+
+.sop-eyebrow {
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--portal-muted);
+}
+
+.sop-state {
+  font-size: 10px;
+  font-weight: 600;
+  color: #a84a12;
+}
+
+.sop-state[data-done='true'] {
+  color: #2f7d4f;
+}
+
+.sop-body {
+  margin: 12px 0 14px;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--portal-ink);
+}
+
+.sop-box {
+  margin: 0 0 10px;
+  padding: 9px 11px;
+  border-radius: 9px;
+  background: #f4f1ea;
+  border-left: 3px solid #8a8377;
+}
+
+.sop-box[data-tone='target'] {
+  background: #eef6f0;
+  border-left-color: #2f7d4f;
+}
+
+.sop-box > span {
+  display: block;
+  font-size: 8.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--portal-muted);
+  margin-bottom: 3px;
+}
+
+.sop-box p,
+.sop-box ul {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: #3f3a33;
+}
+
+.sop-box ul {
+  padding-left: 16px;
+}
+
+.sop-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--portal-line);
+}
+
+.sop-nav {
+  padding: 8px 12px;
+  border: 1px solid var(--portal-line-strong);
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+  font-size: 11.5px;
+  color: var(--portal-muted);
+  cursor: pointer;
+}
+
+.sop-nav:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.sop-meter {
+  flex: 1;
+  min-width: 80px;
+  height: 5px;
+  border-radius: 99px;
+  background: #eee9e0;
+  overflow: hidden;
+}
+
+.sop-meter i {
+  display: block;
+  height: 100%;
+  background: #2f7d4f;
+  border-radius: 99px;
+  transition: width 0.3s ease;
+}
+
+/* -------------------------------------------------------- the simulator */
+
+.sim-intro {
+  margin: 0 0 14px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #3f3a33;
+}
+
+.sim-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.sim-field {
+  display: grid;
+  gap: 3px;
+}
+
+.sim-field > span:first-child {
+  font-size: 10.5px;
+  color: var(--portal-muted);
+}
+
+.sim-field select {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--portal-line);
+  border-radius: 7px;
+  background: #fdfbf7;
+  font: inherit;
+  font-size: 12px;
+  color: var(--portal-ink);
+}
+
+.sim-input {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.sim-input input {
+  width: 100%;
+  padding: 7px 9px;
+  padding-right: 44px;
+  border: 1px solid var(--portal-line);
+  border-radius: 7px;
+  background: #fdfbf7;
+  font: inherit;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--portal-ink);
+}
+
+.sim-input input:focus {
+  outline: none;
+  border-color: var(--portal-orange);
+  box-shadow: 0 0 0 3px rgba(194, 77, 16, 0.12);
+  background: #fff;
+}
+
+.sim-input em {
+  position: absolute;
+  right: 9px;
+  font-style: normal;
+  font-size: 9.5px;
+  color: var(--portal-muted);
+  pointer-events: none;
+}
+
+.sim-result {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--portal-line-strong);
+  border-left: 4px solid #8a8377;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.sim-result[data-tone='pass'] {
+  border-left-color: #2f7d4f;
+  background: #f7fbf8;
+}
+
+.sim-result[data-tone='fail'] {
+  border-left-color: #b3261e;
+  background: #fdf7f7;
+}
+
+.sim-headline {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.sim-headline strong {
+  font-family: var(--font-poppins), sans-serif;
+  font-size: 30px;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--portal-ink);
+}
+
+.sim-result[data-tone='pass'] .sim-headline strong {
+  color: #2f7d4f;
+}
+
+.sim-result[data-tone='fail'] .sim-headline strong {
+  color: #b3261e;
+}
+
+.sim-headline span {
+  font-size: 10.5px;
+  color: var(--portal-muted);
+}
+
+.sim-verdict {
+  margin: 8px 0 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: #3f3a33;
+}
+
+.sim-rows {
+  width: 100%;
+  margin-top: 12px;
+  border-collapse: collapse;
+  font-size: 11.5px;
+}
+
+.sim-rows th,
+.sim-rows td {
+  padding: 5px 0;
+  text-align: left;
+  border-bottom: 1px solid #f0ece4;
+  font-weight: 400;
+  color: #5c554b;
+}
+
+.sim-rows td {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--portal-ink);
+  font-weight: 600;
+}
+
+.sim-rows tr:last-child th,
+.sim-rows tr:last-child td {
+  border-bottom: 0;
+}
+
+.sim-rows tr[data-tone='fail'] td {
+  color: #b3261e;
+}
+
+.sim-rows tr[data-tone='pass'] td {
+  color: #2f7d4f;
+}
+
+.sim-note,
+.sim-warn {
+  margin: 10px 0 0;
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: var(--portal-muted);
+}
+
+.sim-warn {
+  padding: 9px 11px;
+  border-radius: 8px;
+  background: #f4f1ea;
+}
+
+/* --------------------------------------------------------- the jobsheet
+
+   The A4 record of the practical.
+
+   On screen it is a document inside the page — white, bordered, with its own
+   type scale — because a member should be able to see what will print before
+   they print it. On paper it *is* the page: see the print block at the end of
+   this file, which hides the tab bar, the toolbar and every other panel. */
+
+.sheet-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--portal-line);
+  border-radius: 12px;
+  background: #fdfbf7;
+}
+
+.sheet-toolbar h2 {
+  margin: 0 0 3px;
+  font-family: var(--font-poppins), sans-serif;
+  font-size: 14px;
+}
+
+.sheet-toolbar p {
+  margin: 0;
+  max-width: 62ch;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--portal-muted);
+}
+
+.jobsheet {
+  padding: 24px 26px 22px;
+  border: 1px solid var(--portal-line-strong);
+  border-radius: 12px;
+  background: #fff;
+  color: #2b2723;
+}
+
+.jobsheet-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid #2b2723;
+}
+
+.jobsheet-kicker {
+  margin: 0 0 3px;
+  font-size: 8.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--portal-muted);
+}
+
+.jobsheet-head h1 {
+  margin: 0;
+  font-family: var(--font-poppins), sans-serif;
+  font-size: 19px;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.jobsheet-sub {
+  margin: 3px 0 0;
+  font-size: 10px;
+  color: var(--portal-muted);
+}
+
+.jobsheet-code {
+  text-align: right;
+  line-height: 1.1;
+}
+
+.jobsheet-code strong {
+  display: block;
+  font-family: var(--font-poppins), sans-serif;
+  font-size: 22px;
+  letter-spacing: -0.02em;
+}
+
+.jobsheet-code span {
+  font-size: 7.5px;
+  letter-spacing: 0.04em;
+  color: var(--portal-muted);
+  word-break: break-all;
+}
+
+.jobsheet-meta {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--portal-line);
+}
+
+.jobsheet-meta label,
+.jobsheet-sign label {
+  display: block;
+  min-width: 0;
+}
+
+.jobsheet-meta span,
+.jobsheet-sign span {
+  display: block;
+  font-size: 7.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--portal-muted);
+  margin-bottom: 2px;
+}
+
+.jobsheet-meta input,
+.jobsheet-sign input {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px dotted #cfc7b8;
+  background: none;
+  font: inherit;
+  font-size: 11.5px;
+  padding: 2px 0;
+  color: #2b2723;
+}
+
+.jobsheet-meta input:focus,
+.jobsheet-sign input:focus {
+  outline: none;
+  border-bottom-color: var(--portal-orange);
+}
+
+.jobsheet-block {
+  margin-top: 16px;
+  break-inside: avoid;
+}
+
+.jobsheet-block h2 {
+  margin: 0 0 7px;
+  font-size: 8.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--portal-muted);
+  font-weight: 600;
+}
+
+.jobsheet-block p {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: #3f3a33;
+}
+
+.jobsheet-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  counter-reset: js;
+}
+
+.jobsheet-steps li {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr);
+  gap: 7px;
+  align-items: start;
+  font-size: 11px;
+  line-height: 1.5;
+  color: #3f3a33;
+}
+
+.jobsheet-tick {
+  display: grid;
+  place-items: center;
+  width: 13px;
+  height: 13px;
+  margin-top: 1px;
+  border: 1px solid #c2bbae;
+  border-radius: 3px;
+  font-size: 8px;
+  color: #fff;
+  line-height: 1;
+}
+
+.jobsheet-steps li[data-done='true'] .jobsheet-tick {
+  background: #2f7d4f;
+  border-color: #2f7d4f;
+}
+
+.jobsheet-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 10.5px;
+  table-layout: fixed;
+}
+
+.jobsheet-table th,
+.jobsheet-table td {
+  padding: 5px 6px 5px 0;
+  border-bottom: 1px solid #eee9e0;
+  text-align: left;
+  vertical-align: top;
+}
+
+.jobsheet-table th {
+  width: 34%;
+  font-weight: 600;
+  color: #2b2723;
+  overflow-wrap: anywhere;
+}
+
+.jobsheet-table td {
+  color: #5c554b;
+}
+
+.jobsheet-table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: #2b2723;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.jobsheet-blank {
+  padding: 10px 0;
+  font-size: 11px;
+  color: var(--portal-muted);
+}
+
+/* Ruled lines, so a printed sheet has somewhere to write. */
+.jobsheet-lines {
+  display: grid;
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.jobsheet-lines span {
+  display: block;
+  height: 1px;
+  background: #ded7ca;
+}
+
+.jobsheet-area span {
+  display: block;
+  font-size: 10px;
+  color: var(--portal-muted);
+  margin-bottom: 4px;
+}
+
+.jobsheet-area textarea {
+  width: 100%;
+  padding: 8px 9px;
+  border: 1px solid #e6e0d6;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: #2b2723;
+  resize: vertical;
+}
+
+.jobsheet-area textarea:focus {
+  outline: none;
+  border-color: var(--portal-orange);
+}
+
+.jobsheet-sign {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.jobsheet-sign input {
+  border-bottom: 1px solid #2b2723;
+  min-height: 20px;
+}
+
+.jobsheet-foot {
+  margin: 18px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--portal-line);
+  font-size: 8pt;
+  color: var(--portal-muted);
+}
+
+@media (max-width: 860px) {
+  .sop {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sop-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 620px) {
+  .lab-tabs {
+    position: static;
+    gap: 3px;
+  }
+
+  .lab-tabs button {
+    font-size: 10.5px;
+    padding: 6px 8px;
+  }
+
+  .lab-progress {
+    width: 100%;
+    margin: 4px 0 0;
+    padding: 0 4px;
+  }
+
+  .sop-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sim-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .jobsheet {
+    padding: 16px 14px 16px;
+  }
+
+  .jobsheet-meta,
+  .jobsheet-sign {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ------------------------------------------------- printing a jobsheet
+
+   Only the sheet prints. Everything else on the page — the tab bar, the
+   toolbar, the procedure list, the reference cards — is removed, so the
+   printed page is a document rather than a screenshot of a page. */
+
+@media print {
+  .lab-tabs,
+  .sheet-toolbar,
+  .lesson-side,
+  .lesson-video,
+  .lesson-actions,
+  .study-panel,
+  .ref-table-block,
+  .sop,
+  .sim,
+  .lab-task,
+  .lab-quiz,
+  .lab-keys,
+  .lab-basics,
+  .lab-next {
+    display: none !important;
+  }
+
+  .lab-panel {
+    display: block !important;
+  }
+
+  /* A panel that is not the jobsheet has nothing left to show. */
+  .lab-panel:not(:has(.jobsheet)) {
+    display: none !important;
+  }
+
+  .jobsheet {
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+  }
+
+  .jobsheet-meta input,
+  .jobsheet-sign input,
+  .jobsheet-area textarea {
+    border-color: #9c9384;
+  }
+
+  .jobsheet-block {
+    break-inside: avoid;
+  }
+
+  .jobsheet-head {
+    break-after: avoid;
+  }
+}

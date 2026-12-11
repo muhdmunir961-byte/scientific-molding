@@ -54,6 +54,44 @@ export async function completedLessonKeys(userId: string): Promise<Set<string>> 
   return new Set(rows.map((row) => row.item_id));
 }
 
+/**
+ * Record that a member confirmed one SOP step. Idempotent.
+ *
+ * ── Why a step is its own item type ────────────────────────────────────
+ * A lesson is "done" once. A procedure is done step by step, at the machine,
+ * over an hour. Recording the steps separately is what lets a member close the
+ * tab halfway through a nine-step pressure-loss study and come back to step six
+ * on a different phone.
+ *
+ * `item_id` is `<module>/<lesson>/<step>`, so one index-carrying query answers
+ * "which steps of this lesson has this member confirmed" without a schema
+ * change, and the whole thing is removed with the lesson if the curriculum
+ * changes shape.
+ */
+export async function recordSopStep(userId: string, key: string): Promise<void> {
+  await ensureSchema();
+  await exec(
+    `INSERT OR IGNORE INTO portal_progress (user_id, item_type, item_id, created_at)
+     VALUES (?, 'sop', ?, ?)`,
+    [userId, key, new Date().toISOString()],
+  );
+}
+
+/** Confirmed SOP step indexes for one lesson, e.g. [0, 1, 3]. */
+export async function confirmedSopSteps(userId: string, lessonKey: string): Promise<number[]> {
+  await ensureSchema();
+  const rows = await query<{ item_id: string }>(
+    `SELECT item_id FROM portal_progress
+      WHERE user_id = ? AND item_type = 'sop' AND item_id LIKE ?`,
+    [userId, `${lessonKey}/%`],
+  );
+
+  return rows
+    .map((row) => Number(row.item_id.slice(lessonKey.length + 1)))
+    .filter((index) => Number.isInteger(index) && index >= 0)
+    .sort((a, b) => a - b);
+}
+
 /** Record that a member opened a document in the portal. Idempotent. */
 export async function recordDocumentView(userId: string, documentId: string): Promise<void> {
   await ensureSchema();

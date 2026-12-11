@@ -1,0 +1,598 @@
+'use client';
+
+/**
+ * One lab: four tabs, one route.
+ *
+ * ════════════════════════════════════════════════════════════════════════
+ *  THE PATH THIS IMPLEMENTS
+ *
+ *  1. Basics & SOP   — read the idea, then run the procedure step by step,
+ *                      confirming each one as you go.
+ *  2. Simulator      — type your readings, get the study's answer and verdict.
+ *  3. Exercises      — the questions, and the module knowledge check.
+ *  4. Jobsheet       — the A4 record of the practical, printable.
+ *
+ *  ── Why four tabs and not one long page ─────────────────────────────────
+ *  They are done in different places and at different times. Basics is read at
+ *  a desk; the SOP is followed at the machine; the simulator is used after the
+ *  readings are taken; the jobsheet is filled in at the end and printed for a
+ *  signature. A single page would put the printable form under the procedure
+ *  and invite printing it blank.
+ *
+ *  ── What is stored, and where ──────────────────────────────────────────
+ *  SOP confirmations go to the datastore, per member, so the progress line
+ *  survives a different phone. The simulator's readings and the jobsheet fields
+ *  stay on the device in `localStorage`: they are working numbers and a printed
+ *  record, not something the trainer needs in a database, and keeping them local
+ *  means a member can type a customer's part weight without it being stored on
+ *  a server.
+ * ════════════════════════════════════════════════════════════════════════
+ */
+
+import { useCallback, useEffect, useMemo, useState } from 'react';
+
+import type { Lesson } from '@/lib/portal/curriculum';
+import type { Study } from '@/lib/portal/m1-studies';
+import { simulatorFor, type SimSpec } from '@/lib/portal/m1-simulators';
+import type { Verdict } from '@/lib/portal/m1-calc';
+
+type Tab = 'basics' | 'sop' | 'simulator' | 'exercises' | 'jobsheet';
+
+const TABS: { id: Tab; label: string }[] = [
+  { id: 'basics', label: '1. Basics & SOP' },
+  { id: 'sop', label: '2. Run the SOP' },
+  { id: 'simulator', label: '3. Simulator' },
+  { id: 'exercises', label: '4. Exercises & Quiz' },
+  { id: 'jobsheet', label: '5. Jobsheet' },
+];
+
+/** Where the device keeps working numbers. One key per lesson. */
+const storageKey = (lessonSlug: string, part: string) => `smts.lab.${lessonSlug}.${part}`;
+
+function readStore<T>(key: string, fallback: T): T {
+  if (typeof window === 'undefined') return fallback;
+  try {
+    const raw = window.localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function writeStore(key: string, value: unknown): void {
+  try {
+    window.localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    /* A full or blocked localStorage must not break the lab. */
+  }
+}
+
+export default function LessonLab({
+  lesson,
+  moduleSlug,
+  quizHref,
+  confirmedSteps,
+  children,
+}: {
+  lesson: Lesson;
+  moduleSlug: string;
+  quizHref: string | null;
+  /** SOP steps this member has already confirmed, by index. */
+  confirmedSteps: number[];
+  /**
+   * The study reference card, rendered on the server and shown in the basics
+   * tab. Passed as children rather than rebuilt here so the study record is
+   * read in one place — the page — and the lab stays a presentation shell.
+   */
+  children?: React.ReactNode;
+}) {
+  const [tab, setTab] = useState<Tab>('basics');
+  const study: Study | null = lesson.studies[0] ?? null;
+  const sim = useMemo(() => (study ? simulatorFor(study.slug) : null), [study]);
+
+  /* ---- SOP confirmations (server-backed) ----------------------------- */
+  const [confirmed, setConfirmed] = useState<Set<number>>(() => new Set(confirmedSteps));
+  const [savingStep, setSavingStep] = useState<number | null>(null);
+  const [activeStep, setActiveStep] = useState(0);
+
+  const confirmStep = useCallback(
+    async (index: number) => {
+      setSavingStep(index);
+      try {
+        const response = await fetch('/api/portal/progress/step', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ moduleSlug, lessonSlug: lesson.slug, step: index }),
+        });
+        if (response.ok) {
+          setConfirmed((current) => new Set([...current, index]));
+        }
+      } finally {
+        setSavingStep(null);
+      }
+    },
+    [lesson.slug, moduleSlug],
+  );
+
+  /* ---- simulator readings (device) ----------------------------------- */
+  const [values, setValues] = useState<Record<string, string>>(() =>
+    readStore<Record<string, string>>(storageKey(lesson.slug, 'sim'), {}),
+  );
+
+  useEffect(() => {
+    writeStore(storageKey(lesson.slug, 'sim'), values);
+  }, [lesson.slug, values]);
+
+  const result = sim ? sim.compute(values) : null;
+
+  /* ---- jobsheet fields (device) -------------------------------------- */
+  const [sheet, setSheet] = useState<Record<string, string>>(() =>
+    readStore<Record<string, string>>(storageKey(lesson.slug, 'sheet'), {}),
+  );
+
+  useEffect(() => {
+    writeStore(storageKey(lesson.slug, 'sheet'), sheet);
+  }, [lesson.slug, sheet]);
+
+  const patchSheet = (id: string, value: string) => setSheet((current) => ({ ...current, [id]: value }));
+
+  const steps = study?.steps ?? [];
+  const progress = steps.length > 0 ? Math.round((confirmed.size / steps.length) * 100) : 0;
+
+  return (
+    <div className="lab">
+      <div className="lab-tabs" role="tablist" aria-label="Lab sections">
+        {TABS.filter((entry) => {
+          /* A lesson with no study has no procedure, no simulator and no
+             jobsheet — showing three empty tabs would be a promise it cannot
+             keep, so they are hidden rather than disabled. */
+          if (!study) return entry.id === 'basics' || entry.id === 'exercises';
+          if (entry.id === 'simulator' && !sim) return false;
+          return true;
+        }).map((entry) => (
+          <button
+            key={entry.id}
+            type="button"
+            role="tab"
+            id={`lab-tab-${entry.id}`}
+            aria-selected={tab === entry.id}
+            aria-controls={`lab-panel-${entry.id}`}
+            data-active={tab === entry.id}
+            onClick={() => setTab(entry.id)}
+          >
+            {entry.label}
+          </button>
+        ))}
+
+        {steps.length > 0 && (
+          <span className="lab-progress" aria-label="SOP progress">
+            SOP progress <strong>{confirmed.size}</strong> / {steps.length}
+          </span>
+        )}
+      </div>
+
+      {/* ============================================================ basics */}
+      {tab === 'basics' && (
+        <section className="lab-panel" role="tabpanel" id="lab-panel-basics" aria-labelledby="lab-tab-basics">
+          {lesson.sections.map((section) => (
+            <div className="lab-basics" key={section.heading}>
+              <h2>{section.heading}</h2>
+              {section.body.split('\n\n').map((paragraph) => (
+                <p key={paragraph.slice(0, 40)}>{paragraph}</p>
+              ))}
+            </div>
+          ))}
+
+          {children}
+
+          <div className="lab-keys">
+            <h2>What to remember</h2>
+            <ul>
+              {lesson.keyPoints.map((point) => (
+                <li key={point}>{point}</li>
+              ))}
+            </ul>
+          </div>
+
+          {study && (
+            <p className="lab-next">
+              <button type="button" className="portal-button" onClick={() => setTab('sop')}>
+                Go to the procedure →
+              </button>
+              <span>Or open the simulator once you have readings. </span>
+            </p>
+          )}
+        </section>
+      )}
+
+      {/* =============================================================== sop */}
+      {tab === 'sop' && study && (
+        <section className="lab-panel" role="tabpanel" id="lab-panel-sop" aria-labelledby="lab-tab-sop">
+          <div className="sop">
+            <ol className="sop-list">
+              {steps.map((step, index) => {
+                const done = confirmed.has(index);
+                return (
+                  <li key={step.slice(0, 40)}>
+                    <button
+                      type="button"
+                      data-active={activeStep === index}
+                      data-done={done}
+                      onClick={() => setActiveStep(index)}
+                      aria-current={activeStep === index}
+                    >
+                      <span className="sop-num">{done ? '✓' : index + 1}</span>
+                      <span className="sop-text">{step.length > 62 ? `${step.slice(0, 60)}…` : step}</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
+
+            <div className="sop-detail">
+              <div className="sop-detail-head">
+                <span className="sop-eyebrow">
+                  Step {activeStep + 1} / {steps.length}
+                </span>
+                <span className="sop-state" data-done={confirmed.has(activeStep)}>
+                  {confirmed.has(activeStep) ? 'Confirmed' : 'Awaiting confirmation'}
+                </span>
+              </div>
+
+              <p className="sop-body">{steps[activeStep]}</p>
+
+              {study.equipment.length > 0 && (
+                <div className="sop-box">
+                  <span>Equipment for this study</span>
+                  <ul>
+                    {study.equipment.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {study.target && (
+                <div className="sop-box" data-tone="target">
+                  <span>Pass criterion</span>
+                  <p>{study.target}</p>
+                </div>
+              )}
+
+              <div className="sop-actions">
+                <button
+                  type="button"
+                  className="portal-button"
+                  disabled={confirmed.has(activeStep) || savingStep === activeStep}
+                  onClick={() => void confirmStep(activeStep)}
+                >
+                  {confirmed.has(activeStep) ? 'Step confirmed' : savingStep === activeStep ? 'Saving…' : 'Confirm this step'}
+                </button>
+                <button
+                  type="button"
+                  className="sop-nav"
+                  disabled={activeStep === 0}
+                  onClick={() => setActiveStep((i) => Math.max(0, i - 1))}
+                >
+                  ← Back
+                </button>
+                <button
+                  type="button"
+                  className="sop-nav"
+                  disabled={activeStep >= steps.length - 1}
+                  onClick={() => setActiveStep((i) => Math.min(steps.length - 1, i + 1))}
+                >
+                  Next →
+                </button>
+                <span className="sop-meter" aria-hidden="true">
+                  <i style={{ width: `${progress}%` }} />
+                </span>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* ========================================================= simulator */}
+      {tab === 'simulator' && study && sim && (
+        <section className="lab-panel" role="tabpanel" id="lab-panel-simulator" aria-labelledby="lab-tab-simulator">
+          <Simulator spec={sim} values={values} onChange={(id, value) => setValues((c) => ({ ...c, [id]: value }))} result={result} />
+        </section>
+      )}
+
+      {/* ========================================================= exercises */}
+      {tab === 'exercises' && (
+        <section className="lab-panel" role="tabpanel" id="lab-panel-exercises" aria-labelledby="lab-tab-exercises">
+          <div className="lab-task">
+            <p className="portal-eyebrow" style={{ margin: 0 }}>Practice task</p>
+            <h2>{lesson.task.title}</h2>
+            <p>{lesson.task.detail}</p>
+          </div>
+
+          {quizHref && (
+            <div className="lab-quiz">
+              <h2>Knowledge check</h2>
+              <p>
+                {moduleSlug === 'm1-fundamental'
+                  ? 'Eighteen questions across the whole module, from the workbook’s own targets and procedures.'
+                  : 'The module’s knowledge check, marked on the server.'}
+              </p>
+              <a className="portal-button" href={quizHref}>
+                Open the knowledge check →
+              </a>
+            </div>
+          )}
+
+          {lesson.studies.length > 0 && (
+            <div className="lab-quiz">
+              <h2>Explain the study</h2>
+              <ul className="lab-explain">
+                <li>What does this study measure, in one sentence?</li>
+                <li>What must be true before the reading means anything?</li>
+                <li>What decision does the result drive?</li>
+                <li>What would a pass look like on your machine, in numbers?</li>
+              </ul>
+              <p className="portal-small portal-muted">
+                Answer these in the jobsheet conclusion — they are what the trainer reads.
+              </p>
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* ========================================================== jobsheet */}
+      {tab === 'jobsheet' && study && (
+        <section className="lab-panel" role="tabpanel" id="lab-panel-jobsheet" aria-labelledby="lab-tab-jobsheet">
+          <Jobsheet
+            lesson={lesson}
+            study={study}
+            sheet={sheet}
+            onChange={patchSheet}
+            result={result}
+            steps={steps}
+            confirmed={confirmed}
+          />
+        </section>
+      )}
+    </div>
+  );
+}
+
+/* ============================================================= simulator */
+
+function Simulator({
+  spec,
+  values,
+  onChange,
+  result,
+}: {
+  spec: SimSpec;
+  values: Record<string, string>;
+  onChange: (id: string, value: string) => void;
+  result: ReturnType<SimSpec['compute']> | null;
+}) {
+  return (
+    <div className="sim">
+      <p className="sim-intro">{spec.intro}</p>
+
+      <div className="sim-grid">
+        {spec.fields.map((field) => (
+          <label className="sim-field" key={field.id}>
+            <span>{field.label}</span>
+            {field.options ? (
+              <select value={values[field.id] ?? field.options[0]!.value} onChange={(e) => onChange(field.id, e.target.value)}>
+                {field.options.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <span className="sim-input">
+                <input
+                  type="number"
+                  inputMode="decimal"
+                  value={values[field.id] ?? ''}
+                  placeholder={field.placeholder ?? '—'}
+                  onChange={(e) => onChange(field.id, e.target.value)}
+                />
+                {field.unit && <em>{field.unit}</em>}
+              </span>
+            )}
+          </label>
+        ))}
+      </div>
+
+      {result && (
+        <div className="sim-result" data-tone={result.tone}>
+          <div className="sim-headline">
+            <strong>{result.headline}</strong>
+            <span>{result.unit}</span>
+          </div>
+          <p className="sim-verdict">{result.verdict}</p>
+
+          {result.rows.length > 0 && (
+            <table className="sim-rows">
+              <tbody>
+                {result.rows.map((row) => (
+                  <tr key={row.label} data-tone={row.tone ?? 'muted'}>
+                    <th scope="row">{row.label}</th>
+                    <td>{row.value}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+
+          {result.note && <p className="sim-note">{result.note}</p>}
+        </div>
+      )}
+
+      <p className="sim-warn">
+        The simulator reproduces the workbook’s arithmetic on readings you take. It
+        cannot replace the machine — a study that needs a weigh scale still needs one.
+      </p>
+    </div>
+  );
+}
+
+/* ============================================================== jobsheet */
+
+function Jobsheet({
+  lesson,
+  study,
+  sheet,
+  onChange,
+  result,
+  steps,
+  confirmed,
+}: {
+  lesson: Lesson;
+  study: Study;
+  sheet: Record<string, string>;
+  onChange: (id: string, value: string) => void;
+  result: ReturnType<SimSpec['compute']> | null;
+  steps: readonly string[];
+  confirmed: Set<number>;
+}) {
+  const print = () => window.print();
+
+  return (
+    <>
+      <div className="sheet-toolbar no-print">
+        <div>
+          <h2>Practical jobsheet</h2>
+          <p>
+            Fields save on this device as you type and never leave it. Leave any field
+            blank to write it by hand on the printed page.
+          </p>
+        </div>
+        <button type="button" className="portal-button" onClick={print}>
+          Print / save as PDF
+        </button>
+      </div>
+
+      <article className="jobsheet">
+        <header className="jobsheet-head">
+          <div>
+            <p className="jobsheet-kicker">Scientific Molding Training Series</p>
+            <h1>{study.title}</h1>
+            <p className="jobsheet-sub">
+              {study.tab} · Master Molder I · Module 1
+            </p>
+          </div>
+          <div className="jobsheet-code">
+            <strong>M1</strong>
+            <span>{lesson.slug}</span>
+          </div>
+        </header>
+
+        <div className="jobsheet-meta">
+          {[
+            ['name', 'Student name'],
+            ['matric', 'Matric / staff no.'],
+            ['group', 'Class / group'],
+            ['date', 'Date of practical'],
+            ['machine', 'Machine'],
+            ['material', 'Material'],
+          ].map(([id, label]) => (
+            <label key={id}>
+              <span>{label}</span>
+              <input value={sheet[id!] ?? ''} onChange={(e) => onChange(id!, e.target.value)} placeholder="—" />
+            </label>
+          ))}
+        </div>
+
+        <section className="jobsheet-block">
+          <h2>Purpose</h2>
+          <p>{study.purpose}</p>
+        </section>
+
+        <section className="jobsheet-block">
+          <h2>Procedure and confirmation</h2>
+          <ol className="jobsheet-steps">
+            {steps.map((step, index) => (
+              <li key={step.slice(0, 40)} data-done={confirmed.has(index)}>
+                <span className="jobsheet-tick" aria-hidden="true">
+                  {confirmed.has(index) ? '✓' : ''}
+                </span>
+                <span>{step}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section className="jobsheet-block">
+          <h2>Readings</h2>
+          {result ? (
+            <table className="jobsheet-table">
+              <tbody>
+                <tr>
+                  <th scope="row">Result</th>
+                  <td className="num">
+                    {result.headline} {result.unit}
+                  </td>
+                </tr>
+                {result.rows.map((row) => (
+                  <tr key={row.label}>
+                    <th scope="row">{row.label}</th>
+                    <td className="num">{row.value}</td>
+                  </tr>
+                ))}
+                <tr>
+                  <th scope="row">Against the workbook target</th>
+                  <td className="num">{result.verdict}</td>
+                </tr>
+              </tbody>
+            </table>
+          ) : (
+            <p className="jobsheet-blank">
+              Record your readings on the simulator tab, or write them in the space below.
+            </p>
+          )}
+
+          <div className="jobsheet-lines" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+          </div>
+        </section>
+
+        <section className="jobsheet-block">
+          <h2>Conclusion</h2>
+          <label className="jobsheet-area">
+            <span>What the study showed, whether it passed, and what you will do about it.</span>
+            <textarea
+              rows={4}
+              value={sheet.conclusion ?? ''}
+              onChange={(e) => onChange('conclusion', e.target.value)}
+              placeholder="Write here, or leave blank to write by hand."
+            />
+          </label>
+        </section>
+
+        <section className="jobsheet-block">
+          <h2>Sign-off</h2>
+          <div className="jobsheet-sign">
+            <label>
+              <span>Student signature</span>
+              <input value={sheet.studentSign ?? ''} onChange={(e) => onChange('studentSign', e.target.value)} />
+            </label>
+            <label>
+              <span>Trainer signature</span>
+              <input value={sheet.trainerSign ?? ''} onChange={(e) => onChange('trainerSign', e.target.value)} />
+            </label>
+            <label>
+              <span>Date</span>
+              <input value={sheet.signDate ?? ''} onChange={(e) => onChange('signDate', e.target.value)} />
+            </label>
+          </div>
+        </section>
+
+        <footer className="jobsheet-foot">
+          Workbook tab: {study.tab} · {study.target}
+        </footer>
+      </article>
+    </>
+  );
+}

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
+import { listQuizzes } from '@/lib/portal/content';
 import { findLesson } from '@/lib/portal/curriculum';
 import {
   CHECK_SHEET,
@@ -14,9 +15,10 @@ import {
 } from '@/lib/portal/m1-studies';
 import { EMPTY_VIDEO, embedUrl, SHAPE_RATIO } from '@/lib/portal/video-frame';
 import { currentAccess } from '@/lib/portal/guard';
-import { completedLessonKeys } from '@/lib/portal/progress';
+import { completedLessonKeys, confirmedSopSteps } from '@/lib/portal/progress';
 
 import LessonActions from './LessonActions';
+import LessonLab from './LessonLab';
 
 export const dynamic = 'force-dynamic';
 
@@ -48,6 +50,13 @@ export default async function LessonPage({
   const { module, lesson, index, next, previous } = found;
   const done = await completedLessonKeys(access.user.id);
   const isDone = done.has(`${slug}/${lesson.slug}`);
+
+  /* The module's own knowledge check, so the exercises tab links to the right one. */
+  const quizzes = await listQuizzes();
+  const quiz = quizzes.find((entry) => entry.module_slug === slug) ?? null;
+
+  /* Which procedure steps this member has already confirmed, for the meter. */
+  const sopSteps = await confirmedSopSteps(access.user.id, `${slug}/${lesson.slug}`);
 
   return (
     <>
@@ -121,265 +130,241 @@ export default async function LessonPage({
           )}
 
           {/*
-            * The study, rendered from the typed record rather than restated in
-            * prose.
+            * The lab: basics, the gated procedure, the simulator, the exercises
+            * and the printable jobsheet, as five tabs of one route.
             *
-            * A lesson about a workbook study has five things the reader needs
-            * and must be able to trust: what it is for, the pass criterion, what
-            * it produces, the procedure, and the arithmetic. Written twice — once
-            * as a paragraph and once as a table — they drift, and the drift is
-            * invisible until somebody runs the test from the wrong version.
-            *
-            * Here the prose says why the study matters and how to read it; this
-            * panel says exactly what to do. One source, so they cannot disagree.
+            * They are one route and not five pages because they are one
+            * practical: the member reads, then runs the procedure at the machine,
+            * then types the readings, then prints the record. Splitting them
+            * across routes would lose which study the member was in the middle
+            * of, which is exactly what a close-the-tab-on-the-shop-floor needs
+            * to survive.
             */}
-          {lesson.studies.map((study) => (
-            <section className="study-panel" key={study.slug} aria-label={`Workbook study: ${study.title}`}>
-              <header className="study-head">
-                <div>
-                  <p className="study-kicker">Workbook study</p>
-                  <h2>{study.title}</h2>
-                </div>
-                <span className="study-tab" title="Tab name in the workbook">
-                  {study.tab}
-                </span>
-              </header>
-
-              <div className="study-target" data-judged={study.target.includes('Recorded') ? 'reading' : 'pass'}>
-                <span className="study-target-label">
-                  {study.target.includes('Recorded') ? 'Recorded reading' : 'Pass criterion'}
-                </span>
-                <strong>{study.target}</strong>
-                {study.targetNote && <p>{study.targetNote}</p>}
-              </div>
-
-              <div className="study-purpose">
-                <span>Purpose</span>
-                <p>{study.purpose}</p>
-              </div>
-
-              <div className="study-two">
-                <div>
-                  <span className="study-label">What it produces</span>
-                  <p>{study.produces}</p>
-                </div>
-                <div>
-                  <span className="study-label">Before it means anything</span>
-                  <p>{study.prerequisite}</p>
-                </div>
-              </div>
-
-              <div className="study-steps">
-                <span className="study-label">Procedure</span>
-                <ol>
-                  {study.steps.map((step) => (
-                    <li key={step.slice(0, 40)}>{step}</li>
-                  ))}
-                </ol>
-              </div>
-
-              {study.formula && (
-                <div className="study-formula">
-                  <span className="study-label">The arithmetic</span>
-                  <p>{study.formula}</p>
-                </div>
-              )}
-
-              <div className="study-decision">
-                <span className="study-label">What the result decides</span>
-                <p>{study.decision}</p>
-              </div>
-
-              <div className="study-equipment">
-                <span className="study-label">Equipment</span>
-                <ul>
-                  {study.equipment.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-              </div>
-            </section>
-          ))}
-
-          {lesson.slug === 'process-sign-off' && (
-            <section className="check-sheet" aria-label="DECOUPLED MOLDING II process development check sheet">
-              <header className="check-head">
-                <div>
-                  <p className="study-kicker">DECOUPLED MOLDING&reg; II &middot; Master Molder I</p>
-                  <h2>Process Development Check Sheet</h2>
-                </div>
-                <div className="check-total">
-                  <strong>{CHECK_SHEET_TOTAL}</strong>
-                  <span>points</span>
-                </div>
-              </header>
-
-              {CHECK_SHEET.map((section) => (
-                <div className="check-section" key={section.title}>
-                  <div className="check-section-head">
-                    <h3>{section.title}</h3>
-                    <span>
-                      {section.items.reduce((sum, item) => sum + item.points, 0)} points
-                    </span>
+          <LessonLab
+            lesson={lesson}
+            moduleSlug={slug}
+            quizHref={quiz ? `/portal/quiz/${quiz.slug}` : null}
+            confirmedSteps={sopSteps}
+          >
+            {/*
+              * The study, rendered from the typed record rather than restated in
+              * prose.
+              *
+              * A lesson about a workbook study has five things the reader needs
+              * and must be able to trust: what it is for, the pass criterion, what
+              * it produces, the procedure, and the arithmetic. Written twice — once
+              * as a paragraph and once as a table — they drift, and the drift is
+              * invisible until somebody runs the test from the wrong version.
+              *
+              * Here the prose says why the study matters and how to read it; this
+              * panel says exactly what to do. One source, so they cannot disagree.
+              */}
+            {lesson.studies.map((study) => (
+              <section className="study-panel" key={study.slug} aria-label={`Workbook study: ${study.title}`}>
+                <header className="study-head">
+                  <div>
+                    <p className="study-kicker">Workbook study</p>
+                    <h2>{study.title}</h2>
                   </div>
-                  <p className="check-note">{section.note}</p>
+                  <span className="study-tab" title="Tab name in the workbook">
+                    {study.tab}
+                  </span>
+                </header>
 
-                  <ul className="check-list">
-                    {section.items.map((item) => (
-                      <li key={item.criterion}>
-                        <span className="check-points">{item.points}</span>
-                        <div className="check-body">
-                          <strong>{item.criterion}</strong>
-                          <p>{item.requirement}</p>
-                          <span className="check-evidence">Evidence: {item.evidence}</span>
-                        </div>
-                      </li>
+                <div className="study-target" data-judged={study.target.includes('Recorded') ? 'reading' : 'pass'}>
+                  <span className="study-target-label">
+                    {study.target.includes('Recorded') ? 'Recorded reading' : 'Pass criterion'}
+                  </span>
+                  <strong>{study.target}</strong>
+                  {study.targetNote && <p>{study.targetNote}</p>}
+                </div>
+
+                <div className="study-purpose">
+                  <span>Purpose</span>
+                  <p>{study.purpose}</p>
+                </div>
+
+                <div className="study-two">
+                  <div>
+                    <span className="study-label">What it produces</span>
+                    <p>{study.produces}</p>
+                  </div>
+                  <div>
+                    <span className="study-label">Before it means anything</span>
+                    <p>{study.prerequisite}</p>
+                  </div>
+                </div>
+
+                <div className="study-steps">
+                  <span className="study-label">Procedure</span>
+                  <ol>
+                    {study.steps.map((step) => (
+                      <li key={step.slice(0, 40)}>{step}</li>
+                    ))}
+                  </ol>
+                </div>
+
+                {study.formula && (
+                  <div className="study-formula">
+                    <span className="study-label">The arithmetic</span>
+                    <p>{study.formula}</p>
+                  </div>
+                )}
+
+                <div className="study-decision">
+                  <span className="study-label">What the result decides</span>
+                  <p>{study.decision}</p>
+                </div>
+
+                <div className="study-equipment">
+                  <span className="study-label">Equipment</span>
+                  <ul>
+                    {study.equipment.map((item) => (
+                      <li key={item}>{item}</li>
                     ))}
                   </ul>
                 </div>
-              ))}
-            </section>
-          )}
-
-          {lesson.slug === 'screw-speed-recovery-cushion' && (
-            <section className="ref-table-block" aria-label="Screw surface speed reference">
-              <div className="ref-head">
-                <h2>Screw surface speed by material</h2>
-                <span>mm/s &middot; the tab&rsquo;s RPM columns are derived from the optimum</span>
-              </div>
-
-              <p className="ref-warning">{SCREW_SPEED_WARNING}</p>
-
-              <div className="ref-scroll">
-                <table className="ref-table">
-                  <thead>
-                    <tr>
-                      <th scope="col">Material</th>
-                      <th scope="col">Drying</th>
-                      <th scope="col" className="num">Lower</th>
-                      <th scope="col" className="num">Optimum</th>
-                      <th scope="col" className="num">Maximum</th>
-                      <th scope="col" className="num">RPM @ 30 mm</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {SCREW_SPEEDS.map((row) => (
-                      <tr key={row.material}>
-                        <th scope="row">{row.material}</th>
-                        <td>{row.drying}</td>
-                        <td className="num">{row.lower}</td>
-                        <td className="num">{row.optimum}</td>
-                        <td className="num">{row.maximum}</td>
-                        <td className="num">{Math.round(rpmFor(row.optimum, 30))}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-
-              <p className="ref-foot">
-                RPM shown for a 30 mm screw, computed with{' '}
-                <code>RPM = surface speed &divide; (0.0524 &times; diameter)</code>. The workbook
-                carries columns for {SCREW_DIAMETERS.join(', ')} mm; the formula above replaces
-                the need to look them up.
-              </p>
-            </section>
-          )}
-
-          {lesson.slug === 'cooling-optimisation' && (
-            <section className="ref-table-block" aria-label="Part temperature at ejection targets">
-              <div className="ref-head">
-                <h2>Part temperature at ejection by material</h2>
-                <span>three tolerance bands, as the workbook tab prints them</span>
-              </div>
-
-              <p className="ref-warning" data-tone="warn">
-                <strong>Check the unit.</strong> {COOLING_TARGET_UNIT.note}
-              </p>
-
-              <div className="ref-scroll">
-                <table className="ref-table">
-                  <thead>
-                    <tr>
-                      <th scope="col" rowSpan={2}>Material</th>
-                      <th scope="col" colSpan={2}>High tolerance</th>
-                      <th scope="col" colSpan={2}>Medium</th>
-                      <th scope="col" colSpan={2}>Low tolerance</th>
-                    </tr>
-                    <tr>
-                      <th scope="col" className="num">min</th>
-                      <th scope="col" className="num">max</th>
-                      <th scope="col" className="num">min</th>
-                      <th scope="col" className="num">max</th>
-                      <th scope="col" className="num">min</th>
-                      <th scope="col" className="num">max</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {COOLING_TARGETS.map((row) => (
-                      <tr key={row.material}>
-                        <th scope="row">{row.material}</th>
-                        <td className="num">{row.high[0]}</td>
-                        <td className="num">{row.high[1]}</td>
-                        <td className="num">{row.medium[0]}</td>
-                        <td className="num">{row.medium[1]}</td>
-                        <td className="num">{row.low[0]}</td>
-                        <td className="num">{row.low[1]}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-
-              <p className="ref-foot">
-                Values transcribed from the Cooling Optimization tab. The sheet labels them{' '}
-                {COOLING_TARGET_UNIT.asPrinted}; read the warning above before using any of them
-                on a process sheet.
-              </p>
-            </section>
-          )}
-
-          <div className="lesson-body">
-            {lesson.sections.map((section) => (
-              <section key={section.heading}>
-                <h2>{section.heading}</h2>
-                {section.body.split('\n\n').map((paragraph) => (
-                  <p key={paragraph.slice(0, 40)}>{paragraph}</p>
-                ))}
               </section>
             ))}
 
-            <section className="lesson-keys">
-              <h2>What to remember</h2>
-              <ul>
-                {lesson.keyPoints.map((point) => (
-                  <li key={point}>{point}</li>
-                ))}
-              </ul>
-            </section>
+            {lesson.slug === 'process-sign-off' && (
+              <section className="check-sheet" aria-label="DECOUPLED MOLDING II process development check sheet">
+                <header className="check-head">
+                  <div>
+                    <p className="study-kicker">DECOUPLED MOLDING&reg; II &middot; Master Molder I</p>
+                    <h2>Process Development Check Sheet</h2>
+                  </div>
+                  <div className="check-total">
+                    <strong>{CHECK_SHEET_TOTAL}</strong>
+                    <span>points</span>
+                  </div>
+                </header>
 
-            {lesson.slug === 'clamp-force-study' && (
-              <p className="study-tool-link">
-                <Link href="/portal/tools/clamp-force">
-                  Open the clamp force calculator →
-                </Link>
-                <span>
-                  The two methods, the press ladder and a printable result sheet.
-                  The model is a cell-by-cell port of the trainer&rsquo;s workbook.
-                </span>
-              </p>
+                {CHECK_SHEET.map((section) => (
+                  <div className="check-section" key={section.title}>
+                    <div className="check-section-head">
+                      <h3>{section.title}</h3>
+                      <span>
+                        {section.items.reduce((sum, item) => sum + item.points, 0)} points
+                      </span>
+                    </div>
+                    <p className="check-note">{section.note}</p>
+
+                    <ul className="check-list">
+                      {section.items.map((item) => (
+                        <li key={item.criterion}>
+                          <span className="check-points">{item.points}</span>
+                          <div className="check-body">
+                            <strong>{item.criterion}</strong>
+                            <p>{item.requirement}</p>
+                            <span className="check-evidence">Evidence: {item.evidence}</span>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </section>
             )}
 
-            <section className="lesson-task">
-              <p className="portal-eyebrow" style={{ margin: 0 }}>Practice task</p>
-              <h2>{lesson.task.title}</h2>
-              <p>{lesson.task.detail}</p>
-              <p className="portal-small portal-muted" style={{ margin: 0 }}>
-                Submit it from the module page when you have done it — the trainer
-                reviews submissions there.
-              </p>
-            </section>
-          </div>
+            {lesson.slug === 'screw-speed-recovery-cushion' && (
+              <section className="ref-table-block" aria-label="Screw surface speed reference">
+                <div className="ref-head">
+                  <h2>Screw surface speed by material</h2>
+                  <span>mm/s &middot; the tab&rsquo;s RPM columns are derived from the optimum</span>
+                </div>
+
+                <p className="ref-warning">{SCREW_SPEED_WARNING}</p>
+
+                <div className="ref-scroll">
+                  <table className="ref-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Material</th>
+                        <th scope="col">Drying</th>
+                        <th scope="col" className="num">Lower</th>
+                        <th scope="col" className="num">Optimum</th>
+                        <th scope="col" className="num">Maximum</th>
+                        <th scope="col" className="num">RPM @ 30 mm</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {SCREW_SPEEDS.map((row) => (
+                        <tr key={row.material}>
+                          <th scope="row">{row.material}</th>
+                          <td>{row.drying}</td>
+                          <td className="num">{row.lower}</td>
+                          <td className="num">{row.optimum}</td>
+                          <td className="num">{row.maximum}</td>
+                          <td className="num">{Math.round(rpmFor(row.optimum, 30))}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                <p className="ref-foot">
+                  RPM shown for a 30 mm screw, computed with{' '}
+                  <code>RPM = surface speed &divide; (0.0524 &times; diameter)</code>. The workbook
+                  carries columns for {SCREW_DIAMETERS.join(', ')} mm; the formula above replaces
+                  the need to look them up.
+                </p>
+              </section>
+            )}
+
+            {lesson.slug === 'cooling-optimisation' && (
+              <section className="ref-table-block" aria-label="Part temperature at ejection targets">
+                <div className="ref-head">
+                  <h2>Part temperature at ejection by material</h2>
+                  <span>three tolerance bands, as the workbook tab prints them</span>
+                </div>
+
+                <p className="ref-warning" data-tone="warn">
+                  <strong>Check the unit.</strong> {COOLING_TARGET_UNIT.note}
+                </p>
+
+                <div className="ref-scroll">
+                  <table className="ref-table">
+                    <thead>
+                      <tr>
+                        <th scope="col" rowSpan={2}>Material</th>
+                        <th scope="col" colSpan={2}>High tolerance</th>
+                        <th scope="col" colSpan={2}>Medium</th>
+                        <th scope="col" colSpan={2}>Low tolerance</th>
+                      </tr>
+                      <tr>
+                        <th scope="col" className="num">min</th>
+                        <th scope="col" className="num">max</th>
+                        <th scope="col" className="num">min</th>
+                        <th scope="col" className="num">max</th>
+                        <th scope="col" className="num">min</th>
+                        <th scope="col" className="num">max</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {COOLING_TARGETS.map((row) => (
+                        <tr key={row.material}>
+                          <th scope="row">{row.material}</th>
+                          <td className="num">{row.high[0]}</td>
+                          <td className="num">{row.high[1]}</td>
+                          <td className="num">{row.medium[0]}</td>
+                          <td className="num">{row.medium[1]}</td>
+                          <td className="num">{row.low[0]}</td>
+                          <td className="num">{row.low[1]}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                <p className="ref-foot">
+                  Values transcribed from the Cooling Optimization tab. The sheet labels them{' '}
+                  {COOLING_TARGET_UNIT.asPrinted}; read the warning above before using any of them
+                  on a process sheet.
+                </p>
+              </section>
+            )}
+          </LessonLab>
 
           <LessonActions
             moduleSlug={slug}
