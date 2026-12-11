@@ -1191,6 +1191,20 @@
   padding: 24px;
   background: #f7f4ee;
   border: 1px dashed var(--portal-line-strong);
+  /*
+   * No aspect ratio when there is nothing to show.
+   *
+   * The 16:9 box is right for a video and wrong for its absence: with no video
+   * attached yet it became a 300px-tall empty rectangle between the title and
+   * the lab, pushing the tabs and the procedure off the first screen. A short
+   * band says the same thing and gets out of the way.
+   */
+  min-height: 0;
+  aspect-ratio: auto;
+}
+
+.lesson-video-empty > div {
+  max-width: 52ch;
 }
 
 .lesson-video-empty strong {
@@ -4218,6 +4232,24 @@
   color: #2b2723;
   font-weight: 600;
   overflow-wrap: anywhere;
+}
+
+/* The verdict is a sentence, not a number, so it gets the full width and normal
+   weight — right-aligned bold text over two lines is the least readable thing
+   on a printed sheet. */
+.jobsheet-table tr[data-kind='verdict'] th {
+  width: 100%;
+  padding-top: 9px;
+  border-top: 1.5px solid #2b2723;
+}
+
+.jobsheet-table tr[data-kind='verdict'] td {
+  display: block;
+  width: 100%;
+  padding: 0 0 4px;
+  text-align: left;
+  font-weight: 400;
+  color: #3f3a33;
 }
 
 .jobsheet-blank {

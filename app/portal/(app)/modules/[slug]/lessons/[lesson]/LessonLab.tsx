@@ -539,9 +539,9 @@ function Jobsheet({
                     <td className="num">{row.value}</td>
                   </tr>
                 ))}
-                <tr>
+                <tr data-kind="verdict">
                   <th scope="row">Against the workbook target</th>
-                  <td className="num">{result.verdict}</td>
+                  <td>{result.verdict}</td>
                 </tr>
               </tbody>
             </table>
