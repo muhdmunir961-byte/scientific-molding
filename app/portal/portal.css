@@ -5129,3 +5129,21 @@
 .sop-check p {
   max-width: 72ch;
 }
+
+/* The empty-video notice is a single line of information, not a 16:9 hole in
+   the middle of the reading. With a real video attached it keeps its shape. */
+.lab-video .lesson-video-empty {
+  padding: 16px 18px;
+  justify-items: start;
+  text-align: left;
+}
+
+.lab-video .lesson-video-empty span {
+  max-width: 56ch;
+}
+
+/* The reading column carries its own heading now, so the two-column grid needs
+   the aside to line up with the text rather than with the heading. */
+.lab-two > .lab-col > .lab-head {
+  margin-bottom: 16px;
+}

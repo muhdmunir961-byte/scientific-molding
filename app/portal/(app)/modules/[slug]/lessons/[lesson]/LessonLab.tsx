@@ -291,21 +291,21 @@ export default function LessonLab({
       {/* ============================================================ basics */}
       {tab === 'basics' && (
         <section className="lab-panel" role="tabpanel" id="lab-panel-basics" aria-labelledby="lab-tab-basics">
-          {video && <div className="lab-video">{video}</div>}
-
-          <LabHead
-            step={stepOf('basics')}
-            kicker="Reading"
-            title={study ? 'The idea, before the machine' : 'The idea, in order'}
-            lead={
-              study
-                ? `What ${study.title.toLowerCase()} measures, where it sits in the sequence, and what it proves.`
-                : 'The four parts of this module, and why the order is the order.'
-            }
-          />
-
           <div className="lab-two" data-with-aside={study ? 'true' : 'false'}>
             <div className="lab-col">
+              <LabHead
+                step={stepOf('basics')}
+                kicker="Reading"
+                title={study ? 'The idea, before the machine' : 'The idea, in order'}
+                lead={
+                  study
+                    ? `What ${study.title.toLowerCase()} measures, where it sits in the sequence, and what it proves.`
+                    : 'The four parts of this module, and why the order is the order.'
+                }
+              />
+
+              {video && <div className="lab-video">{video}</div>}
+
               {lesson.sections.map((section) => (
                 <div className="lab-basics" key={section.heading}>
                   <h2>{section.heading}</h2>
