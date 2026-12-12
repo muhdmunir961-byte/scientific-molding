@@ -4633,3 +4633,446 @@
     font-size: 13.5px;
   }
 }
+
+/* ═══════════════════════════════════════════════════════════════════════
+   THE VIRTUAL LAB
+
+   The shape is the one the owner asked for: one bar carrying the lesson and
+   its tabs, then the panel. The colour is the portal's own — white paper,
+   orange for the active state, yellow for the things you must not miss.
+   Nothing here is dark: the reference is a different brand, and borrowing its
+   layout is not a reason to borrow its palette.
+
+   ── Why the bar is sticky ───────────────────────────────────────────────
+   A member follows a procedure at the machine with the phone on a bench. The
+   tabs are how they get back to the simulator, so they have to stay reachable
+   after a long panel has been scrolled.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+.vlab {
+  /* The bar sits inside the portal's main column, not across the viewport. */
+  position: relative;
+}
+
+.vlab-bar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  margin: 0 0 18px;
+  padding: 12px 14px;
+  background: #fff;
+  border: 1px solid var(--portal-line-strong);
+  border-radius: 14px;
+  box-shadow: 0 2px 10px rgba(42, 42, 42, 0.06);
+}
+
+.vlab-bar-inner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.vlab-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 11px;
+  border: 1px solid var(--portal-line-strong);
+  border-radius: 9px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--portal-ink);
+  text-decoration: none;
+  white-space: nowrap;
+  background: #fdfbf7;
+}
+
+.vlab-back:hover {
+  border-color: var(--portal-orange);
+  color: #c24d10;
+}
+
+.vlab-title {
+  min-width: 0;
+  flex: 1 1 240px;
+}
+
+.vlab-title-line {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  min-width: 0;
+}
+
+.vlab-title h1 {
+  margin: 0;
+  font-family: var(--font-poppins), sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--portal-ink);
+  /* One line in the bar: the full title lives in the panel heading. */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vlab-code {
+  flex: 0 0 auto;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: #fdf0e6;
+  color: #a8410d;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.vlab-title p {
+  margin: 3px 0 0;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--portal-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vlab-tabs {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.vlab-tabs button {
+  padding: 8px 13px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #4a463f;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.vlab-tabs button:hover {
+  background: #fdf6ec;
+  color: #a8410d;
+}
+
+.vlab-tabs button[data-active='true'] {
+  background: var(--portal-orange);
+  border-color: var(--portal-orange);
+  color: #fff;
+}
+
+/* The lesson list is a card under the lab now, not a rail beside it: the lab
+   needs the whole column, and the list is reference, not navigation. */
+.vlab-lessons {
+  margin-top: 22px;
+}
+
+/* ── two columns inside a panel ─────────────────────────────────────── */
+
+.lab-two {
+  display: grid;
+  gap: 20px;
+  align-items: start;
+}
+
+.lab-two[data-with-aside='true'] {
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+}
+
+.lab-col {
+  min-width: 0;
+}
+
+.lab-aside {
+  min-width: 0;
+  padding: 16px 17px 18px;
+  border: 1px solid var(--portal-line-strong);
+  border-radius: 14px;
+  background: #fffdf8;
+}
+
+.lab-aside-kicker {
+  margin: 0 0 12px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: #a8410d;
+}
+
+.lab-spec {
+  margin: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.lab-spec > div {
+  display: grid;
+  gap: 3px;
+  padding-bottom: 11px;
+  border-bottom: 1px solid var(--portal-line);
+}
+
+.lab-spec > div:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.lab-spec dt {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--portal-muted);
+}
+
+.lab-spec dd {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #3f3a33;
+}
+
+.lab-spec dd[data-tone='target'] {
+  font-weight: 600;
+  color: #1f5c39;
+}
+
+.lab-spec-list {
+  margin: 0;
+  padding-left: 16px;
+  display: grid;
+  gap: 4px;
+}
+
+/* ── the SOP, as a rail and a card ──────────────────────────────────── */
+
+.sop-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+  padding-bottom: 13px;
+  border-bottom: 1px solid var(--portal-line);
+}
+
+.sop-head h2 {
+  margin: 0;
+  font-family: var(--font-poppins), sans-serif;
+  font-size: 18px;
+  line-height: 1.3;
+  letter-spacing: -0.012em;
+}
+
+.sop-head-lead {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--portal-muted);
+  max-width: 62ch;
+}
+
+.sop-progress-chip {
+  flex: 0 0 auto;
+  padding: 6px 11px;
+  border: 1px solid var(--portal-line-strong);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--portal-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.sop-progress-chip strong {
+  color: #a8410d;
+}
+
+/* The rail row: a number, a title, and the rest of the instruction. */
+.sop-list button {
+  align-items: flex-start;
+}
+
+.sop-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  text-align: left;
+}
+
+.sop-text strong {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--portal-ink);
+}
+
+.sop-text em {
+  font-style: normal;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--portal-muted);
+  /* Two lines at most: the detail card holds the whole instruction. */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.sop-list button[data-active='true'] .sop-text strong {
+  color: #a8410d;
+}
+
+.sop-step-title {
+  margin: 0 0 12px;
+  font-family: var(--font-poppins), sans-serif;
+  font-size: 17px;
+  line-height: 1.3;
+  letter-spacing: -0.012em;
+  color: var(--portal-ink);
+}
+
+/* The chips: the step's equipment, at a glance. */
+.sop-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+}
+
+.sop-chips li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px 5px 8px;
+  border: 1px solid var(--portal-line-strong);
+  border-radius: 8px;
+  background: #fffdf8;
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: #3f3a33;
+}
+
+.sop-chip-mark {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--portal-orange);
+  flex: 0 0 auto;
+}
+
+/* A note you must not miss: yellow, the third colour, used only here. */
+.sop-note {
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border: 1px solid #e8c15a;
+  border-left: 3px solid #d9a520;
+  border-radius: 10px;
+  background: #fdf6dd;
+}
+
+.sop-note span {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #8a6410;
+}
+
+.sop-note p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #4a3c12;
+}
+
+.sop-note[data-tone='target'] {
+  border-color: #a9d3b8;
+  border-left-color: #2f7d4f;
+  background: #eef7f0;
+}
+
+.sop-note[data-tone='target'] span {
+  color: #1f5c39;
+}
+
+.sop-note[data-tone='target'] p {
+  color: #23402e;
+}
+
+.sop-check {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--portal-line-strong);
+}
+
+.sop-check span {
+  flex: 0 0 auto;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--portal-muted);
+}
+
+.sop-check p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #3f3a33;
+}
+
+@media (max-width: 900px) {
+  .lab-two[data-with-aside='true'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .vlab-bar {
+    position: static;
+  }
+}
+
+@media (max-width: 620px) {
+  .vlab-bar {
+    padding: 10px 11px;
+  }
+
+  .vlab-title h1 {
+    font-size: 14.5px;
+  }
+
+  .vlab-tabs {
+    width: 100%;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    padding-bottom: 2px;
+  }
+
+  .vlab-tabs button {
+    padding: 7px 11px;
+    font-size: 12px;
+  }
+
+  .sop-head {
+    flex-direction: column;
+    gap: 9px;
+  }
+}

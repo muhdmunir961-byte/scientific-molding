@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 
 import { listQuizzes } from '@/lib/portal/content';
 import { findLesson } from '@/lib/portal/curriculum';
+import { findPortalModule } from '@/lib/portal/modules';
 import {
   CHECK_SHEET,
   CHECK_SHEET_TOTAL,
@@ -58,20 +59,21 @@ export default async function LessonPage({
   /* Which procedure steps this member has already confirmed, for the meter. */
   const sopSteps = await confirmedSopSteps(access.user.id, `${slug}/${lesson.slug}`);
 
+  /*
+   * The lab code shown in the bar.
+   *
+   * Short enough to read at a glance on a phone, and derived from the curriculum
+   * rather than typed: M1 · L05. A trainer can say "M1 L05" on the floor and it
+   * resolves to one lesson.
+   */
+  const moduleCode = module.slug.split('-')[0]?.toUpperCase() ?? 'M1';
+  const moduleTitle = findPortalModule(slug)?.title ?? moduleCode;
+  const labCode = `${moduleCode}·L${String(index + 1).padStart(2, '0')}`;
+
   return (
     <>
-      <Link className="portal-back" href={`/portal/modules/${slug}`}>
-        ← {module.slug.split('-')[0]?.toUpperCase()} · module overview
-      </Link>
-
-      <div className="lesson-shell">
+      <div className="vlab">
         <article className="lesson-main">
-          <p className="portal-eyebrow">
-            Lesson {index + 1} of {module.lessons.length} · {lesson.minutes} min · {lesson.type}
-          </p>
-          <h1 className="lesson-title">{lesson.title}</h1>
-          <p className="lesson-summary">{lesson.summary}</p>
-
           {lesson.videoId ? (
             /*
              * The frame is the trainer's crop, not a fixed 16:9.
@@ -143,6 +145,11 @@ export default async function LessonPage({
           <LessonLab
             lesson={lesson}
             moduleSlug={slug}
+            moduleCode={moduleCode}
+            moduleTitle={moduleTitle}
+            labCode={labCode}
+            position={{ index: index + 1, total: module.lessons.length }}
+            backHref={`/portal/modules/${slug}`}
             quizHref={quiz ? `/portal/quiz/${quiz.slug}` : null}
             confirmedSteps={sopSteps}
           >
@@ -375,7 +382,7 @@ export default async function LessonPage({
           />
         </article>
 
-        <aside className="lesson-side" aria-label="Lessons in this module">
+        <aside className="lesson-side vlab-lessons" aria-label="Lessons in this module">
           <p className="lesson-side-title">{module.slug.split('-')[0]?.toUpperCase()} lessons</p>
           <ol className="lesson-side-list">
             {module.lessons.map((entry, entryIndex) => {

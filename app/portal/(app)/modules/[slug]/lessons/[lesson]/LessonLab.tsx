@@ -37,6 +37,7 @@
  * ════════════════════════════════════════════════════════════════════════
  */
 
+import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
@@ -116,12 +117,24 @@ function useDeviceStore(key: string) {
 export default function LessonLab({
   lesson,
   moduleSlug,
+  moduleCode,
+  moduleTitle,
+  labCode,
+  position,
+  backHref,
   quizHref,
   confirmedSteps,
   children,
 }: {
   lesson: Lesson;
   moduleSlug: string;
+  /** `M1` — the module's short code, shown in the bar. */
+  moduleCode: string;
+  moduleTitle: string;
+  /** `M1·L05` — the lesson's own code, so a trainer can name one lesson. */
+  labCode: string;
+  position: { index: number; total: number };
+  backHref: string;
   quizHref: string | null;
   /** SOP steps this member has already confirmed, by index. */
   confirmedSteps: number[];
@@ -224,29 +237,48 @@ export default function LessonLab({
   };
 
   return (
-    <div className="lab">
-      <div className="lab-tabs" role="tablist" aria-label="Lab sections">
-        {available.map((entry, position) => (
-          <button
-            key={entry.id}
-            type="button"
-            role="tab"
-            id={`lab-tab-${entry.id}`}
-            aria-selected={tab === entry.id}
-            aria-controls={`lab-panel-${entry.id}`}
-            data-active={tab === entry.id}
-            onClick={() => openTab(entry.id)}
-          >
-            {position + 1}. {entry.label}
-          </button>
-        ))}
+    <div className="vlab">
+      {/*
+        The bar carries what the page used to put above the lab: which module,
+        which lesson, and the tabs. It is one row on a wide screen and two on a
+        phone, because a member on the shop floor needs to know where they are
+        and what they can open without scrolling back up.
+      */}
+      <header className="vlab-bar">
+        <div className="vlab-bar-inner">
+          <Link className="vlab-back" href={backHref} aria-label={`Back to ${moduleCode} overview`}>
+            ← <span>{moduleCode}</span>
+          </Link>
 
-        {steps.length > 0 && (
-          <span className="lab-progress" aria-label="SOP progress">
-            SOP progress <strong>{confirmed.size}</strong> / {steps.length}
-          </span>
-        )}
-      </div>
+          <div className="vlab-title">
+            <div className="vlab-title-line">
+              <h1>{lesson.title}</h1>
+              <span className="vlab-code" title="Lab code">{labCode}</span>
+            </div>
+            <p>
+              Lesson {position.index} of {position.total} · {lesson.minutes} min ·{' '}
+              {moduleTitle} · {lesson.type}
+            </p>
+          </div>
+
+          <nav className="vlab-tabs" role="tablist" aria-label="Lab sections">
+            {available.map((entry, position) => (
+              <button
+                key={entry.id}
+                type="button"
+                role="tab"
+                id={`lab-tab-${entry.id}`}
+                aria-selected={tab === entry.id}
+                aria-controls={`lab-panel-${entry.id}`}
+                data-active={tab === entry.id}
+                onClick={() => openTab(entry.id)}
+              >
+                {position + 1}. {entry.label}
+              </button>
+            ))}
+          </nav>
+        </div>
+      </header>
 
       {/* ============================================================ basics */}
       {tab === 'basics' && (
@@ -262,14 +294,65 @@ export default function LessonLab({
             }
           />
 
-          {lesson.sections.map((section) => (
-            <div className="lab-basics" key={section.heading}>
-              <h2>{section.heading}</h2>
-              {section.body.split('\n\n').map((paragraph) => (
-                <p key={paragraph.slice(0, 40)}>{paragraph}</p>
+          <div className="lab-two" data-with-aside={study ? 'true' : 'false'}>
+            <div className="lab-col">
+              {lesson.sections.map((section) => (
+                <div className="lab-basics" key={section.heading}>
+                  <h2>{section.heading}</h2>
+                  {section.body.split('\n\n').map((paragraph) => (
+                    <p key={paragraph.slice(0, 40)}>{paragraph}</p>
+                  ))}
+                </div>
               ))}
             </div>
-          ))}
+
+            {study && (
+              /*
+                The study in brief, beside the reading.
+                
+                The reference lab puts the machine's specification next to the
+                explanation, so the reader can check the reading against the
+                equipment without leaving the page. The equivalent here is the
+                workbook record: which tab it came from, what it measures, what
+                it needs, and what it proves.
+              */
+              <aside className="lab-aside" aria-label={`${study.title} in brief`}>
+                <p className="lab-aside-kicker">The study in brief</p>
+                <dl className="lab-spec">
+                  <div>
+                    <dt>Workbook tab</dt>
+                    <dd>{study.tab}</dd>
+                  </div>
+                  <div>
+                    <dt>Stage</dt>
+                    <dd>{study.group === 'validation' ? 'Machine validation' : 'Process development'}</dd>
+                  </div>
+                  <div>
+                    <dt>{study.target.includes('Recorded') ? 'Recorded reading' : 'Pass criterion'}</dt>
+                    <dd data-tone="target">{study.target}</dd>
+                  </div>
+                  <div>
+                    <dt>Measures</dt>
+                    <dd>{study.produces}</dd>
+                  </div>
+                  <div>
+                    <dt>Before it counts</dt>
+                    <dd>{study.prerequisite}</dd>
+                  </div>
+                  <div>
+                    <dt>Equipment</dt>
+                    <dd>
+                      <ul className="lab-spec-list">
+                        {study.equipment.map((item) => (
+                          <li key={item}>{item}</li>
+                        ))}
+                      </ul>
+                    </dd>
+                  </div>
+                </dl>
+              </aside>
+            )}
+          </div>
 
           {children}
 
@@ -296,17 +379,35 @@ export default function LessonLab({
       {/* =============================================================== sop */}
       {tab === 'sop' && study && (
         <section className="lab-panel" role="tabpanel" id="lab-panel-sop" aria-labelledby="lab-tab-sop">
-          <LabHead
-            step={stepOf('sop')}
-            kicker="Practical"
-            title="Confirm each step on the machine"
-            lead={`${steps.length} steps · ${confirmed.size} confirmed · saved to your profile, so you can stop and pick it up later.`}
-          />
+          <div className="sop-head">
+            <div>
+              <p className="lab-aside-kicker">Brief SOP</p>
+              <h2>{study.title}</h2>
+              <p className="sop-head-lead">
+                Confirm each step before moving on. Also follow the machine manual and your
+                trainer&rsquo;s instructions in the lab.
+              </p>
+            </div>
+            <span className="sop-progress-chip" aria-label="SOP progress">
+              SOP progress <strong>{confirmed.size}</strong> / {steps.length}
+            </span>
+          </div>
 
           <div className="sop">
             <ol className="sop-list">
               {steps.map((step, index) => {
                 const done = confirmed.has(index);
+                /*
+                 * The rail shows a short title and the instruction beneath it.
+                 *
+                 * One line of truncated text was unreadable as a list: every
+                 * row began with the same words ("Set up the machine…"), so the
+                 * only way to tell them apart was to read all of them. The first
+                 * clause is the title; the rest is the summary.
+                 */
+                const split = step.match(/^(.{3,42}?[.:])\s+(.+)$/);
+                const title = (split?.[1] ?? step).replace(/[.:]$/, '');
+                const rest = split?.[2] ?? '';
                 return (
                   <li key={step.slice(0, 40)}>
                     <button
@@ -317,7 +418,10 @@ export default function LessonLab({
                       aria-current={activeStep === index}
                     >
                       <span className="sop-num">{done ? '✓' : index + 1}</span>
-                      <span className="sop-text">{step.length > 62 ? `${step.slice(0, 60)}…` : step}</span>
+                      <span className="sop-text">
+                        <strong>{title}</strong>
+                        {rest && <em>{rest}</em>}
+                      </span>
                     </button>
                   </li>
                 );
@@ -334,25 +438,50 @@ export default function LessonLab({
                 </span>
               </div>
 
+              <h3 className="sop-step-title">
+                {steps[activeStep]?.match(/^(.{3,42}?[.:])\s/)?.[1]?.replace(/[.:]$/, '') ??
+                  `Step ${activeStep + 1}`}
+              </h3>
+
+              {/*
+                The chips are the step's three obligations at a glance: what to
+                have on, how long it takes, and what stops it. They are derived
+                from the study's own equipment and target rather than invented,
+                so a step cannot claim a control the workbook does not require.
+              */}
+              <ul className="sop-chips">
+                {study.equipment.slice(0, 3).map((item) => (
+                  <li key={item}>
+                    <span className="sop-chip-mark" aria-hidden="true" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+
               <p className="sop-body">{steps[activeStep]}</p>
 
-              {study.equipment.length > 0 && (
-                <div className="sop-box">
-                  <span>Equipment for this study</span>
-                  <ul>
-                    {study.equipment.map((item) => (
-                      <li key={item}>{item}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
               {study.target && (
-                <div className="sop-box" data-tone="target">
-                  <span>Pass criterion</span>
+                <div className="sop-note" data-tone="target">
+                  <span>Technical note · pass criterion</span>
                   <p>{study.target}</p>
                 </div>
               )}
+
+              {study.prerequisite && (
+                <div className="sop-note">
+                  <span>Before this step counts</span>
+                  <p>{study.prerequisite}</p>
+                </div>
+              )}
+
+              <div className="sop-check">
+                <span>Check</span>
+                <p>
+                  {confirmed.has(activeStep)
+                    ? 'This step is confirmed and saved to your profile.'
+                    : 'Confirm this step when it is true on the machine, not when you have read it.'}
+                </p>
+              </div>
 
               <div className="sop-actions">
                 <button
