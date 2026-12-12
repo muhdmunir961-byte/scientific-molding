@@ -600,6 +600,7 @@ export default function LessonLab({
             sheet={sheet}
             onChange={patchSheet}
             result={result}
+            hasReadings={Object.values(values).some((value) => value.trim() !== '')}
             steps={steps}
             confirmed={confirmed}
           />
@@ -727,6 +728,7 @@ function Jobsheet({
   sheet,
   onChange,
   result,
+  hasReadings,
   steps,
   confirmed,
 }: {
@@ -735,6 +737,15 @@ function Jobsheet({
   sheet: Record<string, string>;
   onChange: (id: string, value: string) => void;
   result: ReturnType<SimSpec['compute']> | null;
+  /**
+   * Whether the simulator holds any reading at all.
+   *
+   * Without this the sheet printed `0.00 g` and `0.000 g` for a study nobody had
+   * measured: the arithmetic is correct and the page says a spread of zero,
+   * which is the best possible result. A form that reports a perfect score
+   * before it has been filled in is worse than an empty one.
+   */
+  hasReadings: boolean;
   steps: readonly string[];
   confirmed: Set<number>;
 }) {
@@ -835,7 +846,7 @@ function Jobsheet({
           <h2>Readings</h2>
           {blank ? (
             <div className="jobsheet-blank" aria-hidden="true" />
-          ) : result ? (
+          ) : result && hasReadings ? (
             <table className="jobsheet-table">
               <tbody>
                 <tr>
