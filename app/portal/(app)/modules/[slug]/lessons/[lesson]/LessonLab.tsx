@@ -415,8 +415,19 @@ export default function LessonLab({
                  * only way to tell them apart was to read all of them. The first
                  * clause is the title; the rest is the summary.
                  */
-                const split = step.match(/^(.{3,42}?[.:])\s+(.+)$/);
-                const title = (split?.[1] ?? step).replace(/[.:]$/, '');
+                /*
+                 * Title and summary.
+                 *
+                 * The split is at the first full stop that is followed by more
+                 * text, so "Set up the machine to run a standard DECOUPLED
+                 * MOLDING® II process." becomes a title and no summary, while a
+                 * two-sentence instruction keeps its second sentence as the
+                 * summary. A step with no full stop at all is its own title —
+                 * which is what the previous rule got wrong, printing "Step 1"
+                 * as the heading over the real instruction.
+                 */
+                const split = step.match(/^(.{3,60}?\.)\s+(.+)$/);
+                const title = (split?.[1] ?? step).replace(/\.$/, '');
                 const rest = split?.[2] ?? '';
                 return (
                   <li key={step.slice(0, 40)}>
@@ -449,24 +460,11 @@ export default function LessonLab({
               </div>
 
               <h3 className="sop-step-title">
-                {steps[activeStep]?.match(/^(.{3,42}?[.:])\s/)?.[1]?.replace(/[.:]$/, '') ??
-                  `Step ${activeStep + 1}`}
+                {(steps[activeStep]?.match(/^(.{3,60}?\.)\s/)?.[1] ??
+                  steps[activeStep] ??
+                  `Step ${activeStep + 1}`
+                ).replace(/\.$/, '')}
               </h3>
-
-              {/*
-                The chips are the step's three obligations at a glance: what to
-                have on, how long it takes, and what stops it. They are derived
-                from the study's own equipment and target rather than invented,
-                so a step cannot claim a control the workbook does not require.
-              */}
-              <ul className="sop-chips">
-                {study.equipment.slice(0, 3).map((item) => (
-                  <li key={item}>
-                    <span className="sop-chip-mark" aria-hidden="true" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
 
               <p className="sop-body">{steps[activeStep]}</p>
 

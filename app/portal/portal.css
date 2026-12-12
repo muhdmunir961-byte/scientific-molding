@@ -3707,8 +3707,8 @@
 
 .sop {
   display: grid;
-  grid-template-columns: minmax(0, 280px) minmax(0, 1fr);
-  gap: 16px;
+  grid-template-columns: minmax(0, 236px) minmax(0, 1fr);
+  gap: 14px;
   align-items: start;
 }
 
@@ -5088,4 +5088,17 @@
 .lab-video .lesson-video {
   border-radius: 12px;
   overflow: hidden;
+}
+
+/* The SOP panel is a two-column layout of its own, so it does not also carry
+   the study aside: that would be a column inside a column inside a column, and
+   the detail card would be 300px wide on a 1440px screen. */
+.lab-panel:has(.sop) {
+  max-width: none;
+}
+
+@media (max-width: 1080px) and (min-width: 901px) {
+  .sop {
+    grid-template-columns: minmax(0, 200px) minmax(0, 1fr);
+  }
 }
