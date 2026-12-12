@@ -179,28 +179,9 @@ export default async function LessonPage({
                   </span>
                 </header>
 
-                <div className="study-target" data-judged={study.target.includes('Recorded') ? 'reading' : 'pass'}>
-                  <span className="study-target-label">
-                    {study.target.includes('Recorded') ? 'Recorded reading' : 'Pass criterion'}
-                  </span>
-                  <strong>{study.target}</strong>
-                  {study.targetNote && <p>{study.targetNote}</p>}
-                </div>
-
                 <div className="study-purpose">
                   <span>Purpose</span>
                   <p>{study.purpose}</p>
-                </div>
-
-                <div className="study-two">
-                  <div>
-                    <span className="study-label">What it produces</span>
-                    <p>{study.produces}</p>
-                  </div>
-                  <div>
-                    <span className="study-label">Before it means anything</span>
-                    <p>{study.prerequisite}</p>
-                  </div>
                 </div>
 
                 <div className="study-steps">
@@ -224,14 +205,6 @@ export default async function LessonPage({
                   <p>{study.decision}</p>
                 </div>
 
-                <div className="study-equipment">
-                  <span className="study-label">Equipment</span>
-                  <ul>
-                    {study.equipment.map((item) => (
-                      <li key={item}>{item}</li>
-                    ))}
-                  </ul>
-                </div>
               </section>
             ))}
 

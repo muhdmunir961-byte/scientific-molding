@@ -5163,3 +5163,10 @@
     background: #fff !important;
   }
 }
+
+/* The empty-video notice fills the reading column rather than floating in the
+   middle of it. */
+.lab-video .lesson-video-empty {
+  max-width: 100%;
+  margin: 0;
+}
