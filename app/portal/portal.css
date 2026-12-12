@@ -5076,3 +5076,16 @@
     gap: 9px;
   }
 }
+
+/* The lesson video, inside the basics panel.
+   It used to sit above the bar, which pushed the whole lab down the page and
+   made the first screen a placeholder box. Inside the panel it is the first
+   thing in the reading, where a video belongs. */
+.lab-video {
+  margin: 0 0 18px;
+}
+
+.lab-video .lesson-video {
+  border-radius: 12px;
+  overflow: hidden;
+}

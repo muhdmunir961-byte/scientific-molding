@@ -124,6 +124,7 @@ export default function LessonLab({
   backHref,
   quizHref,
   confirmedSteps,
+  video,
   children,
 }: {
   lesson: Lesson;
@@ -138,6 +139,13 @@ export default function LessonLab({
   quizHref: string | null;
   /** SOP steps this member has already confirmed, by index. */
   confirmedSteps: number[];
+  /**
+   * The lesson video, rendered on the server and shown at the top of the basics
+   * panel. Passed in rather than built here because the framing (shape, focus,
+   * trim) is decided by the trainer in the admin panel and belongs to the page
+   * that reads it.
+   */
+  video?: React.ReactNode;
   /**
    * The study reference card, rendered on the server and shown in the basics
    * tab. Passed as children rather than rebuilt here so the study record is
@@ -283,6 +291,8 @@ export default function LessonLab({
       {/* ============================================================ basics */}
       {tab === 'basics' && (
         <section className="lab-panel" role="tabpanel" id="lab-panel-basics" aria-labelledby="lab-tab-basics">
+          {video && <div className="lab-video">{video}</div>}
+
           <LabHead
             step={stepOf('basics')}
             kicker="Reading"

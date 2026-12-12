@@ -74,63 +74,6 @@ export default async function LessonPage({
     <>
       <div className="vlab">
         <article className="lesson-main">
-          {lesson.videoId ? (
-            /*
-             * The frame is the trainer's crop, not a fixed 16:9.
-             *
-             * A 4:3 screen recording letterboxed inside a 16:9 player and a
-             * vertical phone clip pillarboxed in it both read as "small" beside
-             * a lesson that fills its frame. `shape` sets the box, and
-             * `focusX/focusY` decide which part of the picture survives when the
-             * box is narrower than the video — which is the crop. YouTube cannot
-             * crop an embed, so this is the only way to make a mixed course look
-             * like one course.
-             *
-             * `start`/`end` go to YouTube rather than being trimmed locally, so
-             * the scrubber still shows the real video and a member can rewind
-             * past the trim.
-             */
-            <div
-              className="lesson-video"
-              data-shape={lesson.video?.shape ?? '16:9'}
-              style={{
-                aspectRatio: `${SHAPE_RATIO[lesson.video?.shape ?? '16:9']}`,
-                ['--video-focus-x' as string]: `${lesson.video?.focusX ?? 50}%`,
-                ['--video-focus-y' as string]: `${lesson.video?.focusY ?? 50}%`,
-              }}
-            >
-              {/*
-                * The box is the crop; the iframe fills it exactly.
-                *
-                * No `object-fit` on an iframe: it is non-standard for replaced
-                * sub-documents and, where it does apply, it scales the whole
-                * player — the letterbox included — which distorts the video.
-                * What makes the frame honest is the SHAPE matching the source,
-                * and that is what the trainer picks in the panel. `focusX/Y` are
-                * carried as custom properties because the thumbnail preview in
-                * the panel uses them; a playing video is already centred by
-                * YouTube.
-                */}
-              <iframe
-                src={embedUrl(lesson.video ?? { ...EMPTY_VIDEO, id: lesson.videoId })}
-                title={lesson.title}
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-                loading="lazy"
-              />
-            </div>
-          ) : (
-            <div className="lesson-video lesson-video-empty">
-              <div>
-                <strong>Video for this lesson is not attached yet</strong>
-                <span>
-                  The trainer adds it from the admin panel. The written lesson below
-                  covers the same ground.
-                </span>
-              </div>
-            </div>
-          )}
-
           {/*
             * The lab: basics, the gated procedure, the simulator, the exercises
             * and the printable jobsheet, as five tabs of one route.
@@ -152,6 +95,64 @@ export default async function LessonPage({
             backHref={`/portal/modules/${slug}`}
             quizHref={quiz ? `/portal/quiz/${quiz.slug}` : null}
             confirmedSteps={sopSteps}
+            video={
+              lesson.videoId ? (
+  /*
+   * The frame is the trainer's crop, not a fixed 16:9.
+   *
+   * A 4:3 screen recording letterboxed inside a 16:9 player and a
+   * vertical phone clip pillarboxed in it both read as "small" beside
+   * a lesson that fills its frame. `shape` sets the box, and
+   * `focusX/focusY` decide which part of the picture survives when the
+   * box is narrower than the video — which is the crop. YouTube cannot
+   * crop an embed, so this is the only way to make a mixed course look
+   * like one course.
+   *
+   * `start`/`end` go to YouTube rather than being trimmed locally, so
+   * the scrubber still shows the real video and a member can rewind
+   * past the trim.
+   */
+  <div
+    className="lesson-video"
+    data-shape={lesson.video?.shape ?? '16:9'}
+    style={{
+      aspectRatio: `${SHAPE_RATIO[lesson.video?.shape ?? '16:9']}`,
+      ['--video-focus-x' as string]: `${lesson.video?.focusX ?? 50}%`,
+      ['--video-focus-y' as string]: `${lesson.video?.focusY ?? 50}%`,
+    }}
+  >
+    {/*
+      * The box is the crop; the iframe fills it exactly.
+      *
+      * No `object-fit` on an iframe: it is non-standard for replaced
+      * sub-documents and, where it does apply, it scales the whole
+      * player — the letterbox included — which distorts the video.
+      * What makes the frame honest is the SHAPE matching the source,
+      * and that is what the trainer picks in the panel. `focusX/Y` are
+      * carried as custom properties because the thumbnail preview in
+      * the panel uses them; a playing video is already centred by
+      * YouTube.
+      */}
+    <iframe
+      src={embedUrl(lesson.video ?? { ...EMPTY_VIDEO, id: lesson.videoId })}
+      title={lesson.title}
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+      allowFullScreen
+      loading="lazy"
+    />
+  </div>
+) : (
+  <div className="lesson-video lesson-video-empty">
+    <div>
+      <strong>Video for this lesson is not attached yet</strong>
+      <span>
+        The trainer adds it from the admin panel. The written lesson below
+        covers the same ground.
+      </span>
+    </div>
+  </div>
+              )
+            }
           >
             {/*
               * The study, rendered from the typed record rather than restated in
