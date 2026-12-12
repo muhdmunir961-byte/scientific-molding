@@ -466,7 +466,14 @@ export default function LessonLab({
                 ).replace(/\.$/, '')}
               </h3>
 
-              <p className="sop-body">{steps[activeStep]}</p>
+              {/* When the instruction is a single sentence the title above is
+                  already the whole of it, and printing it twice reads as a
+                  rendering fault rather than as emphasis. */}
+              {steps[activeStep] &&
+                steps[activeStep].replace(/\.$/, '') !==
+                  (steps[activeStep].match(/^(.{3,60}?\.)\s/)?.[1] ?? steps[activeStep]).replace(/\.$/, '') && (
+                  <p className="sop-body">{steps[activeStep]}</p>
+                )}
 
               {study.target && (
                 <div className="sop-note" data-tone="target">

@@ -5102,3 +5102,30 @@
     grid-template-columns: minmax(0, 200px) minmax(0, 1fr);
   }
 }
+
+/* ── the lab gets the whole column ────────────────────────────────────
+
+   `.lesson-main` is capped at 72ch because a lesson is prose. The lab is not:
+   it is a two-column bench, and inside a 720px column the SOP rail and its
+   detail card were 236px and 470px on a 1440px screen. The measure is kept
+   where it belongs instead — on the paragraphs. */
+.lesson-main:has(.vlab) {
+  max-width: none;
+}
+
+.lab-basics p,
+.lab-keys li {
+  max-width: 70ch;
+}
+
+.lab-head-lead {
+  max-width: 70ch;
+}
+
+/* The step's own instruction, and the head of the SOP, read better at a
+   measure too. */
+.sop-head-lead,
+.sop-body,
+.sop-check p {
+  max-width: 72ch;
+}
