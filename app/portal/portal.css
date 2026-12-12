@@ -5147,3 +5147,19 @@
 .lab-two > .lab-col > .lab-head {
   margin-bottom: 16px;
 }
+
+@media print {
+  /* The lab bar is navigation: a printed jobsheet must not carry the tab strip,
+     the back link or the lesson list. The sheet is the document. */
+  .vlab-bar,
+  .vlab-lessons,
+  .lab-video {
+    display: none !important;
+  }
+
+  /* And the lab's own paper is white, whatever the screen shows. */
+  .vlab,
+  .lab-panel {
+    background: #fff !important;
+  }
+}
