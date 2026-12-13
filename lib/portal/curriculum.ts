@@ -254,6 +254,20 @@ export const STAGE_NAME: Record<Stage, string> = {
   signoff: 'the sign-off',
 };
 
+/**
+ * The verb that agrees with the name above.
+ *
+ * "the four foundation lessons is finished" is wrong; "the machine validation
+ * block is finished" is right. A plural noun needs a plural verb, and this is
+ * the one place where the block names differ in number.
+ */
+export const STAGE_VERB: Record<Stage, string> = {
+  foundation: 'are',
+  validation: 'is',
+  development: 'is',
+  signoff: 'is',
+};
+
 /** The stage a lesson belongs to, from its own record. */
 export function stageOfLesson(lesson: Lesson): Stage {
   return lesson.group ?? (lesson.studies[0]?.group as Stage | undefined) ?? 'foundation';

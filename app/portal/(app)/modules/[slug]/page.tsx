@@ -20,6 +20,7 @@ import {
   STAGE_BLURB,
   STAGE_NAME,
   STAGE_ORDER,
+  STAGE_VERB,
   STAGE_TITLE,
 } from '@/lib/portal/curriculum';
 
@@ -236,7 +237,8 @@ export default async function ModulePage({
                             <strong>{lesson.title}</strong>
                             <span>
                               {lesson.minutes} min · opens when{' '}
-                              {STAGE_NAME[blockedBy ?? 'foundation']} is finished
+                              {STAGE_NAME[blockedBy ?? 'foundation']}{' '}
+                              {STAGE_VERB[blockedBy ?? 'foundation']} finished
                             </span>
                           </div>
                           <span className="portal-row-side">Locked</span>
