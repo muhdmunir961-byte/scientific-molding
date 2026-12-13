@@ -224,14 +224,9 @@ export default async function LessonPage({
                   <p>{study.purpose}</p>
                 </div>
 
-                <div className="study-steps">
-                  <span className="study-label">Procedure</span>
-                  <ol>
-                    {study.steps.map((step) => (
-                      <li key={step.slice(0, 40)}>{step}</li>
-                    ))}
-                  </ol>
-                </div>
+                {/* The numbered procedure is not repeated here: it is run in the
+                    SOP rail directly above this card, and printing it twice made
+                    the page look like it had lost its place. */}
 
                 {study.formula && (
                   <div className="study-formula">
