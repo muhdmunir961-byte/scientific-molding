@@ -596,6 +596,7 @@ export default function LessonLab({
         <section className="lab-panel" role="tabpanel" id="lab-panel-jobsheet" aria-labelledby="lab-tab-jobsheet">
           <Jobsheet
             lesson={lesson}
+            moduleSlug={moduleSlug}
             study={study}
             sheet={sheet}
             onChange={patchSheet}
@@ -720,10 +721,124 @@ function Simulator({
   );
 }
 
+/**
+ * The sheet, as text the trainer can read.
+ *
+ * A submission is a row in the admin review queue, not a file. The trainer
+ * reads it to answer one question: did this member take a reading that means
+ * anything, and can they say what it showed? So the note carries the readings
+ * and the conclusion, and the prose of the procedure is left out — the trainer
+ * has the workbook for that.
+ */
+function sheetNote(
+  study: Study,
+  sheet: Record<string, string>,
+  result: ReturnType<SimSpec['compute']> | null,
+  hasReadings: boolean,
+): string {
+  const lines: string[] = [];
+  const field = (id: string, label: string) => {
+    const value = (sheet[id] ?? '').trim();
+    if (value) lines.push(`${label}: ${value}`);
+  };
+
+  lines.push(`Workbook tab: ${study.tab}`);
+  field('name', 'Student');
+  field('matric', 'Matric / staff no.');
+  field('group', 'Class / group');
+  field('date', 'Date of practical');
+  field('machine', 'Machine');
+  field('material', 'Material');
+
+  if (result && hasReadings) {
+    lines.push('', `Result: ${result.headline} ${result.unit}`);
+    lines.push(`Against the target: ${result.verdict}`);
+    for (const row of result.rows) lines.push(`${row.label}: ${row.value}`);
+  } else {
+    lines.push('', 'No simulator readings were entered.');
+  }
+
+  const conclusion = (sheet['conclusion'] ?? '').trim();
+  lines.push('', 'Conclusion:', conclusion || '(not written)');
+  return lines.join('\n');
+}
+
+/**
+ * Send the jobsheet to the trainer.
+ *
+ * The sheet itself lives on the device. Sending it is a deliberate act: it puts
+ * the member's readings and their own words into the review queue, where the
+ * trainer marks them. Nothing is sent while they are still typing.
+ */
+function SendSheet({
+  moduleSlug,
+  title,
+  notes,
+  disabled,
+}: {
+  moduleSlug: string;
+  title: string;
+  notes: string;
+  disabled: boolean;
+}) {
+  const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
+  const [message, setMessage] = useState('');
+
+  async function send() {
+    setState('sending');
+    setMessage('');
+    try {
+      const response = await fetch('/api/portal/submissions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ moduleSlug, title, notes }),
+      });
+      const body = (await response.json()) as { ok?: boolean; error?: string };
+      if (!response.ok || !body.ok) {
+        setState('error');
+        setMessage(body.error ?? 'The sheet could not be sent.');
+        return;
+      }
+      setState('sent');
+    } catch {
+      setState('error');
+      setMessage('Could not reach the server. Check your connection.');
+    }
+  }
+
+  if (state === 'sent') {
+    return (
+      <span className="sheet-sent" role="status">
+        ✓ Sent to your trainer
+      </span>
+    );
+  }
+
+  return (
+    <>
+      <button
+        type="button"
+        className="portal-button"
+        onClick={() => void send()}
+        disabled={disabled || state === 'sending'}
+        title={disabled ? 'Enter the readings in the simulator tab first' : undefined}
+      >
+        {state === 'sending' ? 'Sending…' : 'Send to trainer'}
+      </button>
+      {state === 'error' && (
+        <span className="sheet-send-error" role="alert">
+          {message}
+        </span>
+      )}
+    </>
+  );
+}
+
 /* ============================================================== jobsheet */
 
 function Jobsheet({
   lesson,
+  moduleSlug,
   study,
   sheet,
   onChange,
@@ -733,6 +848,7 @@ function Jobsheet({
   confirmed,
 }: {
   lesson: Lesson;
+  moduleSlug: string;
   study: Study;
   sheet: Record<string, string>;
   onChange: (id: string, value: string) => void;
@@ -782,9 +898,15 @@ function Jobsheet({
           <button type="button" className="portal-button portal-button-secondary" onClick={() => printVersion(true)}>
             Blank jobsheet
           </button>
-          <button type="button" className="portal-button" onClick={() => printVersion(false)}>
+          <button type="button" className="portal-button portal-button-secondary" onClick={() => printVersion(false)}>
             Print / save as PDF
           </button>
+          <SendSheet
+            moduleSlug={moduleSlug}
+            title={`${study.title} — jobsheet`}
+            notes={sheetNote(study, sheet, result, hasReadings)}
+            disabled={!hasReadings}
+          />
         </div>
       </div>
 

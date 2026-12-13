@@ -115,6 +115,21 @@ export default async function ModulePage({
         <div className="portal-progress-track" role="progressbar" aria-valuenow={state?.percent ?? 0} aria-valuemin={0} aria-valuemax={100}>
           <div className="portal-progress-fill" style={{ width: `${Math.max(2, state?.percent ?? 0)}%` }} />
         </div>
+
+        {/*
+          The three things the percentage is made of.
+
+          A member read "0 of 20 lessons" beside "2%" and could not reconcile
+          them: a document had been opened, and documents count. The weights are
+          a deliberate decision — lessons are the course, documents and the quiz
+          are additional evidence — so the answer is to show the sum, not to
+          flatten the weights until the arithmetic stops surprising anyone.
+        */}
+        <p className="portal-progress-sum">
+          Lessons ×2 · {state?.lessonsDone ?? 0}/{state?.lessonsTotal ?? 0}
+          {' — '}documents ×1 · {state?.docsViewed ?? 0}/{state?.docsTotal ?? 0}
+          {' — '}quiz ×1 · {state?.quizPassed ? 'passed' : 'pending'}
+        </p>
       </div>
 
       <div className="portal-grid portal-grid-2">
