@@ -240,6 +240,20 @@ export const STAGE_BLURB: Record<Stage, string> = {
   signoff: 'twenty points',
 };
 
+/**
+ * The block's name as it reads inside a sentence.
+ *
+ * `STAGE_TITLE` is a heading — "How this course thinks" — and pasting it into
+ * "opens when … is finished" produced "opens when how this course thinks is
+ * finished", which is not English. These are the same blocks as noun phrases.
+ */
+export const STAGE_NAME: Record<Stage, string> = {
+  foundation: 'the four foundation lessons',
+  validation: 'the machine validation block',
+  development: 'the process development block',
+  signoff: 'the sign-off',
+};
+
 /** The stage a lesson belongs to, from its own record. */
 export function stageOfLesson(lesson: Lesson): Stage {
   return lesson.group ?? (lesson.studies[0]?.group as Stage | undefined) ?? 'foundation';

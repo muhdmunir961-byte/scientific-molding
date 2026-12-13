@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { listQuizzes } from '@/lib/portal/content';
-import { findLesson, lessonAccess, STAGE_TITLE } from '@/lib/portal/curriculum';
+import { findLesson, lessonAccess, STAGE_NAME } from '@/lib/portal/curriculum';
 import { findPortalModule } from '@/lib/portal/modules';
 import {
   CHECK_SHEET,
@@ -74,8 +74,8 @@ export default async function LessonPage({
         <h1 className="portal-title">{lesson.title}</h1>
         <div className="portal-card">
           <p style={{ marginTop: 0 }}>
-            This lesson opens once <strong>{(STAGE_TITLE[thisRow.blockedBy ?? 'foundation']).toLowerCase()}</strong>{' '}
-            is finished.
+            This lesson opens once{' '}
+            <strong>{STAGE_NAME[thisRow.blockedBy ?? 'foundation']}</strong> is finished.
           </p>
           <p className="portal-small portal-muted">
             The studies are a dependency chain: a reading taken before the block it depends on

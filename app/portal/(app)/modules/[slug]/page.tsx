@@ -13,7 +13,15 @@ import { formatDay, formatDateTime, fileLabel } from '@/lib/portal/format';
 import { currentAccess } from '@/lib/portal/guard';
 import { findPortalModule } from '@/lib/portal/modules';
 import { completedLessonKeys, moduleProgress, viewedDocumentIds } from '@/lib/portal/progress';
-import { curriculumFor, lessonAccess, lessonOffer, STAGE_BLURB, STAGE_ORDER, STAGE_TITLE } from '@/lib/portal/curriculum';
+import {
+  curriculumFor,
+  lessonAccess,
+  lessonOffer,
+  STAGE_BLURB,
+  STAGE_NAME,
+  STAGE_ORDER,
+  STAGE_TITLE,
+} from '@/lib/portal/curriculum';
 
 import SubmissionForm from './SubmissionForm';
 
@@ -228,7 +236,7 @@ export default async function ModulePage({
                             <strong>{lesson.title}</strong>
                             <span>
                               {lesson.minutes} min · opens when{' '}
-                              {STAGE_TITLE[blockedBy ?? 'foundation'].toLowerCase()} is finished
+                              {STAGE_NAME[blockedBy ?? 'foundation']} is finished
                             </span>
                           </div>
                           <span className="portal-row-side">Locked</span>
