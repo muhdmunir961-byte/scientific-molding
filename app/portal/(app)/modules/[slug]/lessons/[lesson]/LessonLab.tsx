@@ -46,7 +46,7 @@ import type { Study } from '@/lib/portal/m1-studies';
 import { simulatorFor, type SimSpec } from '@/lib/portal/m1-simulators';
 import type { Verdict } from '@/lib/portal/m1-calc';
 
-type Tab = 'basics' | 'sop' | 'simulator' | 'exercises' | 'jobsheet';
+type Tab = 'basics' | 'simulator' | 'exercises' | 'jobsheet';
 
 /**
  * The tabs, without their numbers.
@@ -58,7 +58,6 @@ type Tab = 'basics' | 'sop' | 'simulator' | 'exercises' | 'jobsheet';
  */
 const TABS: { id: Tab; label: string }[] = [
   { id: 'basics', label: 'Basics & SOP' },
-  { id: 'sop', label: 'Run the SOP' },
   { id: 'simulator', label: 'Simulator' },
   { id: 'exercises', label: 'Exercises & Quiz' },
   { id: 'jobsheet', label: 'Jobsheet' },
@@ -219,8 +218,22 @@ export default function LessonLab({
    */
   const searchParams = useSearchParams();
   const requested = searchParams.get('tab');
+  /*
+   * `?tab=sop` was a tab until the procedure moved under the reading. A link
+   * sent last week must still land on the procedure, not on the top of the
+   * panel, so the old value opens basics and scrolls to the rail.
+   */
+  const legacySop = requested === 'sop';
   const initialTab: Tab = TABS.some((entry) => entry.id === requested) ? (requested as Tab) : 'basics';
   const [tab, setTab] = useState<Tab>(initialTab);
+
+  useEffect(() => {
+    if (!legacySop) return;
+    const timer = window.setTimeout(() => {
+      document.querySelector('.lab-sop')?.scrollIntoView({ block: 'start', behavior: 'auto' });
+    }, 120);
+    return () => window.clearTimeout(timer);
+  }, [legacySop]);
 
   /*
    * A link can ask for a tab this lesson does not have — `?tab=simulator` on a
@@ -364,6 +377,159 @@ export default function LessonLab({
             )}
           </div>
 
+          {/*
+            The procedure, under the reading, in the same tab.
+
+            The reference lab keeps them together and calls the tab "Basics &
+            SOP": the reading explains the study, the procedure is how you run
+            it, and splitting them across two tabs made the member choose which
+            of the two things they were doing before they had read either.
+          */}
+          {study && (
+            <section className="lab-sop" aria-label="Procedure">
+              <div className="sop-head">
+                <div>
+                  <p className="lab-aside-kicker">Brief SOP</p>
+                  <h2>{study.title}</h2>
+                  <p className="sop-head-lead">
+                    Confirm each step before moving on. Also follow the machine manual and your
+                    trainer&rsquo;s instructions in the lab.
+                  </p>
+                </div>
+                <span className="sop-progress-chip" aria-label="SOP progress">
+                  SOP progress <strong>{confirmed.size}</strong> / {steps.length}
+                </span>
+              </div>
+
+              <div className="sop">
+                <ol className="sop-list">
+                  {steps.map((step, index) => {
+                    const done = confirmed.has(index);
+                    /*
+                     * The rail shows a short title and the instruction beneath it.
+                     *
+                     * One line of truncated text was unreadable as a list: every
+                     * row began with the same words ("Set up the machine…"), so the
+                     * only way to tell them apart was to read all of them. The first
+                     * clause is the title; the rest is the summary.
+                     */
+                    /*
+                     * Title and summary.
+                     *
+                     * The split is at the first full stop that is followed by more
+                     * text, so "Set up the machine to run a standard DECOUPLED
+                     * MOLDING® II process." becomes a title and no summary, while a
+                     * two-sentence instruction keeps its second sentence as the
+                     * summary. A step with no full stop at all is its own title —
+                     * which is what the previous rule got wrong, printing "Step 1"
+                     * as the heading over the real instruction.
+                     */
+                    const split = step.match(/^(.{3,60}?\.)\s+(.+)$/);
+                    const title = (split?.[1] ?? step).replace(/\.$/, '');
+                    const rest = split?.[2] ?? '';
+                    return (
+                      <li key={step.slice(0, 40)}>
+                        <button
+                          type="button"
+                          data-active={activeStep === index}
+                          data-done={done}
+                          onClick={() => setActiveStep(index)}
+                          aria-current={activeStep === index}
+                        >
+                          <span className="sop-num">{done ? '✓' : index + 1}</span>
+                          <span className="sop-text">
+                            <strong>{title}</strong>
+                            {rest && <em>{rest}</em>}
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ol>
+
+                <div className="sop-detail">
+                  <div className="sop-detail-head">
+                    <span className="sop-eyebrow">
+                      Step {activeStep + 1} / {steps.length}
+                    </span>
+                    <span className="sop-state" data-done={confirmed.has(activeStep)}>
+                      {confirmed.has(activeStep) ? 'Confirmed' : 'Awaiting confirmation'}
+                    </span>
+                  </div>
+
+                  <h3 className="sop-step-title">
+                    {(steps[activeStep]?.match(/^(.{3,60}?\.)\s/)?.[1] ??
+                      steps[activeStep] ??
+                      `Step ${activeStep + 1}`
+                    ).replace(/\.$/, '')}
+                  </h3>
+
+                  {/* When the instruction is a single sentence the title above is
+                      already the whole of it, and printing it twice reads as a
+                      rendering fault rather than as emphasis. */}
+                  {steps[activeStep] &&
+                    steps[activeStep].replace(/\.$/, '') !==
+                      (steps[activeStep].match(/^(.{3,60}?\.)\s/)?.[1] ?? steps[activeStep]).replace(/\.$/, '') && (
+                      <p className="sop-body">{steps[activeStep]}</p>
+                    )}
+
+                  {study.target && (
+                    <div className="sop-note" data-tone="target">
+                      <span>Technical note · pass criterion</span>
+                      <p>{study.target}</p>
+                    </div>
+                  )}
+
+                  {study.prerequisite && (
+                    <div className="sop-note">
+                      <span>Before this step counts</span>
+                      <p>{study.prerequisite}</p>
+                    </div>
+                  )}
+
+                  <div className="sop-check">
+                    <span>Check</span>
+                    <p>
+                      {confirmed.has(activeStep)
+                        ? 'This step is confirmed and saved to your profile.'
+                        : 'Confirm this step when it is true on the machine, not when you have read it.'}
+                    </p>
+                  </div>
+
+                  <div className="sop-actions">
+                    <button
+                      type="button"
+                      className="portal-button"
+                      disabled={confirmed.has(activeStep) || savingStep === activeStep}
+                      onClick={() => void confirmStep(activeStep)}
+                    >
+                      {confirmed.has(activeStep) ? 'Step confirmed' : savingStep === activeStep ? 'Saving…' : 'Confirm this step'}
+                    </button>
+                    <button
+                      type="button"
+                      className="sop-nav"
+                      disabled={activeStep === 0}
+                      onClick={() => setActiveStep((i) => Math.max(0, i - 1))}
+                    >
+                      ← Back
+                    </button>
+                    <button
+                      type="button"
+                      className="sop-nav"
+                      disabled={activeStep >= steps.length - 1}
+                      onClick={() => setActiveStep((i) => Math.min(steps.length - 1, i + 1))}
+                    >
+                      Next →
+                    </button>
+                    <span className="sop-meter" aria-hidden="true">
+                      <i style={{ width: `${progress}%` }} />
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </section>
+          )}
+
           {children}
 
           <div className="lab-keys">
@@ -377,158 +543,12 @@ export default function LessonLab({
 
           {study && (
             <p className="lab-next">
-              <button type="button" className="portal-button" onClick={() => setTab('sop')}>
-                Go to the procedure →
+              <button type="button" className="portal-button" onClick={() => setTab('simulator')}>
+                Enter your readings in the simulator →
               </button>
-              <span>Or open the simulator once you have readings. </span>
+              <span>The procedure above is confirmed step by step and saved to your profile.</span>
             </p>
           )}
-        </section>
-      )}
-
-      {/* =============================================================== sop */}
-      {tab === 'sop' && study && (
-        <section className="lab-panel" role="tabpanel" id="lab-panel-sop" aria-labelledby="lab-tab-sop">
-          <div className="sop-head">
-            <div>
-              <p className="lab-aside-kicker">Brief SOP</p>
-              <h2>{study.title}</h2>
-              <p className="sop-head-lead">
-                Confirm each step before moving on. Also follow the machine manual and your
-                trainer&rsquo;s instructions in the lab.
-              </p>
-            </div>
-            <span className="sop-progress-chip" aria-label="SOP progress">
-              SOP progress <strong>{confirmed.size}</strong> / {steps.length}
-            </span>
-          </div>
-
-          <div className="sop">
-            <ol className="sop-list">
-              {steps.map((step, index) => {
-                const done = confirmed.has(index);
-                /*
-                 * The rail shows a short title and the instruction beneath it.
-                 *
-                 * One line of truncated text was unreadable as a list: every
-                 * row began with the same words ("Set up the machine…"), so the
-                 * only way to tell them apart was to read all of them. The first
-                 * clause is the title; the rest is the summary.
-                 */
-                /*
-                 * Title and summary.
-                 *
-                 * The split is at the first full stop that is followed by more
-                 * text, so "Set up the machine to run a standard DECOUPLED
-                 * MOLDING® II process." becomes a title and no summary, while a
-                 * two-sentence instruction keeps its second sentence as the
-                 * summary. A step with no full stop at all is its own title —
-                 * which is what the previous rule got wrong, printing "Step 1"
-                 * as the heading over the real instruction.
-                 */
-                const split = step.match(/^(.{3,60}?\.)\s+(.+)$/);
-                const title = (split?.[1] ?? step).replace(/\.$/, '');
-                const rest = split?.[2] ?? '';
-                return (
-                  <li key={step.slice(0, 40)}>
-                    <button
-                      type="button"
-                      data-active={activeStep === index}
-                      data-done={done}
-                      onClick={() => setActiveStep(index)}
-                      aria-current={activeStep === index}
-                    >
-                      <span className="sop-num">{done ? '✓' : index + 1}</span>
-                      <span className="sop-text">
-                        <strong>{title}</strong>
-                        {rest && <em>{rest}</em>}
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ol>
-
-            <div className="sop-detail">
-              <div className="sop-detail-head">
-                <span className="sop-eyebrow">
-                  Step {activeStep + 1} / {steps.length}
-                </span>
-                <span className="sop-state" data-done={confirmed.has(activeStep)}>
-                  {confirmed.has(activeStep) ? 'Confirmed' : 'Awaiting confirmation'}
-                </span>
-              </div>
-
-              <h3 className="sop-step-title">
-                {(steps[activeStep]?.match(/^(.{3,60}?\.)\s/)?.[1] ??
-                  steps[activeStep] ??
-                  `Step ${activeStep + 1}`
-                ).replace(/\.$/, '')}
-              </h3>
-
-              {/* When the instruction is a single sentence the title above is
-                  already the whole of it, and printing it twice reads as a
-                  rendering fault rather than as emphasis. */}
-              {steps[activeStep] &&
-                steps[activeStep].replace(/\.$/, '') !==
-                  (steps[activeStep].match(/^(.{3,60}?\.)\s/)?.[1] ?? steps[activeStep]).replace(/\.$/, '') && (
-                  <p className="sop-body">{steps[activeStep]}</p>
-                )}
-
-              {study.target && (
-                <div className="sop-note" data-tone="target">
-                  <span>Technical note · pass criterion</span>
-                  <p>{study.target}</p>
-                </div>
-              )}
-
-              {study.prerequisite && (
-                <div className="sop-note">
-                  <span>Before this step counts</span>
-                  <p>{study.prerequisite}</p>
-                </div>
-              )}
-
-              <div className="sop-check">
-                <span>Check</span>
-                <p>
-                  {confirmed.has(activeStep)
-                    ? 'This step is confirmed and saved to your profile.'
-                    : 'Confirm this step when it is true on the machine, not when you have read it.'}
-                </p>
-              </div>
-
-              <div className="sop-actions">
-                <button
-                  type="button"
-                  className="portal-button"
-                  disabled={confirmed.has(activeStep) || savingStep === activeStep}
-                  onClick={() => void confirmStep(activeStep)}
-                >
-                  {confirmed.has(activeStep) ? 'Step confirmed' : savingStep === activeStep ? 'Saving…' : 'Confirm this step'}
-                </button>
-                <button
-                  type="button"
-                  className="sop-nav"
-                  disabled={activeStep === 0}
-                  onClick={() => setActiveStep((i) => Math.max(0, i - 1))}
-                >
-                  ← Back
-                </button>
-                <button
-                  type="button"
-                  className="sop-nav"
-                  disabled={activeStep >= steps.length - 1}
-                  onClick={() => setActiveStep((i) => Math.min(steps.length - 1, i + 1))}
-                >
-                  Next →
-                </button>
-                <span className="sop-meter" aria-hidden="true">
-                  <i style={{ width: `${progress}%` }} />
-                </span>
-              </div>
-            </div>
-          </div>
         </section>
       )}
 

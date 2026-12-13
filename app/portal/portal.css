@@ -5309,3 +5309,24 @@
   color: var(--portal-muted);
   font-variant-numeric: tabular-nums;
 }
+
+/* ── the procedure, inside the basics panel ──────────────────────────
+
+   It used to be its own tab. The reference lab keeps the reading and the
+   procedure together, and calls the tab "Basics & SOP", which is the right
+   shape: you read what the study is for, then you run it. Two tabs made the
+   member pick one before reading the other.
+
+   The rule that divided them is reused here as the divider between them. */
+.lab-sop {
+  display: block;
+  margin-top: 26px;
+  padding-top: 22px;
+  border-top: 1px solid var(--portal-line-strong);
+}
+
+/* The SOP is a two-column bench of its own, so it takes the full panel width
+   rather than the reading measure. */
+.lab-sop .sop {
+  margin-top: 4px;
+}
