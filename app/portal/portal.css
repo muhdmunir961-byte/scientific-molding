@@ -5371,3 +5371,20 @@
     break-inside: avoid;
   }
 }
+
+/* A reference copy is readable but not markable, and says so once at the top
+   rather than hiding the page. */
+.portal-notice[data-tone='info'] {
+  padding: 13px 15px;
+  border: 1px solid #e2d4bd;
+  border-left: 3px solid var(--portal-orange);
+  border-radius: 10px;
+  background: #fdf6ee;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #4a3c2c;
+}
+
+.portal-notice[data-tone='info'] strong {
+  color: var(--portal-ink);
+}

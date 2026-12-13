@@ -65,7 +65,16 @@ export default async function LessonPage({
   const thisRow = lessonAccess(slug, done, { exempt: exemptRole }).find(
     (row) => row.lesson.slug === lesson.slug,
   );
-  if (thisRow && !thisRow.open) {
+  /*
+   * The sign-off lesson is the exception.
+   *
+   * It is gated like everything else, but what it contains — the twenty-point
+   * check sheet — is the list of what a finished process has to prove. A member
+   * should be able to read the standard they are being marked against from day
+   * one: hiding the marking scheme is not a teaching method. The lesson still
+   * cannot be marked complete until the blocks before it are finished.
+   */
+  if (thisRow && !thisRow.open && lesson.slug !== 'process-sign-off') {
     return (
       <>
         <p className="portal-eyebrow">
@@ -382,6 +391,16 @@ export default async function LessonPage({
             )}
           </LessonLab>
 
+          {thisRow && !thisRow.open && (
+            <div className="portal-notice" data-tone="info" style={{ marginBottom: 18 }}>
+              <strong>This is a reference copy.</strong> The check sheet is readable now so you
+              know what a finished process has to prove. You can mark it complete once{' '}
+              {STAGE_NAME[thisRow.blockedBy ?? 'foundation']}{' '}
+              {STAGE_VERB[thisRow.blockedBy ?? 'foundation']} finished.
+            </div>
+          )}
+
+          {(!thisRow || thisRow.open) && (
           <LessonActions
             moduleSlug={slug}
             lessonSlug={lesson.slug}
@@ -389,6 +408,7 @@ export default async function LessonPage({
             nextHref={next ? `/portal/modules/${slug}/lessons/${next.slug}` : `/portal/modules/${slug}`}
             previousHref={previous ? `/portal/modules/${slug}/lessons/${previous.slug}` : null}
           />
+          )}
         </article>
 
         <aside className="lesson-side vlab-lessons" aria-label="Lessons in this module">

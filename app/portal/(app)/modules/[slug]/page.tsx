@@ -226,6 +226,33 @@ export default async function ModulePage({
                    * nowhere is worse. It is a row that says why, and what has to
                    * happen first.
                    */
+                  /* The sign-off is readable before it unlocks: its check sheet is
+                     the standard the member is being marked against. */
+                  const readableLocked = !open && lesson.slug === 'process-sign-off';
+                  if (readableLocked) {
+                    return (
+                      <li key={lesson.slug}>
+                        <Link
+                          className="portal-step portal-lesson"
+                          href={`/portal/modules/${slug}/lessons/${lesson.slug}`}
+                          data-done={done}
+                        >
+                          <span className="portal-step-mark" aria-hidden="true">
+                            {done ? '✓' : String(index + 1)}
+                          </span>
+                          <div className="portal-step-main">
+                            <strong>{lesson.title}</strong>
+                            <span>{lesson.minutes} min · Reading · readable now, marked later</span>
+                          </div>
+                          <span className="portal-kind" data-kind="reading">
+                            Reading
+                          </span>
+                          <span className="portal-row-side">Read →</span>
+                        </Link>
+                      </li>
+                    );
+                  }
+
                   if (!open) {
                     return (
                       <li key={lesson.slug}>
