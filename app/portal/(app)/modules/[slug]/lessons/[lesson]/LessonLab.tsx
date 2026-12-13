@@ -44,6 +44,10 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { Lesson } from '@/lib/portal/curriculum';
 import type { Study } from '@/lib/portal/m1-studies';
 import { simulatorFor, type SimSpec } from '@/lib/portal/m1-simulators';
+import PhotoAttachments, {
+  cropStyle,
+  type SheetPhoto,
+} from '@/app/portal/(app)/tools/clamp-force/PhotoAttachments';
 import type { Verdict } from '@/lib/portal/m1-calc';
 
 type Tab = 'basics' | 'simulator' | 'exercises' | 'jobsheet';
@@ -186,6 +190,36 @@ export default function LessonLab({
 
   /* ---- jobsheet fields (device) -------------------------------------- */
   const [sheet, setSheet] = useDeviceStore(storageKey(lesson.slug, 'sheet'));
+
+  /*
+   * Photo evidence.
+   *
+   * Kept in localStorage beside the sheet, for the same reason the sheet is:
+   * a photo of a customer's mould is not something the portal should hold
+   * unless the member sends it. When they do send it, the photos go with the
+   * submission and the trainer gets the proof, not just the numbers.
+   */
+  const [photos, setPhotos] = useState<SheetPhoto[]>([]);
+  const [photosReady, setPhotosReady] = useState(false);
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(storageKey(lesson.slug, 'photos'));
+      setPhotos(raw ? (JSON.parse(raw) as SheetPhoto[]) : []);
+    } catch {
+      setPhotos([]);
+    }
+    setPhotosReady(true);
+  }, [lesson.slug]);
+
+  useEffect(() => {
+    if (!photosReady) return;
+    try {
+      window.localStorage.setItem(storageKey(lesson.slug, 'photos'), JSON.stringify(photos));
+    } catch {
+      /* Full or blocked storage must not break the sheet. */
+    }
+  }, [lesson.slug, photos, photosReady]);
 
   const patchSheet = (id: string, value: string) => setSheet((current) => ({ ...current, [id]: value }));
 
@@ -621,6 +655,8 @@ export default function LessonLab({
             sheet={sheet}
             onChange={patchSheet}
             result={result}
+            photos={photos}
+            onPhotos={(next) => setPhotos([...next])}
             hasReadings={Object.values(values).some((value) => value.trim() !== '')}
             steps={steps}
             confirmed={confirmed}
@@ -794,24 +830,60 @@ function SendSheet({
   moduleSlug,
   title,
   notes,
+  photos,
   disabled,
 }: {
   moduleSlug: string;
   title: string;
   notes: string;
+  photos: readonly SheetPhoto[];
   disabled: boolean;
 }) {
   const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
   const [message, setMessage] = useState('');
 
+  /*
+   * Upload the evidence first, then the submission.
+   *
+   * The order matters: a submission row must never point at a photo that failed
+   * to store. If an upload fails, nothing is written and the member is told
+   * which photo was the problem.
+   */
+  async function uploadPhotos(): Promise<{ url: string; name: string }[]> {
+    const stored: { url: string; name: string }[] = [];
+    for (const [index, photo] of photos.entries()) {
+      const blob = await fetch(photo.src).then((response) => response.blob());
+      const file = new File([blob], `evidence-${index + 1}.jpg`, { type: 'image/jpeg' });
+      const form = new FormData();
+      form.append('file', file);
+      const response = await fetch('/api/portal/upload', { method: 'POST', body: form });
+      const body = (await response.json()) as { ok?: boolean; url?: string; error?: string };
+      if (!response.ok || !body.ok || !body.url) {
+        throw new Error(body.error ?? `Photo ${index + 1} could not be uploaded.`);
+      }
+      stored.push({ url: body.url, name: photo.caption || `Photo ${index + 1}` });
+    }
+    return stored;
+  }
+
   async function send() {
     setState('sending');
     setMessage('');
     try {
+      const uploaded = photos.length > 0 ? await uploadPhotos() : [];
+      const withEvidence = uploaded.length
+        ? `${notes}\n\nEvidence: ${uploaded.map((item) => `${item.name} — ${item.url}`).join('\n')}`
+        : notes;
+
       const response = await fetch('/api/portal/submissions', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ moduleSlug, title, notes }),
+        body: JSON.stringify({
+          moduleSlug,
+          title,
+          notes: withEvidence,
+          fileUrl: uploaded[0]?.url ?? '',
+        }),
       });
       const body = (await response.json()) as { ok?: boolean; error?: string };
       if (!response.ok || !body.ok) {
@@ -863,6 +935,8 @@ function Jobsheet({
   sheet,
   onChange,
   result,
+  photos,
+  onPhotos,
   hasReadings,
   steps,
   confirmed,
@@ -873,6 +947,9 @@ function Jobsheet({
   sheet: Record<string, string>;
   onChange: (id: string, value: string) => void;
   result: ReturnType<SimSpec['compute']> | null;
+  /** Photo evidence, kept on the device until the sheet is sent. */
+  photos: readonly SheetPhoto[];
+  onPhotos: (next: readonly SheetPhoto[]) => void;
   /**
    * Whether the simulator holds any reading at all.
    *
@@ -925,6 +1002,7 @@ function Jobsheet({
             moduleSlug={moduleSlug}
             title={`${study.title} — jobsheet`}
             notes={sheetNote(study, sheet, result, hasReadings)}
+            photos={photos}
             disabled={!hasReadings}
           />
         </div>
@@ -1020,6 +1098,30 @@ function Jobsheet({
             <span />
             <span />
           </div>
+        </section>
+
+        <section className="jobsheet-block jobsheet-evidence">
+          <h2>Evidence</h2>
+          <p className="jobsheet-hint no-print">
+            Photos stay on this device until you send the sheet. Crop each one so the
+            gauge or the part fills the frame — a wide shot of the bench proves nothing.
+          </p>
+          <PhotoAttachments photos={photos} onChange={onPhotos} />
+
+          {/* On paper the photos print in their frames, so the evidence travels
+              with the sheet even when it is printed rather than sent. */}
+          {photos.length > 0 && (
+            <div className="jobsheet-photo-grid">
+              {photos.map((photo) => (
+                <figure key={photo.id} className="jobsheet-photo">
+                  <div className="jobsheet-photo-frame">
+                    <img src={photo.src} alt={photo.caption || 'Evidence'} style={cropStyle(photo.crop)} />
+                  </div>
+                  {photo.caption && <figcaption>{photo.caption}</figcaption>}
+                </figure>
+              ))}
+            </div>
+          )}
         </section>
 
         <section className="jobsheet-block">

@@ -73,12 +73,14 @@ export async function POST(request: Request): Promise<NextResponse> {
       );
     }
 
+    const fileUrl = String(body.fileUrl ?? '').trim();
+
     const id = await createSubmission({
       userId: guard.access.user.id,
       moduleSlug,
       title,
       notes,
-      fileUrl: '',
+      fileUrl,
     });
 
     await audit(guard.access.user.id, 'submission.create', id);

@@ -25,6 +25,17 @@ export const PORTAL_FILE_TYPES: Record<string, string> = {
   'application/vnd.openxmlformats-officedocument.presentationml.presentation': 'pptx',
   'application/zip': 'zip',
   'text/csv': 'csv',
+  /*
+   * Photos, for jobsheet evidence.
+   *
+   * A jobsheet's proof is a picture of a gauge, not a document: the trainer
+   * needs to see the reading on the scale next to the number the member typed.
+   * Only the formats a browser produces from a camera are allowed, and the
+   * image is re-encoded to JPEG in the browser before it is sent, so the
+   * stored file is always one of these two.
+   */
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
 };
 
 /** Hard ceiling for one document. */
@@ -77,7 +88,7 @@ export async function storePortalFile(
   const extension = PORTAL_FILE_TYPES[file.type];
   if (!extension) {
     throw new UploadError(
-      'Unsupported file type. Upload a PDF, Excel, Word, PowerPoint, CSV or ZIP file.',
+      'Unsupported file type. Upload a PDF, Excel, Word, PowerPoint, CSV, ZIP, JPEG or PNG file.',
     );
   }
 
