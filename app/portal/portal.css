@@ -5170,3 +5170,82 @@
   max-width: 100%;
   margin: 0;
 }
+
+/* ── Lab or reading ───────────────────────────────────────────────────
+
+   The portal holds two kinds of lesson and nothing said which was which. These
+   badges are the answer, in the module list and on every lesson row. They are
+   derived from the lesson's own record, so a lesson that gains a study gains
+   the badge in the same commit.
+
+   Orange is the portal's action colour, so it marks the lab — the kind that has
+   something to do. Reading is quiet: a grey chip that is legible but does not
+   compete. */
+
+.portal-key {
+  display: grid;
+  gap: 8px;
+  max-width: 76ch;
+  margin: 0 0 24px;
+  padding: 14px 16px;
+  border: 1px solid var(--portal-line);
+  border-radius: 12px;
+  background: #fdfbf7;
+}
+
+.portal-key span {
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #4a463f;
+}
+
+.portal-key strong {
+  color: var(--portal-ink);
+}
+
+.portal-kind {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  align-self: center;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.portal-kind[data-kind='lab'] {
+  background: #fdf0e6;
+  color: #a8410d;
+  border: 1px solid #f2cfb4;
+}
+
+.portal-kind[data-kind='reading'],
+.portal-kind[data-kind='video'] {
+  background: #f2f1ec;
+  color: #5d584f;
+  border: 1px solid var(--portal-line-strong);
+}
+
+/* The chips on a module card, above its progress bar. */
+.portal-module-kinds {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 7px 0 0;
+}
+
+.portal-module-kinds .portal-kind {
+  align-self: auto;
+}
+
+@media (max-width: 560px) {
+  /* The badge would take a third of a phone row; the second line already says
+     "Lab · SOP, simulator, jobsheet", so it is dropped there. */
+  .portal-lesson .portal-kind {
+    display: none;
+  }
+}

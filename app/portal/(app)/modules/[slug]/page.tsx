@@ -13,7 +13,7 @@ import { formatDay, formatDateTime, fileLabel } from '@/lib/portal/format';
 import { currentAccess } from '@/lib/portal/guard';
 import { findPortalModule } from '@/lib/portal/modules';
 import { completedLessonKeys, moduleProgress, viewedDocumentIds } from '@/lib/portal/progress';
-import { curriculumFor } from '@/lib/portal/curriculum';
+import { curriculumFor, lessonOffer } from '@/lib/portal/curriculum';
 
 import SubmissionForm from './SubmissionForm';
 
@@ -197,6 +197,7 @@ export default async function ModulePage({
                    * The first unfinished lesson is marked, so "where was I?" is
                    * answered on the page rather than by reading every checkmark.
                    */
+                  const offer = lessonOffer(lesson);
                   const isNext =
                     !done &&
                     curriculum.lessons.findIndex(
@@ -217,13 +218,17 @@ export default async function ModulePage({
                         <div className="portal-step-main">
                           <strong>{lesson.title}</strong>
                           <span>
-                            {lesson.minutes} min
+                            {lesson.minutes} min · {offer.detail}
                             {lesson.studies.length > 0
                               ? ` · ${lesson.studies.map((study) => study.tab).join(', ')}`
                               : ''}
-                            {lesson.videoId ? ' · video' : ''}
                           </span>
                         </div>
+                        {/* The kind is also a badge, so the difference survives a
+                            glance down the list without reading every line. */}
+                        <span className="portal-kind" data-kind={offer.kind}>
+                          {offer.kind === 'lab' ? 'Lab' : offer.kind === 'video' ? 'Video' : 'Reading'}
+                        </span>
                         <span className="portal-row-side">
                           {isNext ? 'Continue →' : done ? 'Review →' : 'Start →'}
                         </span>

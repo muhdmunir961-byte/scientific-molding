@@ -152,3 +152,50 @@ export function lessonKeys(slug: string): string[] {
   if (!module) return [];
   return module.lessons.map((lesson) => lesson.slug);
 }
+
+/**
+ * What a lesson actually offers, so the list can say so before the click.
+ *
+ * ── Why this exists ─────────────────────────────────────────────────────
+ * The portal has two kinds of lesson and nothing on screen said which was
+ * which. A member opened a Module 1 practical and found five tabs — a gated
+ * procedure, a simulator, a printable jobsheet — then opened a Module 2 lesson
+ * and found two. Both sat in the same list with the same arrow, so the
+ * difference read as something broken rather than as a difference in material.
+ *
+ * The label is derived from the lesson's own record, never stored, so it cannot
+ * drift: a lesson gains or loses the label the moment its study or its video is
+ * added.
+ */
+export type LessonKind = 'lab' | 'reading' | 'video';
+
+export interface LessonOffer {
+  readonly kind: LessonKind;
+  /** `Lab · SOP, simulator, jobsheet` or `Reading` — for the row's second line. */
+  readonly detail: string;
+  /** True when the lesson has a study, which is what the five tabs need. */
+  readonly hasLab: boolean;
+}
+
+export function lessonOffer(lesson: Lesson): LessonOffer {
+  if (lesson.studies.length > 0) {
+    return {
+      kind: 'lab',
+      detail: 'Lab · SOP, simulator, jobsheet',
+      hasLab: true,
+    };
+  }
+
+  return {
+    kind: lesson.videoId ? 'video' : 'reading',
+    detail: lesson.videoId ? 'Reading · video' : 'Reading',
+    hasLab: false,
+  };
+}
+
+/** How many lessons in a module carry a lab. Used for the module's own label. */
+export function moduleLabCount(slug: string): number {
+  const module = curriculumFor(slug);
+  if (!module) return 0;
+  return module.lessons.filter((lesson) => lesson.studies.length > 0).length;
+}
