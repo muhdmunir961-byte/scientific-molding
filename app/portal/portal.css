@@ -5356,8 +5356,7 @@
 
 @media print {
   /* The photo control is interactive; the printed page shows the frames. */
-  .jobsheet-evidence .no-print,
-  .jobsheet-evidence .photo-* {
+  .jobsheet-evidence .no-print {
     display: none !important;
   }
 

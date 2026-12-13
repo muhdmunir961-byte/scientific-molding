@@ -1106,7 +1106,9 @@ function Jobsheet({
             Photos stay on this device until you send the sheet. Crop each one so the
             gauge or the part fills the frame — a wide shot of the bench proves nothing.
           </p>
-          <PhotoAttachments photos={photos} onChange={onPhotos} />
+          <div className="no-print">
+            <PhotoAttachments photos={photos} onChange={onPhotos} />
+          </div>
 
           {/* On paper the photos print in their frames, so the evidence travels
               with the sheet even when it is printed rather than sent. */}
