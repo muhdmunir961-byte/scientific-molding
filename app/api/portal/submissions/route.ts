@@ -10,6 +10,7 @@ import { NextResponse } from 'next/server';
 
 import { requireActiveMember } from '@/lib/portal/guard';
 import { createSubmission, listSubmissionsForUser } from '@/lib/portal/content';
+import { notifyTrainerOfSubmission } from '@/lib/portal/notify';
 import { audit } from '@/lib/portal/users';
 
 export const runtime = 'nodejs';
@@ -84,6 +85,19 @@ export async function POST(request: Request): Promise<NextResponse> {
     });
 
     await audit(guard.access.user.id, 'submission.create', id);
+
+    /* After the row is written, never before: the queue is the record, the email
+       is a nudge about it. */
+    await notifyTrainerOfSubmission({
+      memberName: guard.access.user.name || guard.access.user.email,
+      memberEmail: guard.access.user.email,
+      title,
+      moduleSlug,
+      notes,
+      hasFile: fileUrl.length > 0,
+      submissionId: id,
+    });
+
     return NextResponse.json({ ok: true, id });
   }
 

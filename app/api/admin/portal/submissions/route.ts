@@ -7,6 +7,7 @@ import { NextResponse } from 'next/server';
 
 import { requireSession } from '@/lib/admin/guard';
 import { listAllSubmissions, reviewSubmission } from '@/lib/portal/content';
+import { notifyMemberOfReview } from '@/lib/portal/notify';
 import { audit } from '@/lib/portal/users';
 
 export const runtime = 'nodejs';
@@ -56,5 +57,26 @@ export async function PATCH(request: Request): Promise<NextResponse> {
   });
 
   await audit('admin', 'submission.review', `${id} ${status}`);
+
+  /*
+   * Tell the member, after the decision is stored.
+   *
+   * The row is the record; the mail is how they find out it changed. If the
+   * address bounces or Resend is down, the decision still stands and the member
+   * sees it on their profile the next time they look.
+   */
+  const rows = await listAllSubmissions();
+  const reviewed = rows.find((row) => row.id === id);
+  if (reviewed?.author_email) {
+    await notifyMemberOfReview({
+      memberEmail: reviewed.author_email,
+      memberName: reviewed.author_name ?? '',
+      title: reviewed.title,
+      status,
+      feedback: typeof body.feedback === 'string' ? body.feedback.slice(0, 2000) : '',
+      score,
+    });
+  }
+
   return NextResponse.json({ ok: true });
 }
