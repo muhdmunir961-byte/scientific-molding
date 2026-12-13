@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { listQuizzes } from '@/lib/portal/content';
-import { findLesson } from '@/lib/portal/curriculum';
+import { findLesson, lessonAccess, STAGE_TITLE } from '@/lib/portal/curriculum';
 import { findPortalModule } from '@/lib/portal/modules';
 import {
   CHECK_SHEET,
@@ -51,6 +51,45 @@ export default async function LessonPage({
   const { module, lesson, index, next, previous } = found;
   const done = await completedLessonKeys(access.user.id);
   const isDone = done.has(`${slug}/${lesson.slug}`);
+
+  /*
+   * The gate, enforced here as well as on the list.
+   *
+   * Hiding the link is not locking the lesson: the URL is guessable, it is in
+   * the member's history from before the gate existed, and a trainer may have
+   * pasted it. A locked lesson shows what it is and what has to be finished
+   * first, rather than a 404 that reads as a broken portal.
+   */
+  const exemptRole =
+    access.user.role === 'trainer' || access.user.role === 'owner' || access.user.role === 'admin';
+  const thisRow = lessonAccess(slug, done, { exempt: exemptRole }).find(
+    (row) => row.lesson.slug === lesson.slug,
+  );
+  if (thisRow && !thisRow.open) {
+    return (
+      <>
+        <p className="portal-eyebrow">
+          {module.slug.split('-')[0]?.toUpperCase()} · locked
+        </p>
+        <h1 className="portal-title">{lesson.title}</h1>
+        <div className="portal-card">
+          <p style={{ marginTop: 0 }}>
+            This lesson opens once <strong>{(STAGE_TITLE[thisRow.blockedBy ?? 'foundation']).toLowerCase()}</strong>{' '}
+            is finished.
+          </p>
+          <p className="portal-small portal-muted">
+            The studies are a dependency chain: a reading taken before the block it depends on
+            is a number you cannot trust. Finish the block and this one opens by itself.
+          </p>
+          <p style={{ marginBottom: 0 }}>
+            <Link className="portal-button" href={`/portal/modules/${slug}`}>
+              Back to {module.slug.split('-')[0]?.toUpperCase()}&rsquo;s lessons →
+            </Link>
+          </p>
+        </div>
+      </>
+    );
+  }
 
   /* The module's own knowledge check, so the exercises tab links to the right one. */
   const quizzes = await listQuizzes();

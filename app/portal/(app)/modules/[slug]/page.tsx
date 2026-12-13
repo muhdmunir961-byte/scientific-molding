@@ -13,7 +13,7 @@ import { formatDay, formatDateTime, fileLabel } from '@/lib/portal/format';
 import { currentAccess } from '@/lib/portal/guard';
 import { findPortalModule } from '@/lib/portal/modules';
 import { completedLessonKeys, moduleProgress, viewedDocumentIds } from '@/lib/portal/progress';
-import { curriculumFor, lessonOffer } from '@/lib/portal/curriculum';
+import { curriculumFor, lessonAccess, lessonOffer, STAGE_BLURB, STAGE_ORDER, STAGE_TITLE } from '@/lib/portal/curriculum';
 
 import SubmissionForm from './SubmissionForm';
 
@@ -69,34 +69,24 @@ export default async function ModulePage({
    * hard-coded list means reordering the curriculum reorders the page, which is
    * what an author expects.
    */
-  const lessonGroups = (() => {
-    const order = ['foundation', 'validation', 'development', 'signoff'] as const;
-    const titles = {
-      foundation: 'How this course thinks',
-      validation: 'Machine validation — can the machine be trusted?',
-      development: 'Process development — what is the process?',
-      signoff: 'The sign-off — is the process finished?',
-    } as const;
-    const blurbs = {
-      foundation: 'read first',
-      validation: 'five studies, in dependency order',
-      development: 'ten studies, each producing a process sheet value',
-      signoff: 'twenty points',
-    } as const;
-
-    type Row = { lesson: NonNullable<typeof curriculum>['lessons'][number]; index: number };
-    const buckets = new Map<(typeof order)[number], Row[]>();
-    (curriculum?.lessons ?? []).forEach((lesson, index) => {
-      const key = lesson.group ?? lesson.studies[0]?.group ?? 'foundation';
-      const list = buckets.get(key) ?? [];
-      list.push({ lesson, index } satisfies Row);
-      buckets.set(key, list);
-    });
-
-    return order
-      .filter((id) => (buckets.get(id)?.length ?? 0) > 0)
-      .map((id) => ({ id, title: titles[id], blurb: blurbs[id], lessons: buckets.get(id) ?? [] }));
-  })();
+  /*
+   * The gate.
+   *
+   * Trainers and the owner see everything: a trainer has to open a lesson to
+   * answer a question about it. A member sees the blocks up to the first one
+   * they have not finished.
+   */
+  const exempt =
+    access.user.role === 'trainer' || access.user.role === 'owner' || access.user.role === 'admin';
+  const accessRows = lessonAccess(slug, lessonDone, { exempt });
+  const lessonGroups = STAGE_ORDER.filter((stage) => accessRows.some((row) => row.stage === stage)).map(
+    (stage) => ({
+      id: stage,
+      title: STAGE_TITLE[stage],
+      blurb: STAGE_BLURB[stage],
+      lessons: accessRows.filter((row) => row.stage === stage),
+    }),
+  );
 
   return (
     <>
@@ -191,7 +181,7 @@ export default async function ModulePage({
               </div>
 
               <ol className="portal-syllabus portal-lesson-list">
-                {group.lessons.map(({ lesson, index }) => {
+                {group.lessons.map(({ lesson, index, open, blockedBy }) => {
                   const done = lessonDone.has(`${slug}/${lesson.slug}`);
                   /*
                    * The first unfinished lesson is marked, so "where was I?" is
@@ -203,6 +193,34 @@ export default async function ModulePage({
                     curriculum.lessons.findIndex(
                       (entry) => !lessonDone.has(`${slug}/${entry.slug}`),
                     ) === index;
+
+                  /*
+                   * A locked lesson is not a link.
+                   *
+                   * Rendering it as a link that redirects would teach the member
+                   * to distrust the list; rendering it as an anchor that goes
+                   * nowhere is worse. It is a row that says why, and what has to
+                   * happen first.
+                   */
+                  if (!open) {
+                    return (
+                      <li key={lesson.slug}>
+                        <div className="portal-step portal-lesson" data-locked="true">
+                          <span className="portal-step-mark" aria-hidden="true">
+                            &#128274;
+                          </span>
+                          <div className="portal-step-main">
+                            <strong>{lesson.title}</strong>
+                            <span>
+                              {lesson.minutes} min · opens when{' '}
+                              {STAGE_TITLE[blockedBy ?? 'foundation'].toLowerCase()} is finished
+                            </span>
+                          </div>
+                          <span className="portal-row-side">Locked</span>
+                        </div>
+                      </li>
+                    );
+                  }
 
                   return (
                     <li key={lesson.slug}>

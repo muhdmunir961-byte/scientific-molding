@@ -199,3 +199,110 @@ export function moduleLabCount(slug: string): number {
   if (!module) return 0;
   return module.lessons.filter((lesson) => lesson.studies.length > 0).length;
 }
+
+/**
+ * The stage gate.
+ *
+ * ── Why the order is enforced and not only shown ────────────────────────
+ * The workbook is a dependency chain, not a syllabus: every study after the
+ * check ring measures something by weighing a short shot, so a member who runs
+ * the melt temperature study on a machine with a leaking ring records a number
+ * that is wrong and cannot tell. The lesson list showed the order; nothing
+ * stopped a member opening lesson 17 first.
+ *
+ * ── What is gated ───────────────────────────────────────────────────────
+ * Blocks, not lessons. Inside "machine validation" the five studies are
+ * independent enough that forcing 5 → 6 → 7 would be a tax with no teaching in
+ * it, and a member who has already done the pressure response on their own
+ * machine should not have to walk through the earlier ones to record it. The
+ * block opens when the previous block is finished.
+ *
+ * ── What is not gated ───────────────────────────────────────────────────
+ * `owner` and `trainer` are never locked. A trainer has to be able to open any
+ * lesson to answer a question about it, and the owner has to be able to check
+ * what a member sees.
+ */
+export type Stage = 'foundation' | 'validation' | 'development' | 'signoff';
+
+export const STAGE_ORDER: readonly Stage[] = ['foundation', 'validation', 'development', 'signoff'];
+
+export const STAGE_TITLE: Record<Stage, string> = {
+  foundation: 'How this course thinks',
+  validation: 'Machine validation — can the machine be trusted?',
+  development: 'Process development — what is the process?',
+  signoff: 'The sign-off — is the process finished?',
+};
+
+export const STAGE_BLURB: Record<Stage, string> = {
+  foundation: 'read first',
+  validation: 'six studies, in dependency order',
+  development: 'nine studies, each producing a process sheet value',
+  signoff: 'twenty points',
+};
+
+/** The stage a lesson belongs to, from its own record. */
+export function stageOfLesson(lesson: Lesson): Stage {
+  return lesson.group ?? (lesson.studies[0]?.group as Stage | undefined) ?? 'foundation';
+}
+
+export interface LessonAccess {
+  readonly lesson: Lesson;
+  readonly index: number;
+  readonly stage: Stage;
+  /** False when an earlier block is not finished. */
+  readonly open: boolean;
+  /** The block that has to be finished first, when this one is locked. */
+  readonly blockedBy: Stage | null;
+}
+
+/**
+ * Which lessons a member may open, given the ones they have finished.
+ *
+ * A block is open when every lesson in every earlier block is complete. That
+ * rule needs no stored state: finishing a lesson writes a progress row, and the
+ * lock is recomputed from those rows on every render, so a member who is given
+ * credit for a block is unlocked immediately and nothing can go stale.
+ */
+export function lessonAccess(
+  slug: string,
+  completed: ReadonlySet<string>,
+  options: { exempt?: boolean } = {},
+): LessonAccess[] {
+  const module = curriculumFor(slug);
+  if (!module) return [];
+
+  const rows = module.lessons.map((lesson, index) => ({
+    lesson,
+    index,
+    stage: stageOfLesson(lesson),
+  }));
+
+  /* The first block that still has an unfinished lesson. Everything after it is
+     locked; everything at or before it is open. */
+  let firstUnfinished: Stage | null = null;
+  for (const stage of STAGE_ORDER) {
+    const inStage = rows.filter((row) => row.stage === stage);
+    if (inStage.length === 0) continue;
+    const allDone = inStage.every((row) => completed.has(`${slug}/${row.lesson.slug}`));
+    if (!allDone) {
+      firstUnfinished = stage;
+      break;
+    }
+  }
+
+  const limit = options.exempt
+    ? STAGE_ORDER.length
+    : firstUnfinished
+      ? STAGE_ORDER.indexOf(firstUnfinished)
+      : STAGE_ORDER.length;
+
+  return rows.map((row) => {
+    const position = STAGE_ORDER.indexOf(row.stage);
+    const open = options.exempt || position <= limit;
+    return {
+      ...row,
+      open,
+      blockedBy: open ? null : (firstUnfinished ?? null),
+    };
+  });
+}

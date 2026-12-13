@@ -5249,3 +5249,31 @@
     display: none;
   }
 }
+
+/* A locked lesson is a row, not a link: it has to look deliberate rather than
+   disabled, and it has to say what unlocks it. */
+.portal-lesson[data-locked='true'] {
+  background: #f7f5f0;
+  border-style: dashed;
+  border-color: var(--portal-line-strong);
+  color: #6b6b63;
+  cursor: default;
+}
+
+.portal-lesson[data-locked='true'] .portal-step-mark {
+  background: #e9e5dc;
+  color: #7a756c;
+}
+
+.portal-lesson[data-locked='true'] strong {
+  color: #6b6b63;
+  font-weight: 500;
+}
+
+.portal-lesson[data-locked='true'] .portal-row-side {
+  color: #8a857c;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
