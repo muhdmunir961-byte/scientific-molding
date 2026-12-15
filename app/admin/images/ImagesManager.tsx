@@ -139,10 +139,17 @@ export default function ImagesManager() {
     setSaving(true);
     setBanner(null);
     try {
-      const response = await fetch('/api/admin/content', {
-        method: 'POST',
+      /*
+       * This is not a text-content export. `/api/admin/content` expects
+       * `{module, export, value}`; the old `{group, values}` body was rejected,
+       * which left the uploaded image visible in this panel but never changed the
+       * manifest the public components build from. Publish through the image
+       * route, which owns this manifest and commits it for the site deploy.
+       */
+      const response = await fetch('/api/admin/images', {
+        method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ group: 'images', values: paths }),
+        body: JSON.stringify({ values: paths }),
       });
       const body = (await response.json()) as {
         ok?: boolean;

@@ -17,6 +17,7 @@
 import ScrollReveal from '../about/ScrollReveal';
 import ProgramHero from './ProgramHero';
 import LevelBadge from './LevelBadge';
+import ModuleGallery from './ModuleGallery';
 import { linkLabelFor } from './program-cta-content';
 import { withOverrides } from '@/lib/admin/overrides';
 import {
@@ -69,6 +70,7 @@ export default function ProgramPathway() {
           </ScrollReveal>
 
           <ModuleCards />
+          <ModuleGallery moduleSlug="m7-process-portability" moduleTitle={PROGRAM_E_HERO.title} />
           <PathwayBlock />
           <OrganisationBlock />
           <ClosingCta />

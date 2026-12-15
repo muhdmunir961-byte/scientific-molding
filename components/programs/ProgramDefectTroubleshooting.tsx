@@ -9,6 +9,7 @@
 
 import ProgramHero from './ProgramHero';
 import ProgramSection, { Statements } from '../shared/ProgramSection';
+import ModuleGallery from './ModuleGallery';
 import { ctaLabelFor } from './program-cta-content';
 import { withOverrides } from '@/lib/admin/overrides';
 import {
@@ -106,6 +107,7 @@ export default function ProgramDefectTroubleshooting() {
           heading={PROGRAM_D_WHY_ESSENTIAL.heading}
           items={PROGRAM_D_WHY_ESSENTIAL.items}
         />
+        <ModuleGallery moduleSlug="m6-defects-troubleshooting" moduleTitle={PROGRAM_D_HERO.title} />
       </ProgramSection>
     </section>
   );

@@ -127,6 +127,45 @@ export function renderImagesManifest(values: Record<string, string>): string {
 }
 
 /**
+ * Persist the image paths chosen in the Images panel.
+ *
+ * Upload and publish are separate on purpose: selecting a file puts bytes in
+ * R2, while this save puts its URL into the generated manifest the site reads.
+ * The panel previously posted `{group, values}` to `/api/admin/content`, whose
+ * route expects `{module, export, value}`. That route rejected the body, so the
+ * upload preview existed in the admin panel but the website kept its old
+ * manifest. The image manifest has its own writer now, on the image route.
+ *
+ * Write the running container after the GitHub commit so refreshing the admin
+ * panel sees the new paths while Coolify builds the durable committed copy.
+ */
+export async function saveImagesManifest(values: Record<string, string>): Promise<SaveResult> {
+  const source = renderImagesManifest(values);
+
+  if (isGitConfigured()) {
+    const commit = await commitToGitHub(
+      IMAGES_MANIFEST_PATH,
+      source,
+      `images: publish ${Object.keys(values).length} image paths from admin panel`,
+    );
+    await mkdir(GENERATED_ROOT, { recursive: true });
+    await writeFile(join(GENERATED_ROOT, 'images-content.generated.ts'), source, 'utf8');
+    return {
+      storage: 'git',
+      commit,
+      message: `Image paths committed to ${gitConfig().repo}. Coolify will publish them on the next deploy.`,
+    };
+  }
+
+  await mkdir(GENERATED_ROOT, { recursive: true });
+  await writeFile(join(GENERATED_ROOT, 'images-content.generated.ts'), source, 'utf8');
+  return {
+    storage: 'local',
+    message: 'Saved locally only. Configure GitHub publishing for this change to reach the website.',
+  };
+}
+
+/**
  * Render the overrides file from a map.
  *
  * Values are JSON-encoded rather than template-literal interpolated: JSON

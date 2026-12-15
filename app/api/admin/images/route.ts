@@ -20,7 +20,7 @@
 
 import { NextResponse } from 'next/server';
 
-import { readImagesManifest, renderImagesManifest } from '@/lib/admin/content-store';
+import { readImagesManifest, saveImagesManifest } from '@/lib/admin/content-store';
 import { requireSession, fail } from '@/lib/admin/guard';
 import { IMAGE_SLOTS, slotsByGroup, type ImageSlotName } from '@/lib/admin/image-slots';
 import { storeImage, validateImage } from '@/lib/admin/store';
@@ -75,6 +75,46 @@ export async function GET(request: Request): Promise<NextResponse> {
  * @param {Request} request multipart/form-data with `slot` and `file`
  * @returns {Promise<NextResponse>}
  */
+export async function PUT(request: Request): Promise<NextResponse> {
+  const denied = await requireSession();
+  if (denied) return denied;
+
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return fail('Expected JSON with the image paths to publish.');
+  }
+
+  const input = (body && typeof body === 'object' ? (body as { values?: unknown }).values : null);
+  if (!input || typeof input !== 'object' || Array.isArray(input)) {
+    return fail('Expected an image-path map.');
+  }
+
+  const allowedKeys = new Set<string>(Object.values(IMAGE_SLOTS).map((slot) => slot.key));
+  const values: Record<string, string> = {};
+  for (const [key, raw] of Object.entries(input as Record<string, unknown>)) {
+    if (!allowedKeys.has(key)) continue;
+    if (typeof raw !== 'string' || raw.length > 2048) {
+      return fail(`Invalid image path for "${key}".`);
+    }
+    const value = raw.trim();
+    if (value && !value.startsWith('/') && !/^https:\/\//i.test(value)) {
+      return fail(`Image path for "${key}" must be a site path or HTTPS URL.`);
+    }
+    values[key] = value;
+  }
+
+  try {
+    const result = await saveImagesManifest(values);
+    return NextResponse.json({ ok: true, data: result });
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : 'Unknown error';
+    return fail(`Image paths were uploaded but not published. ${detail}`, 502);
+  }
+}
+
+/** Upload bytes into the slot's R2 key. Publish the returned path with PUT. */
 export async function POST(request: Request): Promise<NextResponse> {
   const denied = await requireSession();
   if (denied) return denied;

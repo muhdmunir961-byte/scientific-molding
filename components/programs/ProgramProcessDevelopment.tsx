@@ -9,6 +9,7 @@
 
 import ProgramHero from './ProgramHero';
 import ProgramSection, { Statements } from '../shared/ProgramSection';
+import ModuleGallery from './ModuleGallery';
 import { ctaLabelFor } from './program-cta-content';
 import { withOverrides } from '@/lib/admin/overrides';
 import {
@@ -95,6 +96,7 @@ export default function ProgramProcessDevelopment() {
             (item) => `${item.title} — ${item.description}`,
           )}
         />
+        <ModuleGallery moduleSlug="m4-process-development" moduleTitle={PROGRAM_C_HERO.title} />
       </ProgramSection>
     </section>
   );

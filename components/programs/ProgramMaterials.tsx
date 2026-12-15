@@ -13,6 +13,7 @@
 import ProgramHero from './ProgramHero';
 import ProgramSection from '../shared/ProgramSection';
 import ModuleSet from '../shared/ModuleSet';
+import ModuleGallery from './ModuleGallery';
 import { ctaLabelFor } from './program-cta-content';
 import { withOverrides } from '@/lib/admin/overrides';
 import {
@@ -113,6 +114,7 @@ export default function ProgramMaterials() {
           heading="FOUR CORE MODULES — READ THE RESIN BEFORE SETTING THE MACHINE"
           items={PROGRAM_B_CORE_MODULES.items}
         />
+        <ModuleGallery moduleSlug="m2-processability" moduleTitle={PROGRAM_B_HERO.title} />
       </ProgramSection>
     </section>
   );
