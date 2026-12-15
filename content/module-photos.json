@@ -97,16 +97,7 @@
       "presentation": []
     },
     "m4-process-development": {
-      "lecture": [
-        {
-          "key": "images/m4-process-development/lecture/1797341245512-jst-0526-3.jfif",
-          "url": "https://assets.scientificmoldings.com/images/m4-process-development/lecture/1797341245512-jst-0526-3.jfif",
-          "alt": "",
-          "caption": "",
-          "order": 0,
-          "uploadedAt": "2026-12-15T13:27:26.239Z"
-        }
-      ],
+      "lecture": [],
       "practical": [],
       "discussion": [],
       "presentation": [
@@ -116,7 +107,13 @@
           "alt": "",
           "caption": "",
           "order": 0,
-          "uploadedAt": "2026-11-02T14:02:00.938Z"
+          "uploadedAt": "2026-11-02T14:02:00.938Z",
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "w": 1,
+            "h": 1
+          }
         }
       ]
     },
