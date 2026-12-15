@@ -35,7 +35,77 @@ export const dynamic = 'force-dynamic';
  * "job sheet" are used at different moments in a course and a mixed list makes
  * the member read every title to find the right one.
  */
-export default async function ModulePage({
+export default async function M1StartMenu({
+  slug,
+  rows,
+  done,
+  taskNumber,
+}: {
+  slug: string;
+  rows: ReturnType<typeof lessonAccess>;
+  done: ReadonlySet<string>;
+  taskNumber: Map<string, number>;
+}) {
+  const validation = rows.filter((row) => row.stage === 'validation');
+  const development = rows.filter((row) => row.stage === 'development');
+
+  const item = (row: (typeof rows)[number], label?: string) => {
+    const task = taskNumber.get(row.lesson.slug);
+    const complete = done.has(`${slug}/${row.lesson.slug}`);
+    const title = label ?? (task ? `Task ${String(task).padStart(2, '0')} · ${row.lesson.title}` : row.lesson.title);
+    const content = (
+      <>
+        <span className="m1-start-check" aria-hidden="true">{complete ? '✓' : row.open ? '' : '🔒'}</span>
+        <span className="m1-start-label">{title}</span>
+        <span className="m1-start-state">{complete ? 'Done' : row.open ? 'Open →' : 'Locked'}</span>
+      </>
+    );
+    if (!row.open) return <div className="m1-start-item is-locked" key={row.lesson.slug}>{content}</div>;
+    return <Link className="m1-start-item" href={`/portal/modules/${slug}/lessons/${row.lesson.slug}`} key={row.lesson.slug}>{content}</Link>;
+  };
+
+  const reference = (label: string, detail: string, href?: string) => {
+    const content = <><span className="m1-start-check" aria-hidden="true">□</span><span className="m1-start-label"><strong>{label}</strong><small>{detail}</small></span><span className="m1-start-state">{href ? 'Open →' : 'Reference'}</span></>;
+    return href
+      ? <Link className="m1-start-item is-reference" href={href} key={label}>{content}</Link>
+      : <div className="m1-start-item is-reference is-note" key={label}>{content}</div>;
+  };
+
+  return (
+    <section className="m1-start-menu" aria-labelledby="m1-start-menu-title">
+      <div className="m1-start-head">
+        <div>
+          <p className="portal-eyebrow">Module 1 · Workbook path</p>
+          <h2 id="m1-start-menu-title">Start Menu</h2>
+          <p>Choose a study from the same two columns as the workbook. One task opens one workspace; its reference, evidence and jobsheet stay together.</p>
+        </div>
+        <span className="m1-start-note">1 task = 1 workspace</span>
+      </div>
+      <div className="m1-start-columns">
+        <section className="m1-start-column m1-start-validation" aria-labelledby="m1-validation-title">
+          <h3 id="m1-validation-title">Machine Validation</h3>
+          <p>Can the machine be trusted?</p>
+          <div>{validation.map((row) => item(row))}</div>
+        </section>
+        <section className="m1-start-column m1-start-development" aria-labelledby="m1-development-title">
+          <h3 id="m1-development-title">Process Development</h3>
+          <p>What process should go on the sheet?</p>
+          <div>{development.map((row) => item(row))}</div>
+        </section>
+      </div>
+      <section className="m1-start-references" aria-labelledby="m1-reference-title">
+        <h3 id="m1-reference-title">Reference sheets</h3>
+        <div>
+          {reference('DECOUPLED MOLDING® II Process Sheet', 'D2 · twenty-point sign-off sheet', `/portal/modules/${slug}/lessons/process-sign-off`)}
+          {reference('DECOUPLED MOLDING® III Process Sheet', 'D3 · reference described in the sign-off lesson', `/portal/modules/${slug}/lessons/process-sign-off#d3`)}
+          {reference('Return on Investment (ROI) Form', 'Workbook reference · not digitized in the portal yet')}
+        </div>
+      </section>
+    </section>
+  );
+}
+
+async function ModulePage({
   params,
 }: {
   params: Promise<{ slug: string }>;
@@ -183,6 +253,15 @@ export default async function ModulePage({
         * their own section directly under the progress bar, and the paperwork
         * follows it.
         */}
+      {slug === 'm1-fundamental' && curriculum && (
+        <M1StartMenu
+          slug={slug}
+          rows={accessRows}
+          done={lessonDone}
+          taskNumber={taskNumber}
+        />
+      )}
+
       {curriculum && curriculum.lessons.length > 0 && (
         <section className="portal-section portal-section-lessons">
           <div className="portal-section-head">

@@ -5387,3 +5387,39 @@
 .portal-notice[data-tone='info'] strong {
   color: var(--portal-ink);
 }
+
+/* Module 1 Start Menu — the portal's visual equivalent of the workbook's
+   START sheet. The workbook uses a blue validation column, a pink development
+   column and a green ROI card; these are deliberately softened into the
+   portal's white/orange/yellow palette rather than copied as a third brand. */
+.m1-start-menu {
+  margin: 26px 0 28px;
+  padding: 20px;
+  border: 1px solid var(--portal-line-strong);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(42,42,42,.06);
+}
+.m1-start-head { display:flex; justify-content:space-between; gap:20px; align-items:flex-start; margin-bottom:18px; }
+.m1-start-head h2 { margin:0; font-family:var(--font-poppins),sans-serif; font-size:24px; }
+.m1-start-head p:not(.portal-eyebrow) { margin:6px 0 0; max-width:64ch; color:var(--portal-muted); font-size:13px; line-height:1.55; }
+.m1-start-note { flex:0 0 auto; padding:7px 10px; border-radius:8px; background:#fdf6dd; color:#8a6410; font-size:11px; font-weight:700; }
+.m1-start-columns { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.m1-start-column { padding:15px; border-radius:12px; }
+.m1-start-validation { background:#eef7fb; border:1px solid #c9e2ec; }
+.m1-start-development { background:#fff2f1; border:1px solid #efd0cc; }
+.m1-start-column h3, .m1-start-references h3 { margin:0; font-family:var(--font-poppins),sans-serif; font-size:14px; }
+.m1-start-column > p { margin:3px 0 12px; color:var(--portal-muted); font-size:11.5px; }
+.m1-start-column > div, .m1-start-references > div { display:grid; gap:6px; }
+.m1-start-item { display:flex; align-items:center; gap:9px; min-width:0; padding:9px 10px; border:1px solid rgba(42,42,42,.11); border-radius:8px; background:rgba(255,255,255,.76); color:var(--portal-ink); text-decoration:none; }
+.m1-start-item:hover { border-color:var(--portal-orange); background:#fff; }
+.m1-start-item.is-locked { opacity:.58; cursor:default; }
+.m1-start-item.is-reference { background:#fffdf5; }
+.m1-start-item.is-note { opacity:.76; }
+.m1-start-check { display:grid; place-items:center; width:18px; height:18px; flex:0 0 auto; border:1px solid var(--portal-line-strong); border-radius:4px; color:#2f7d4f; font-size:12px; font-weight:700; }
+.m1-start-label { min-width:0; flex:1; font-size:12px; font-weight:600; line-height:1.35; }
+.m1-start-label small { display:block; margin-top:2px; color:var(--portal-muted); font-size:10.5px; font-weight:400; }
+.m1-start-state { flex:0 0 auto; color:#a8410d; font-size:10px; font-weight:700; white-space:nowrap; }
+.m1-start-references { margin-top:14px; padding:15px; border:1px solid #ead9a2; border-radius:12px; background:#fffdf2; }
+.m1-start-references > div { grid-template-columns:repeat(3,minmax(0,1fr)); margin-top:10px; }
+@media (max-width:760px) { .m1-start-head { flex-direction:column; } .m1-start-columns, .m1-start-references > div { grid-template-columns:1fr; } .m1-start-menu { padding:14px; } }
