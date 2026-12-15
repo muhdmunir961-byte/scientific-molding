@@ -2,17 +2,17 @@
   "$comment": "Module photo galleries. Written by the admin panel and committed through the GitHub API. Read by lib/gallery.ts.",
   "modules": {
     "m1-fundamental": {
-      "lecture": [
+      "lecture": [],
+      "practical": [
         {
-          "key": "images/m1-fundamental/lecture/1797341026398-jc-5.jpg",
-          "url": "https://assets.scientificmoldings.com/images/m1-fundamental/lecture/1797341026398-jc-5.jpg",
+          "key": "images/m1-fundamental/practical/1797341070918-lesso-2.jpg",
+          "url": "https://assets.scientificmoldings.com/images/m1-fundamental/practical/1797341070918-lesso-2.jpg",
           "alt": "",
           "caption": "",
           "order": 0,
-          "uploadedAt": "2026-12-15T13:23:47.310Z"
+          "uploadedAt": "2026-12-15T13:24:31.560Z"
         }
       ],
-      "practical": [],
       "discussion": [
         {
           "key": "images/m1-fundamental/discussion/1793266347315-hld-1",
