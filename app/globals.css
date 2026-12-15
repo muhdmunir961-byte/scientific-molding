@@ -5088,3 +5088,19 @@ textarea.field-input {
   font-size: 11px;
   color: rgba(255, 255, 255, 0.45);
 }
+
+/* Industry cards: the named client sits under its commodity/industry, matching
+   the owner's reference rather than appearing in a detached Delivered-at wall. */
+.track-industry-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; margin-top:var(--ds-space-6); }
+.track-industry-card { min-width:0; padding:12px; border:1px solid rgba(255,255,255,.14); border-radius:12px; background:rgba(255,255,255,.04); }
+.track-industry-pill { display:flex; align-items:center; gap:7px; min-height:32px; margin:0 0 10px; padding:5px 9px; border:1px solid rgba(255,255,255,.18); border-radius:999px; color:var(--ds-neutral-0); font-size:11.5px; font-weight:600; }
+.track-industry-pill svg { color:var(--ds-orange-ink); }
+.track-industry-clients { list-style:none; display:grid; gap:8px; margin:0; padding:0; }
+.track-industry-client { display:flex; align-items:flex-start; gap:7px; color:var(--ds-neutral-0); font-size:11px; line-height:1.3; }
+.track-industry-client > svg, .track-industry-client > img { width:20px; height:20px; flex:0 0 auto; border-radius:5px; object-fit:contain; background:#fff; padding:2px; }
+.track-industry-client span { min-width:0; }
+.track-industry-client strong, .track-industry-client small { display:block; }
+.track-industry-client small { margin-top:2px; color:rgba(255,255,255,.55); font-size:10px; }
+.track-industry-empty { margin:0; color:rgba(255,255,255,.4); font-size:10.5px; line-height:1.4; }
+@media (max-width: 900px) { .track-industry-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width: 560px) { .track-industry-grid { grid-template-columns:1fr; } }

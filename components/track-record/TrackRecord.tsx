@@ -145,7 +145,6 @@ export default function TrackRecord() {
         <HrdcCard />
         <CredentialStrip />
         <ClientTypeStrip />
-      <ClientWall />
         <TrustStatement />
       </div>
     </section>
@@ -322,22 +321,64 @@ function ClientWall() {
  * replace before launch. Flagged at the data source too.
  */
 function ClientTypeStrip() {
+  const clients = listClients();
+
+  /*
+   * The owner reference places the named company under the industry it belongs
+   * to, not in a detached list below the pills. Match only on the evidence the
+   * admin entered in `sector`; never invent a second industry for a company.
+   * "Connectors / electronics" therefore appears under Electronics.
+   */
+  const industryClients = CLIENT_TYPES.map((type) => ({
+    type,
+    clients: clients.filter((client) => {
+      const sector = client.sector.toLowerCase();
+      const label = type.label.toLowerCase();
+      return sector.includes(label) || (label === 'electronics' && /electronic|connector/.test(sector));
+    }),
+  }));
+
   return (
     <ScrollReveal delayMs={80}>
       <h3 className="track-subheading">{CLIENT_TYPES_HEADING}</h3>
 
-      <ul className="track-client-types">
-        {CLIENT_TYPES.map((type) => {
+      <div className="track-industry-grid">
+        {industryClients.map(({ type, clients: matched }) => {
           const Icon = ICONS[type.icon] ?? Factory;
-
           return (
-            <li key={type.label} className="track-client-type">
-              <Icon size={16} strokeWidth={2} aria-hidden="true" className="shrink-0" />
-              <span>{type.label}</span>
-            </li>
+            <section className="track-industry-card" key={type.label} aria-labelledby={`industry-${type.label}`}>
+              <h4 id={`industry-${type.label}`} className="track-industry-pill">
+                <Icon size={16} strokeWidth={2} aria-hidden="true" className="shrink-0" />
+                <span>{type.label}</span>
+              </h4>
+              {matched.length > 0 ? (
+                <ul className="track-industry-clients">
+                  {matched.map((client) => (
+                    <li key={client.name} className="track-industry-client">
+                      {client.logo ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={client.logo} alt="" loading="lazy" />
+                      ) : (
+                        <BrandMark size={20} tone="dark" aria-hidden="true" />
+                      )}
+                      <span>
+                        <strong>{client.name}</strong>
+                        {client.sector && <small>{client.sector}</small>}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="track-industry-empty">No named client published yet.</p>
+              )}
+            </section>
           );
         })}
-      </ul>
+      </div>
+      <p className="track-client-note">
+        Named with permission. More companies on request — references available
+        for a procurement review.
+      </p>
     </ScrollReveal>
   );
 }
