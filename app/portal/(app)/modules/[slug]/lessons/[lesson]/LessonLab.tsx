@@ -137,7 +137,7 @@ export default function LessonLab({
   moduleTitle: string;
   /** `M1·L05` — the lesson's own code, so a trainer can name one lesson. */
   labCode: string;
-  position: { index: number; total: number };
+  position: { index: number; total: number; label: 'Task' | 'Lesson' };
   backHref: string;
   quizHref: string | null;
   /** SOP steps this member has already confirmed, by index. */
@@ -311,7 +311,7 @@ export default function LessonLab({
               <span className="vlab-code" title="Lab code">{labCode}</span>
             </div>
             <p>
-              Lesson {position.index} of {position.total} · {lesson.minutes} min ·{' '}
+              {position.label} {position.index} of {position.total} · {lesson.minutes} min ·{' '}
               {moduleTitle} · {lesson.type}
             </p>
           </div>

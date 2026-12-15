@@ -91,7 +91,13 @@ export default async function PortalDashboard() {
         {action ? (
           <Link className="portal-resume" href={action.href}>
             <span className="portal-resume-kind">
-              {action.kind === 'lesson' ? 'Next lesson' : action.kind === 'quiz' ? 'Next' : 'Review'}
+              {action.kind === 'lesson'
+                ? action.title.startsWith('Task ')
+                  ? 'Next task'
+                  : 'Next lesson'
+                : action.kind === 'quiz'
+                  ? 'Next'
+                  : 'Review'}
             </span>
             <strong className="portal-resume-title">{action.title}</strong>
             <span className="portal-resume-meta">
@@ -182,7 +188,12 @@ export default async function PortalDashboard() {
                       <div className="portal-progress-fill" style={{ width: `${Math.max(2, value)}%` }} />
                     </div>
                     <div className="portal-progress-label">
-                      <span>{state?.lessonsDone ?? 0} of {state?.lessonsTotal ?? 0} lessons · {state?.docsViewed ?? 0}/{state?.docsTotal ?? 0} files</span>
+                      <span>
+                        {module.slug === 'm1-fundamental'
+                          ? `${state?.lessonsDone ?? 0} of ${state?.lessonsTotal ?? 0} learning items`
+                          : `${state?.lessonsDone ?? 0} of ${state?.lessonsTotal ?? 0} lessons`}
+                        {' · '}{state?.docsViewed ?? 0}/{state?.docsTotal ?? 0} files
+                      </span>
                       <span>{state?.quizPassed ? 'Quiz passed' : 'Quiz pending'}</span>
                     </div>
                   </div>

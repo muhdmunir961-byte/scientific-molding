@@ -244,14 +244,26 @@ export function nextAction(
   if (index >= 0) {
     const slug = keys[index]!;
     const lesson = curriculum?.lessons[index];
+    const taskLessons = curriculum?.lessons.filter((entry) => entry.studies.length > 0) ?? [];
+    const taskIndex = taskLessons.findIndex((entry) => entry.slug === slug);
+    const isM1Task = module.slug === 'm1-fundamental' && taskIndex >= 0;
+    const taskNumber = taskIndex + 1;
     return {
       module,
       href: `/portal/modules/${module.slug}/lessons/${slug}`,
-      label: index === 0 ? 'Start the first lesson' : 'Pick up where you left off',
+      label: isM1Task
+        ? `Open Task ${String(taskNumber).padStart(2, '0')}`
+        : index === 0
+          ? 'Start the first lesson'
+          : 'Pick up where you left off',
       kind: 'lesson',
-      title: lesson?.title ?? module.title,
+      title: isM1Task
+        ? `Task ${String(taskNumber).padStart(2, '0')} · ${lesson?.title ?? module.title}`
+        : lesson?.title ?? module.title,
       minutes: lesson?.minutes ?? 0,
-      detail: `Lesson ${index + 1} of ${keys.length}`,
+      detail: isM1Task
+        ? `Task ${taskNumber} of ${taskLessons.length}`
+        : `Lesson ${index + 1} of ${keys.length}`,
     };
   }
 

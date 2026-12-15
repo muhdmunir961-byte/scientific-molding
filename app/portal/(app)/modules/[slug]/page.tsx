@@ -66,6 +66,12 @@ export default async function ModulePage({
 
   const curriculum = curriculumFor(slug);
   const lessonDone = await completedLessonKeys(access.user.id);
+  /* A workbook study is one practical task. Number tasks independently from
+     the four foundation readings so the module page matches the owner's task
+     list: one task opens one dedicated workspace and one jobsheet. */
+  const taskLessons = curriculum?.lessons.filter((lesson) => lesson.studies.length > 0) ?? [];
+  const taskNumber = new Map(taskLessons.map((lesson, index) => [lesson.slug, index + 1]));
+  const tasksDone = taskLessons.filter((lesson) => lessonDone.has(`${slug}/${lesson.slug}`)).length;
 
   const groups = ['material', 'scope', 'sop', 'jobsheet', 'format'] as const;
 
@@ -180,9 +186,12 @@ export default async function ModulePage({
       {curriculum && curriculum.lessons.length > 0 && (
         <section className="portal-section portal-section-lessons">
           <div className="portal-section-head">
-            <h2>Lessons</h2>
+            <h2>{slug === 'm1-fundamental' ? 'List of tasks' : 'Lessons'}</h2>
             <span className="portal-small portal-muted">
-              {state?.lessonsDone ?? 0} of {curriculum.lessons.length} done ·{' '}
+              {slug === 'm1-fundamental'
+                ? `${tasksDone} of ${taskLessons.length} tasks done · ${curriculum.lessons.length} learning items`
+                : `${state?.lessonsDone ?? 0} of ${curriculum.lessons.length} lessons done`}
+              {' · '}
               {curriculum.lessons.reduce((sum, lesson) => sum + lesson.minutes, 0)} min
             </span>
           </div>
@@ -212,6 +221,7 @@ export default async function ModulePage({
                    * answered on the page rather than by reading every checkmark.
                    */
                   const offer = lessonOffer(lesson);
+                  const taskNo = taskNumber.get(lesson.slug);
                   const isNext =
                     !done &&
                     curriculum.lessons.findIndex(
@@ -261,7 +271,11 @@ export default async function ModulePage({
                             &#128274;
                           </span>
                           <div className="portal-step-main">
-                            <strong>{lesson.title}</strong>
+                            <strong>
+                              {offer.hasLab && taskNo
+                                ? `Task ${String(taskNo).padStart(2, '0')} · ${lesson.title}`
+                                : lesson.title}
+                            </strong>
                             <span>
                               {lesson.minutes} min · opens when{' '}
                               {STAGE_NAME[blockedBy ?? 'foundation']}{' '}
@@ -283,10 +297,14 @@ export default async function ModulePage({
                         data-next={isNext}
                       >
                         <span className="portal-step-mark" aria-hidden="true">
-                          {done ? '✓' : String(index + 1)}
+                          {done ? '✓' : offer.hasLab && taskNo ? String(taskNo).padStart(2, '0') : String(index + 1)}
                         </span>
                         <div className="portal-step-main">
-                          <strong>{lesson.title}</strong>
+                          <strong>
+                            {offer.hasLab && taskNo
+                              ? `Task ${String(taskNo).padStart(2, '0')} · ${lesson.title}`
+                              : lesson.title}
+                          </strong>
                           <span>
                             {lesson.minutes} min · {offer.detail}
                             {lesson.studies.length > 0

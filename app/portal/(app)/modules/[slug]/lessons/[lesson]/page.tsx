@@ -111,13 +111,18 @@ export default async function LessonPage({
   /*
    * The lab code shown in the bar.
    *
-   * Short enough to read at a glance on a phone, and derived from the curriculum
-   * rather than typed: M1 · L05. A trainer can say "M1 L05" on the floor and it
-   * resolves to one lesson.
+   * Short enough to read at a glance on a phone and derived from the curriculum:
+   * M1·T01 for a practical task, M1·L01 for a reading. A trainer can call one
+   * out on the floor and it resolves to one workspace.
    */
   const moduleCode = module.slug.split('-')[0]?.toUpperCase() ?? 'M1';
   const moduleTitle = findPortalModule(slug)?.title ?? moduleCode;
-  const labCode = `${moduleCode}·L${String(index + 1).padStart(2, '0')}`;
+  const taskLessons = module.lessons.filter((entry) => entry.studies.length > 0);
+  const taskIndex = taskLessons.findIndex((entry) => entry.slug === lesson.slug) + 1;
+  const isTask = lesson.studies.length > 0;
+  const labCode = isTask
+    ? `${moduleCode}·T${String(taskIndex).padStart(2, '0')}`
+    : `${moduleCode}·L${String(index + 1).padStart(2, '0')}`;
 
   return (
     <>
@@ -140,7 +145,11 @@ export default async function LessonPage({
             moduleCode={moduleCode}
             moduleTitle={moduleTitle}
             labCode={labCode}
-            position={{ index: index + 1, total: module.lessons.length }}
+            position={
+              isTask
+                ? { index: taskIndex, total: taskLessons.length, label: 'Task' }
+                : { index: index + 1, total: module.lessons.length, label: 'Lesson' }
+            }
             backHref={`/portal/modules/${slug}`}
             quizHref={quiz ? `/portal/quiz/${quiz.slug}` : null}
             confirmedSteps={sopSteps}
@@ -404,6 +413,7 @@ export default async function LessonPage({
           <LessonActions
             moduleSlug={slug}
             lessonSlug={lesson.slug}
+            itemLabel={isTask ? 'task' : 'lesson'}
             alreadyDone={isDone}
             nextHref={next ? `/portal/modules/${slug}/lessons/${next.slug}` : `/portal/modules/${slug}`}
             previousHref={previous ? `/portal/modules/${slug}/lessons/${previous.slug}` : null}

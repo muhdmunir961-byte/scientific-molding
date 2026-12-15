@@ -14,12 +14,14 @@ import { useState } from 'react';
 export default function LessonActions({
   moduleSlug,
   lessonSlug,
+  itemLabel = 'lesson',
   alreadyDone,
   nextHref,
   previousHref,
 }: {
   moduleSlug: string;
   lessonSlug: string;
+  itemLabel?: 'task' | 'lesson';
   alreadyDone: boolean;
   nextHref: string;
   previousHref: string | null;
@@ -53,7 +55,7 @@ export default function LessonActions({
           onClick={() => void complete(true)}
           disabled={busy}
         >
-          {busy ? 'Saving…' : done ? 'Next lesson →' : 'Mark complete and continue →'}
+          {busy ? 'Saving…' : done ? `Next ${itemLabel} →` : `Mark ${itemLabel} complete and continue →`}
         </button>
 
         {!done && (
