@@ -35,7 +35,7 @@ export const dynamic = 'force-dynamic';
  * "job sheet" are used at different moments in a course and a mixed list makes
  * the member read every title to find the right one.
  */
-export default async function M1StartMenu({
+function M1StartMenu({
   slug,
   rows,
   done,
@@ -105,7 +105,7 @@ export default async function M1StartMenu({
   );
 }
 
-async function ModulePage({
+export default async function ModulePage({
   params,
 }: {
   params: Promise<{ slug: string }>;
