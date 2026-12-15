@@ -42,6 +42,7 @@ export default function ImagesManager() {
   const [loading, setLoading] = useState(true);
   const [previewVersions, setPreviewVersions] = useState<Record<string, number>>({});
   const [galleries, setGalleries] = useState<GalleryFile>({});
+  const [publishedPaths, setPublishedPaths] = useState<Record<string, string>>({});
   const refs = useRef<Record<string, HTMLInputElement | null>>({});
   const totalModulePhotos = Object.values(galleries).reduce(
     (total, gallery) => total + PHOTO_CATEGORIES.reduce(
@@ -85,6 +86,7 @@ export default function ImagesManager() {
         }
 
         setPaths(body.data?.values ?? {});
+        setPublishedPaths(body.data?.values ?? {});
         setGalleries(body.data?.galleries ?? {});
       } catch {
         if (!cancelled) {
@@ -159,7 +161,8 @@ export default function ImagesManager() {
       if (!response.ok || !body.ok) {
         setBanner({ tone: 'error', text: body.error ?? 'Save failed.' });
       } else {
-        setBanner({ tone: 'ok', text: body.data?.message ?? 'Saved.' });
+        setPublishedPaths(paths);
+        setBanner({ tone: 'ok', text: body.data?.message ?? 'Saved to GitHub and queued for public deploy.' });
       }
     } catch {
       setBanner({ tone: 'error', text: 'Could not reach the server.' });
@@ -172,9 +175,9 @@ export default function ImagesManager() {
     <>
       <h1 className="admin-title">Images</h1>
       <p className="admin-lede">
-        Upload a file for any position. Uploads are stored first; click Save image
-        paths to commit the manifest to GitHub so the next Coolify deploy keeps
-        them. Existing uploads are loaded from the current manifest on every visit.
+        Upload a file for any position, then click <strong>Publish image changes</strong>.
+        Uploading stores the bytes; publishing commits the public manifest. A preview
+        in this panel is not public until both steps are complete.
       </p>
 
       {!loading && (
@@ -232,6 +235,12 @@ export default function ImagesManager() {
             </section>
           ))}
 
+          <p className="admin-muted" style={{ marginTop: 10, fontSize: '0.75rem' }}>
+            {JSON.stringify(paths) === JSON.stringify(publishedPaths)
+              ? 'All uploaded paths are published.'
+              : 'There are uploaded changes waiting to be published.'}
+          </p>
+
           <div className="admin-actions" style={{ marginTop: 'var(--ds-space-8)' }}>
             <button
               type="button"
@@ -239,7 +248,7 @@ export default function ImagesManager() {
               onClick={saveAll}
               disabled={saving}
             >
-              {saving ? 'Saving…' : 'Save image paths'}
+              {saving ? 'Publishing…' : 'Publish image changes'}
             </button>
           </div>
 
