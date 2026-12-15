@@ -46,6 +46,7 @@ function M1StartMenu({
   done: ReadonlySet<string>;
   taskNumber: Map<string, number>;
 }) {
+  const foundation = rows.filter((row) => row.stage === 'foundation');
   const validation = rows.filter((row) => row.stage === 'validation');
   const development = rows.filter((row) => row.stage === 'development');
 
@@ -81,6 +82,13 @@ function M1StartMenu({
         </div>
         <span className="m1-start-note">1 task = 1 workspace</span>
       </div>
+      {foundation.length > 0 && (
+        <section className="m1-start-foundation" aria-labelledby="m1-foundation-title">
+          <h3 id="m1-foundation-title">Foundation reading</h3>
+          <p>Read these before running the practical studies.</p>
+          <div>{foundation.map((row) => item(row))}</div>
+        </section>
+      )}
       <div className="m1-start-columns">
         <section className="m1-start-column m1-start-validation" aria-labelledby="m1-validation-title">
           <h3 id="m1-validation-title">Machine Validation</h3>
@@ -262,7 +270,7 @@ export default async function ModulePage({
         />
       )}
 
-      {curriculum && curriculum.lessons.length > 0 && (
+      {slug !== 'm1-fundamental' && curriculum && curriculum.lessons.length > 0 && (
         <section className="portal-section portal-section-lessons">
           <div className="portal-section-head">
             <h2>{slug === 'm1-fundamental' ? 'List of tasks' : 'Lessons'}</h2>

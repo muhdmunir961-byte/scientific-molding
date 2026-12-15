@@ -5423,3 +5423,9 @@
 .m1-start-references { margin-top:14px; padding:15px; border:1px solid #ead9a2; border-radius:12px; background:#fffdf2; }
 .m1-start-references > div { grid-template-columns:repeat(3,minmax(0,1fr)); margin-top:10px; }
 @media (max-width:760px) { .m1-start-head { flex-direction:column; } .m1-start-columns, .m1-start-references > div { grid-template-columns:1fr; } .m1-start-menu { padding:14px; } }
+
+.m1-start-foundation { margin-bottom:14px; padding:15px; border:1px solid var(--portal-line); border-radius:12px; background:#fdfbf7; }
+.m1-start-foundation h3 { margin:0; font-family:var(--font-poppins),sans-serif; font-size:14px; }
+.m1-start-foundation p { margin:3px 0 12px; color:var(--portal-muted); font-size:11.5px; }
+.m1-start-foundation > div { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }
+@media (max-width:760px) { .m1-start-foundation > div { grid-template-columns:1fr; } }
